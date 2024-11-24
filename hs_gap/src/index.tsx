@@ -2,40 +2,44 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 
-type UserDetails = {
+type User = {
+    id: number;
     name: string;
     occupation: string;
 };
 
 const App: React.FC = () => {
-    const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
+    const [users, setUsers] = useState<User[]>([]);
+
     useEffect(() => {
         fetch('http://localhost:8080/hello')
             .then((response) => {
-                console.log('API Response:', response);
+                console.log('API Response:', response); // Log the raw response
                 if (!response.ok) {
-                    throw new Error('Network response was not ok');
+                    throw new Error(`HTTP error! status: ${response.status}`);
                 }
-                return response.json();
+                return response.json(); // Parse the JSON response
             })
-            .then((data: UserDetails) => {
-                console.log('Parsed Data:', data);
-                setUserDetails(data);
+            .then((data) => {
+                console.log('Parsed Data:', data); // Log the parsed data
+                setUsers(data); // Update state with the data
             })
-            .catch((error) => console.error('Fetch Error:', error));
+            .catch((error) => console.error('Error fetching users:', error));
     }, []);
 
     return (
         <div style={{ textAlign: 'center', marginTop: '50px' }}>
-            <h1>API Calls Demo</h1>
-            {/* Display user details */}
-            {userDetails ? (
-                <div>
-                    <h2>Name: {userDetails.name}</h2>
-                    <h3>Occupation: {userDetails.occupation}</h3>
-                </div>
+            <h1>User List</h1>
+            {users.length > 0 ? (
+                <ul>
+                    {users.map((user) => (
+                        <li key={user.id}>
+                            {user.name} - {user.occupation}
+                        </li>
+                    ))}
+                </ul>
             ) : (
-                <h2>Loading user details...</h2>
+                <h2>Loading users...</h2>
             )}
         </div>
     );
