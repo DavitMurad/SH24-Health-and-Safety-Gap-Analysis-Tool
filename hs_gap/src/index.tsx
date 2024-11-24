@@ -1,15 +1,48 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import App from './App';
-import reportWebVitals from './reportWebVitals';
 
-const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
-);
-root.render(<h1>Hello, world!</h1>);
+type UserDetails = {
+    name: string;
+    occupation: string;
+};
 
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();
+const App: React.FC = () => {
+    const [userDetails, setUserDetails] = useState<UserDetails | null>(null);
+    useEffect(() => {
+        fetch('http://localhost:8080/hello')
+            .then((response) => {
+                console.log('API Response:', response);
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then((data: UserDetails) => {
+                console.log('Parsed Data:', data);
+                setUserDetails(data);
+            })
+            .catch((error) => console.error('Fetch Error:', error));
+    }, []);
+
+    return (
+        <div style={{ textAlign: 'center', marginTop: '50px' }}>
+            <h1>API Calls Demo</h1>
+            {/* Display user details */}
+            {userDetails ? (
+                <div>
+                    <h2>Name: {userDetails.name}</h2>
+                    <h3>Occupation: {userDetails.occupation}</h3>
+                </div>
+            ) : (
+                <h2>Loading user details...</h2>
+            )}
+        </div>
+    );
+};
+
+const rootElement = document.getElementById('root');
+if (rootElement) {
+    const root = ReactDOM.createRoot(rootElement); // Initialize the React root
+    root.render(<App />); // Render the App component
+}
