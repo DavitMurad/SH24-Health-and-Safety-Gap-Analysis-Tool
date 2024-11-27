@@ -1,0 +1,100 @@
+.login-btn {
+    background-color: #2aa9d7;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    margin-right: 80px;
+    width: 150px;
+    border-radius: 25px;
+}
+
+.apply-btn {
+    background-color: #2aa9d7;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    margin-right: 80px;
+    width: 150px;
+    border-radius: 25px;
+}
+
+.btn:hover {
+    background-color: #2684b0;
+    color:#ffffff;
+}
+
+.intro-company {
+    background-image: url("../../public/image/intro-background.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    height: 550px; 
+    filter: opacity(70%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 200px;
+}
+
+.company-first-paragraph {
+    font-family: Montserrat, sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.company-rest-paragraphs {
+    font-family: Montserrat, sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.intro-gap-analysis {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.gap-analysis-content,
+.gap-analysis-video {
+  flex: 1;
+  max-width: 50%;
+}
+
+.gap-analysis-content {
+    padding: 20px;
+}
+
+.gap-analysis-video {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.analysis-title {
+    font-family: Montserrat, sans-serif;
+    font-size: 25px;
+    font-weight: 900;
+    margin-left: 30px;
+    margin-top: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.analysis-first-paragraph {
+    font-family: Montserrat, sans-serif;
+    font-size: 20px;
+    margin-left: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.analysis-rest-paragraphs {
+    font-family: Montserrat, sans-serif;
+    font-size: 20px;
+    margin-left: 30px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}

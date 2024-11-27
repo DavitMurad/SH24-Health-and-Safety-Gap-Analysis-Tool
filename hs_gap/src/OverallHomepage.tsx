@@ -1,0 +1,71 @@
+import React from "react";
+import "bootstrap/dist/css/bootstrap.min.css";
+import Navbar from "./Component/Navbar";
+import "./css/OverallHomepage.css";
+
+function OverallHomepage() {
+  return (
+    <>
+      <div className="navbar">
+        <Navbar />
+        <div className="d-flex">
+          <a className="btn login-btn me-4" href="#" role="button">
+            Login
+          </a>
+          <a className="btn apply-btn" href="#" role="button">
+            Apply
+          </a>
+        </div>
+      </div>
+      <div className="intro-company">
+        <span className="company-content">
+          <p className="company-first-paragraph">
+            Gordon Foley Consulting Ltd. is an independent Health, Safety and
+            Risk Management Consultancy.
+          </p>
+          <p className="company-rest-paragraphs">
+            We are a group of experienced risk, health and safety consultants
+            working closely to support organisations who operate in various
+            sectors in the UK and Internationally to professionally manage their
+            risk. <br />
+            WE ARE ALSO An Ideagen LUCIDITY PARTNER OFFERING CLIENTS EHS
+            SOFTWARE SOLUTIONS.
+          </p>
+        </span>
+      </div>
+      <div className="intro-gap-analysis">
+        <span className="gap-analysis-content">
+          <p className="analysis-title">What is the Gap Analysis Tool?</p>
+          <p className="analysis-first-paragraph">
+            The purpose of the Gap Analysis tool is to identify where an
+            organisation currently sits in relation to its management of health
+            and safety.
+          </p>
+          <p className="analysis-rest-paragraphs">
+            The Gap Analysis applies a set of questions which cover the general
+            scope of a health and safety management system. <br />
+            <br />
+            The system is largely defined as what the organisation does to
+            manage health and safety from Policy to Practice. <br />
+            <br />
+            The Gap Analysis outputs provide a benchmark against what Gordon
+            Foley consider to be "best in class", alongside the generation of a
+            phased improvement and change plan for health and safety management
+            within the organisation. <br />
+            <br />
+            The Gap Analysis can then be repeated periodically to measure
+            progress from the original benchmark.
+          </p>
+        </span>
+        <span className="gap-analysis-video">
+          <video width="550" controls>
+            <source src="#" type="#" />
+            Your browser does not support the video tag.
+          </video>
+        </span>
+      </div>
+    </>
+  );
+}
+
+export default OverallHomepage;

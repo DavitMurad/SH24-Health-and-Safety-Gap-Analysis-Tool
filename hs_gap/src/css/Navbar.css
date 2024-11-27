@@ -1,0 +1,17 @@
+.navbar fixed-top custom-navbar {
+    background-color: #ffffff;
+}
+
+.navbar-brand {
+    padding-left: 20px;
+}
+
+.navbar-text {
+    font-family: Montserrat, sans-serif;
+    font-size: 30px;
+    font-weight: 900;
+    color: rgb(41, 48, 51);
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    padding-left: 25px;
+}
+
