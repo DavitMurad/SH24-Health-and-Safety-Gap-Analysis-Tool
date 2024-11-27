@@ -67,7 +67,11 @@
 }
 
 .gap-analysis-content {
+    margin: 20px;
     padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    background-color: #ffffff;
+    border-radius: 20px;
 }
 
 .gap-analysis-video {
@@ -82,19 +86,19 @@
     font-weight: 900;
     margin-left: 30px;
     margin-top: 30px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    /*text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);*/
 }
 
 .analysis-first-paragraph {
     font-family: Montserrat, sans-serif;
     font-size: 20px;
     margin-left: 30px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    /*text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);*/
 }
 
 .analysis-rest-paragraphs {
     font-family: Montserrat, sans-serif;
     font-size: 20px;
     margin-left: 30px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    /*text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);*/
 }
