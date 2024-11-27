@@ -3,7 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
 
-function OverallHomepage() {
+const OverallHomepage: React.FC = () => {
   return (
     <>
       <div className="navbar">
@@ -66,6 +66,6 @@ function OverallHomepage() {
       </div>
     </>
   );
-}
+};
 
 export default OverallHomepage;

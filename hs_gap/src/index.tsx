@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import ReactDOM from "react-dom/client";
 import "./index.css";
+import AppComponent from "./App";
 
 type User = {
   id: number;
@@ -47,6 +48,10 @@ const App: React.FC = () => {
 
 const rootElement = document.getElementById("root");
 if (rootElement) {
-  const root = ReactDOM.createRoot(rootElement); // Initialize the React root
-  root.render(<App />); // Render the App component
+  const root = ReactDOM.createRoot(rootElement);
+  root.render(
+    <React.StrictMode>
+      <AppComponent />
+    </React.StrictMode>
+  );
 }

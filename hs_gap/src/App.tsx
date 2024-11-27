@@ -1,7 +1,7 @@
 import React from "react";
 import OverallHomepage from "./OverallHomepage";
 
-function App() {
+function AppComponent() {
   return (
     <div>
       <OverallHomepage />
@@ -9,4 +9,4 @@ function App() {
   );
 }
 
-export default App;
+export default AppComponent;
