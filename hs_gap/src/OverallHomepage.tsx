@@ -2,6 +2,7 @@ import React from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
+import { Link } from "react-router-dom";
 
 const OverallHomepage: React.FC = () => {
   return (
@@ -12,9 +13,9 @@ const OverallHomepage: React.FC = () => {
           <a className="btn login-btn me-4" href="#" role="button">
             Login
           </a>
-          <a className="btn apply-btn" href="#" role="button">
+          <Link className="btn apply-btn" to="/ApplicationPage" role="button">
             Apply
-          </a>
+          </Link>
         </div>
       </div>
       <div className="intro-company">
