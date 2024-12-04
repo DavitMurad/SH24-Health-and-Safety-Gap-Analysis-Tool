@@ -8,7 +8,8 @@ function AppComponent() {
     <Router>
       <Routes>
         <Route path="/" element={<OverallHomepage />} />
-        <Route path="/applicationPage" element={<ApplicationPage />} />
+        <Route path="/ApplicationPage" element={<ApplicationPage />} />
+        <Route path="/OverallHomepage" element={<OverallHomepage />} />
       </Routes>
     </Router>
   );
