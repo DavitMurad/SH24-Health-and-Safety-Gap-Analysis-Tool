@@ -1,0 +1,65 @@
+.welcome-heading{
+    font-weight: bold;
+    font-size: large;
+    padding-left: 20px;
+    padding-top: 20px;
+}
+
+.welcome-message{
+    font-size: medium;
+    padding-left: 20px;
+    padding-top: 10px;
+}
+
+.row1{
+    display: flex;
+    column-gap: 20px;
+    padding-left: 200px;
+    padding-right: 200px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+.row2{
+    display: flex;
+    column-gap: 20px;
+    padding-left: 200px;
+    padding-right: 200px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+.row3{
+    display: flex;
+    column-gap: 20px;
+    padding-left: 200px;
+    padding-right: 200px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+
+.btn-primary{
+    width: 250px;
+    height: 70px;
+    border: 30px;
+    background-color: #2aa9d7;
+}
+
+.summary-options{
+    display: flex;
+    column-gap: 20px;
+    padding-left: 475px;
+    padding-right: 475px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+}
+
+.btn-summary{
+    width: 250px;
+    height: 50px;
+    border: 30px;
+    background-color: #0077c0;
+    border-radius: 25px;
+    color: white
+}
