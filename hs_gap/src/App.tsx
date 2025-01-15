@@ -1,9 +1,9 @@
 import React from "react";
 import OverallHomepage from "./OverallHomepage";
 import ApplicationPage from "./ApplicationPage";
-import UserLoginPage from "./UserLoginPage";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import DashboardPage from "./DashboardPage";
 import Login from "./Login";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 function AppComponent() {
   return (
@@ -13,6 +13,7 @@ function AppComponent() {
         <Route path="/ApplicationPage" element={<ApplicationPage />} />
         <Route path="/OverallHomepage" element={<OverallHomepage />} />
         <Route path="/Login" element={<Login />} />
+        <Route path="/DashBoardPage" element={<DashboardPage />} />
       </Routes>
     </Router>
   );
