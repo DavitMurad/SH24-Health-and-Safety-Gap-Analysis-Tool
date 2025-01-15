@@ -11,6 +11,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Entities.Client_Dir.UserRepository;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 
@@ -32,8 +36,8 @@ public class SpringAppApplication {
 	@Autowired
     private UserRepository userRepository;
 
-	@GetMapping("/hello")
-    public List<User> getAllUsers() {
+	@GetMapping("/client")
+    public List<Client> getAllUsers() {
         return userRepository.findAll();
     }
 
@@ -43,8 +47,8 @@ public class SpringAppApplication {
 	@Bean
     CommandLineRunner initDatabase(UserRepository userRepository) {
         return args -> {
-            userRepository.save(new User("John", "Software Engineer"));
-            userRepository.save(new User("Jane", "Product Manager"));
+            userRepository.save(new Client("John", "smth123", "Soft-Construct"));
+            userRepository.save(new Client("Jane", "pass555", "JP Morgan."));
         };
     }
 }
