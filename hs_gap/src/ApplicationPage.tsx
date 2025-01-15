@@ -68,7 +68,7 @@ const ApplicationPage: React.FC = () => {
               <button onClick={handleSubmit} className="submit-button mt-4">Submit</button>
             </div>
             <div className="partner-link text-center mt-3">
-              Already partner with us? <Link to="/login">Login</Link>
+              Already partner with us? <Link to="/Login">Login</Link>
             </div>
           </div>
         </main>

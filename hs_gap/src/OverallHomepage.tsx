@@ -10,7 +10,7 @@ const OverallHomepage: React.FC = () => {
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
-          <a className="btn login-btn me-4" href="#" role="button">
+          <a className="btn login-btn me-4" href="/Login" role="button">
             Login
           </a>
           <Link className="btn apply-btn" to="/ApplicationPage" role="button">
