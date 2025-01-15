@@ -15,6 +15,8 @@ const handleSubmit = (event: React.FormEvent) => {
   // Handler to close the modal
 const handleCloseModal = () => {
     setIsModalOpen(false);
+     window.open("/DashboardPage")
+
 };
 
 return (
@@ -64,8 +66,11 @@ return (
 
               {/* Submit Button */}
             <div className="login-text-center">
-                <button type="submit" className="login-submit-button mt-4">
+                <button type="submit" className="login-submit-button mt-4" >          
+              
+
                 Login
+                {/* </Link> */}
                 </button>
             </div>
             </form>
@@ -84,7 +89,7 @@ return (
             <h2>Welcome Back!</h2>
             <p>You've successfully logged in. Redirecting you shortly...</p>
             <button className="close-button" onClick={handleCloseModal}>
-                Close
+                Go the Dashboard Page
             </button>
             </div>
         </div>
