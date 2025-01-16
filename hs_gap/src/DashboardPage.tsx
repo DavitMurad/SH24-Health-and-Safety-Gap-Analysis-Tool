@@ -28,16 +28,16 @@ function Dashboard(){
             </div>
             <div className="welcome-message">Click on a category to view results</div>
         <div className="row1">
-            {row1.map(cat => <button className="btn btn-primary" type="button">{cat}</button>)}
+            {row1.map(cat => <button className="btn btn-primary" id={cat} type="button" onClick={() => window.open("/Policy")}>{cat}</button>)}
         </div>
         <div className="row2">
-            {row2.map(cat => <button className="btn btn-primary" type="button">{cat}</button>)}
+            {row2.map(cat => <button className="btn btn-primary"  id={cat} type="button">{cat}</button>)}
         </div>
         <div className="row3">
-            {row3.map(cat => <button className="btn btn-primary" type="button">{cat}</button>)}
+            {row3.map(cat => <button className="btn btn-primary"  id={cat} type="button">{cat}</button>)}
         </div>
         <div className="summary-options">
-            {sum_ops.map(cat => <button className="btn btn-summary" type="button">{cat}</button>)}
+            {sum_ops.map(cat => <button className="btn btn-summary"   id={cat} type="button">{cat}</button>)}
         </div>
             </>
     )

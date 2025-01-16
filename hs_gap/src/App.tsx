@@ -5,6 +5,7 @@ import DashboardPage from "./DashboardPage";
 import OtherDashboard from "./otherDashboard.tsx";
 import Login from "./Login";
 import PolicyPage from "./PolicyPage.tsx";
+import DashboardGrid from "./DashboardGrid.tsx";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 function AppComponent() {
@@ -17,6 +18,7 @@ function AppComponent() {
         <Route path="/Login" element={<Login />} />
         <Route path="/DashBoardPage" element={<DashboardPage />} />
         <Route path="/otherdb" element={<OtherDashboard />} />
+        <Route path="/dashboard" element={<DashboardGrid />} />
         <Route path="/Policy" element={<PolicyPage />} />
       </Routes>
     </Router>

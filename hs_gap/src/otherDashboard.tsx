@@ -3,7 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
 import { Link } from "react-router-dom";
-import "./css/DashboardPage.css";
+import "./css/OtherDashboard.css";
 import { useState } from "react";
 
 function OtherDashboard(){
