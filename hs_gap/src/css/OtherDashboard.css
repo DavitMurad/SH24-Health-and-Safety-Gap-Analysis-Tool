@@ -1,0 +1,32 @@
+.welcome-heading{
+    font-weight: bold;
+    font-size: large;
+    padding-left: 20px;
+    padding-top: 20px;
+}
+
+.welcome-message{
+    font-size: medium;
+    padding-left: 20px;
+    padding-top: 10px;
+}
+
+.dashboard {
+    font-family: arial, sans-serif;
+    width: 100%;
+    padding-top: 10px;
+  }
+  
+.dashboard, .dashboard td{
+    border: 1px solid black;
+    text-align: left;
+    padding: 8px;
+    border-width: 1px;
+    border-collapse: collapse;
+  }
+
+
+#policy-box{
+    background-color: red;
+}
+
