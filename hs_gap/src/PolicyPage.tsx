@@ -20,6 +20,10 @@ function PolicyPage(){
 </svg></a>
 <div className="category-name">Policy</div>
         </div>
+        <label className="switch">
+        <input type="checkbox" />
+  <span className="slider round"></span>
+</label>
         <div>
             <table className="pol-table"><tr>
                 <th>Health and Safety Policy</th>

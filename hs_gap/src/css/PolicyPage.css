@@ -23,8 +23,10 @@
 
 .pol-table {
     font-family: arial, sans-serif;
-    width: 100%;
-    padding-top: 10px;
+    width: 90%;
+    margin-top: 20px;
+    margin-left: 5%;
+    margin-right: 5%;
   }
   
 .pol-table, .pol-table th, .pol-table td{
@@ -65,5 +67,5 @@
 }
 
 .pol-table tr:nth-child(even) {
-    background-color: rgb(121, 125, 122);
+    background-color: rgb(200, 201, 201);
 }
