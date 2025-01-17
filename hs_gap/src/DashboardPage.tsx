@@ -1,47 +1,103 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 
-const createButtons = () => {
-}
+function Dashboard() {
+    const [user, setUser] = useState<{ username: string; email: string } | null>(null);
+    const navigate = useNavigate();
 
-function Dashboard(){
-    const name = "User";
-    const categories = ["Policy","Management", "Documented System", "Meetings", "Performance Measurement", "Committee & Representatives", "Investigation Process", "Incident Reporting", "Training Plan", "Risk Management Process", "Audit & Inspection Process", "Improvement Plan"];
-    const row1 = ["Policy","Management", "Documented System", "Meetings"]
-    const row2 = ["Performance Measurement", "Committee & Representatives", "Investigation Process", "Incident Reporting"]
-    const row3 = ["Training Plan", "Risk Management Process", "Audit & Inspection Process", "Improvement Plan"]
-    const sum_ops = ["View Summary", "Download Summary"]
+    useEffect(() => {
+        // Fetch the user data from localStorage
+        const storedUser = localStorage.getItem("user");
+        if (storedUser) {
+            setUser(JSON.parse(storedUser)); // Parse and set the user data
+        } else {
+            // If no user data exists, redirect to the login page
+            navigate("/login");
+        }
+    }, [navigate]);
+
+    const categories = [
+        "Policy",
+        "Management",
+        "Documented System",
+        "Meetings",
+        "Performance Measurement",
+        "Committee & Representatives",
+        "Investigation Process",
+        "Incident Reporting",
+        "Training Plan",
+        "Risk Management Process",
+        "Audit & Inspection Process",
+        "Improvement Plan",
+    ];
+    const row1 = categories.slice(0, 4);
+    const row2 = categories.slice(4, 8);
+    const row3 = categories.slice(8, 12);
+    const sumOps = ["View Summary", "Download Summary"];
+
+    const handleLogout = () => {
+        localStorage.removeItem("user"); // Clear user data from localStorage
+        navigate("/login"); // Redirect to the login page
+    };
+
     return (
-        <><div className="navbar">
-            <Navbar />
-            <div className="d-flex">
-                <Link className="btn apply-btn" to="/OverallHomepage" role="button">
-                    Home Page
-                </Link>
+        <>
+            {/* Navbar */}
+            <div className="navbar">
+                <Navbar />
+                <div className="d-flex">
+                    <Link className="btn apply-btn" to="/OverallHomepage" role="button">
+                        Home Page
+                    </Link>
+                    <button className="btn btn-danger ml-2" onClick={handleLogout}>
+                        Logout
+                    </button>
+                </div>
             </div>
-        </div><div className="welcome-heading">
-                Welcome to your dashboard {name}!
+
+            {/* Welcome Message */}
+            <div className="welcome-heading">
+                Welcome to your dashboard, {user?.username || "Guest"}!
             </div>
             <div className="welcome-message">Click on a category to view results</div>
-        <div className="row1">
-            {row1.map(cat => <button className="btn btn-primary" id={cat} type="button" onClick={() => window.open("/Policy")}>{cat}</button>)}
-        </div>
-        <div className="row2">
-            {row2.map(cat => <button className="btn btn-primary"  id={cat} type="button">{cat}</button>)}
-        </div>
-        <div className="row3">
-            {row3.map(cat => <button className="btn btn-primary"  id={cat} type="button">{cat}</button>)}
-        </div>
-        <div className="summary-options">
-            {sum_ops.map(cat => <button className="btn btn-summary"   id={cat} type="button">{cat}</button>)}
-        </div>
-            </>
-    )
 
+            {/* Category Buttons */}
+            <div className="row1">
+                {row1.map((cat, index) => (
+                    <button className="btn btn-primary" type="button" key={index}>
+                        {cat}
+                    </button>
+                ))}
+            </div>
+            <div className="row2">
+                {row2.map((cat, index) => (
+                    <button className="btn btn-primary" type="button" key={index}>
+                        {cat}
+                    </button>
+                ))}
+            </div>
+            <div className="row3">
+                {row3.map((cat, index) => (
+                    <button className="btn btn-primary" type="button" key={index}>
+                        {cat}
+                    </button>
+                ))}
+            </div>
+
+            {/* Summary Options */}
+            <div className="summary-options">
+                {sumOps.map((option, index) => (
+                    <button className="btn btn-summary" type="button" key={index}>
+                        {option}
+                    </button>
+                ))}
+            </div>
+        </>
+    );
 }
 
 export default Dashboard;
