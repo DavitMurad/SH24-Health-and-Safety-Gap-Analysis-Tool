@@ -5,8 +5,14 @@ import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 
+interface Category{
+    name: string;
+    slug: string;
+}
+
 function Dashboard() {
     const [user, setUser] = useState<{ username: string; email: string } | null>(null);
+    const [cats, setCategories] = useState<Category[]>([]);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -18,6 +24,8 @@ function Dashboard() {
             // If no user data exists, redirect to the login page
             navigate("/login");
         }
+
+        fetch(("http://localhost:3000/categories"))
     }, [navigate]);
 
     const categories = [
@@ -68,7 +76,7 @@ function Dashboard() {
             {/* Category Buttons */}
             <div className="row1">
                 {row1.map((cat, index) => (
-                    <button className="btn btn-primary" type="button" key={index}>
+                    <button className="btn btn-primary" type="button" key={index} onClick={() => navigate("/Policy")}>
                         {cat}
                     </button>
                 ))}
