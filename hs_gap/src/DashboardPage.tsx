@@ -6,7 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 
 interface Category{
-    name: string;
+    categoryName: string;
     slug: string;
 }
 
@@ -24,9 +24,15 @@ function Dashboard() {
             // If no user data exists, redirect to the login page
             navigate("/login");
         }
-
-        fetch(("http://localhost:3000/categories"))
     }, [navigate]);
+
+    useEffect(() => {
+
+        fetch('http://localhost:8080/categories')
+       .then(response => response.json())
+      .then(data => setCategories(data))
+      .catch(error => console.error('Error fetching categories:', error));
+    }, []);
 
     const categories = [
         "Policy",
@@ -42,9 +48,9 @@ function Dashboard() {
         "Audit & Inspection Process",
         "Improvement Plan",
     ];
-    const row1 = categories.slice(0, 4);
-    const row2 = categories.slice(4, 8);
-    const row3 = categories.slice(8, 12);
+    const row1 = cats.slice(0, 4);
+    const row2 = cats.slice(4, 8);
+    const row3 = cats.slice(8, 12);
     const sumOps = ["View Summary", "Download Summary"];
 
     const handleLogout = () => {
@@ -76,22 +82,22 @@ function Dashboard() {
             {/* Category Buttons */}
             <div className="row1">
                 {row1.map((cat, index) => (
-                    <button className="btn btn-primary" type="button" key={index} onClick={() => navigate("/Policy")}>
-                        {cat}
+                    <button className="btn btn-primary" type="button" key={index} onClick={() => navigate(cat.slug)}>
+                        {cat.categoryName}
                     </button>
                 ))}
             </div>
             <div className="row2">
                 {row2.map((cat, index) => (
                     <button className="btn btn-primary" type="button" key={index}>
-                        {cat}
+                        {cat.categoryName}
                     </button>
                 ))}
             </div>
             <div className="row3">
                 {row3.map((cat, index) => (
                     <button className="btn btn-primary" type="button" key={index}>
-                        {cat}
+                        {cat.categoryName}
                     </button>
                 ))}
             </div>
