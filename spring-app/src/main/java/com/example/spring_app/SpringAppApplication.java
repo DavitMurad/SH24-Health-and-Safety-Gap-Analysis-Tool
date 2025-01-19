@@ -12,8 +12,12 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.spring_app.Entities.Category_Dir.Category;
+import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
+
+import jakarta.annotation.PostConstruct;
 
 
 @SpringBootApplication
@@ -28,6 +32,82 @@ public class SpringAppApplication {
     @GetMapping("/client")
     public List<Client> getAllUsers() {
         return clientRepository.findAll();
+    }
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @PostConstruct
+    public void init(){
+        categoryRepository.deleteAll();
+        if (categoryRepository.count()==0){
+
+            Category Policy = new Category();
+            Policy.setCategoryName("Policy");
+            Policy.setSlug("/policy");
+            categoryRepository.save(Policy);
+
+            Category Management = new Category();
+            Management.setCategoryName("Management");
+            Management.setSlug("/management");
+            categoryRepository.save(Management);
+
+            Category DS = new Category();
+            DS.setCategoryName("Documented System");
+            DS.setSlug("/documentedsystem");
+            categoryRepository.save(DS);
+
+            Category Meetings = new Category();
+            Meetings.setCategoryName("Meetings");
+            Meetings.setSlug("/meetings");
+            categoryRepository.save(Meetings);
+
+            Category PM = new Category();
+            PM.setCategoryName("Performance Measurement");
+            PM.setSlug("/performance measurement");
+            categoryRepository.save(PM);
+
+            Category CR = new Category();
+            CR.setCategoryName("Committee & Representatives");
+            CR.setSlug("/committeerepresentatives");
+            categoryRepository.save(CR);
+
+            Category IP = new Category();
+            IP.setCategoryName("Investigation Process");
+            IP.setSlug("/investigationprocess");
+            categoryRepository.save(IP);
+
+            Category IR = new Category();
+            IR.setCategoryName("Incident Reporting");
+            IR.setSlug("/incidentreporting");
+            categoryRepository.save(IR);
+
+            Category TP = new Category();
+            TP.setCategoryName("Training Plan");
+            TP.setSlug("/trainingplan");
+            categoryRepository.save(TP);
+
+            Category RMP = new Category();
+            RMP.setCategoryName("Risk Management Process");
+            RMP.setSlug("/riskmanagementprocess");
+            categoryRepository.save(RMP);
+
+            Category AIP = new Category();
+            AIP.setCategoryName("Audit & Inspection Process");
+            AIP.setSlug("/auditinspectionprocess");
+            categoryRepository.save(AIP);
+
+            Category Improvement = new Category();
+            Improvement.setCategoryName("Improvement Plan");
+            Improvement.setSlug("/improvementplan");
+            categoryRepository.save(Improvement);
+
+        }
+    }
+
+    @GetMapping("/categories")
+    public List<Category> getAllCategories() {
+        return categoryRepository.findAll();
     }
 
     public static void main(String[] args) {

@@ -14,6 +14,7 @@ public class Category {
 
     private String categoryName;
     private int score;
+    private String slug;
 
  
     public Category() {}
@@ -46,5 +47,13 @@ public class Category {
 
     public void setScoreOutOfFive(int scoreOutOfFive) {
         this.score = scoreOutOfFive;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug= slug;
     }
 }
