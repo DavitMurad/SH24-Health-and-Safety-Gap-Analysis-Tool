@@ -3,7 +3,7 @@ import OverallHomepage from "./OverallHomepage";
 import ApplicationPage from "./ApplicationPage";
 import DashboardPage from "./DashboardPage";
 import Login from "./Login";
-import PolicyPage from "./PolicyPage.tsx";
+import PolicyPage from "./PolicyPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 function AppComponent() {

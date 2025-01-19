@@ -1,9 +1,22 @@
 package com.example.spring_app.Entities.Report_Dir;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale.Category;
+
+import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Entities.Graph_Dir.Graph;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class Report {
@@ -14,6 +27,22 @@ public class Report {
 
     private String title;
     private String information;
+
+    @ManyToOne
+    @JoinColumn(name = "client_id")
+    private Client client;
+
+    @OneToMany(mappedBy = "report", cascade = CascadeType.ALL)
+    private List<Graph> graphs = new ArrayList<>();
+
+
+    @ManyToMany
+    @JoinTable(
+        name = "report_category",
+        joinColumns = @JoinColumn(name = "report_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    private List<Category> categories = new ArrayList<>();
 
     public Report() {}
 
