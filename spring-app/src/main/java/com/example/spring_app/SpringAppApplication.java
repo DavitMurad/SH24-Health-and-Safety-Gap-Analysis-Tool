@@ -43,7 +43,7 @@ public class SpringAppApplication {
         if (categoryRepository.count()==0){
 
             Category Policy = new Category();
-            Policy.setCategoryName("Hello");
+            Policy.setCategoryName("Policy");
             Policy.setSlug("/policy");
             categoryRepository.save(Policy);
 
