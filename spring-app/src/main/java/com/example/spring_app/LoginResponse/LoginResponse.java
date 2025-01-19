@@ -10,7 +10,6 @@ public class LoginResponse {
         this.company = company;
     }
 
-    // Getters and setters
     public String getUsername() {
         return username;
     }

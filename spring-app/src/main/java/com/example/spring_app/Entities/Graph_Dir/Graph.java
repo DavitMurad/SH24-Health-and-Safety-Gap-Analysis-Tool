@@ -1,9 +1,13 @@
 package com.example.spring_app.Entities.Graph_Dir;
 
+import com.example.spring_app.Entities.Report_Dir.Report;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 
 
 ////// PieChart, Or other graph representations?
@@ -21,6 +25,10 @@ public class Graph {
     private String yAxis;
     private String data;
     private String graphTitle;
+
+     @ManyToOne
+    @JoinColumn(name = "report_id")
+    private Report report;
 
     public Graph() {}
 

@@ -1,9 +1,16 @@
 package com.example.spring_app.Entities.Admin_Dir;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.example.spring_app.Entities.Client_Dir.Client;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class Admin {
@@ -16,8 +23,11 @@ public class Admin {
     private String password;
     private String company;
 
-    public Admin() {
-    }
+    @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
+    private List<Client> clients = new ArrayList<>();
+
+
+    public Admin() {}
 
     public Admin(String username, String password, String company) {
         this.username = username;
