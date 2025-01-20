@@ -17,6 +17,7 @@ function AppComponent() {
         <Route path="/Login" element={<Login />} />
         <Route path="/DashBoardPage" element={<DashboardPage />} />
         <Route path="/Policy" element={<PolicyPage />} />
+        <Route path="/AdminHomepage" element={<AdminHomepage />} />
       </Routes>
     </Router>
   );
