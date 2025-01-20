@@ -6,6 +6,7 @@ import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 
 interface Category{
+    id: number;
     categoryName: string;
     slug: string;
 }
@@ -84,7 +85,7 @@ function Dashboard() {
             className="btn btn-primary"
             type="button"
             key={index}
-            onClick={() => navigate(cat.slug)}
+            onClick={() => navigate("/"+cat.slug)}
         >
             {cat.categoryName}
         </button>

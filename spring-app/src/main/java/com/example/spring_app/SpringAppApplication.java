@@ -2,6 +2,7 @@ package com.example.spring_app;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -10,7 +11,9 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
@@ -44,62 +47,62 @@ public class SpringAppApplication {
 
             Category Policy = new Category();
             Policy.setCategoryName("Policy");
-            Policy.setSlug("/policy");
+            Policy.setSlug("policy");
             categoryRepository.save(Policy);
 
             Category Management = new Category();
             Management.setCategoryName("Management");
-            Management.setSlug("/management");
+            Management.setSlug("management");
             categoryRepository.save(Management);
 
             Category DS = new Category();
             DS.setCategoryName("Documented System");
-            DS.setSlug("/documentedsystem");
+            DS.setSlug("documentedsystem");
             categoryRepository.save(DS);
 
             Category Meetings = new Category();
             Meetings.setCategoryName("Meetings");
-            Meetings.setSlug("/meetings");
+            Meetings.setSlug("meetings");
             categoryRepository.save(Meetings);
 
             Category PM = new Category();
             PM.setCategoryName("Performance Measurement");
-            PM.setSlug("/performance measurement");
+            PM.setSlug("performancemeasurement");
             categoryRepository.save(PM);
 
             Category CR = new Category();
             CR.setCategoryName("Committee & Representatives");
-            CR.setSlug("/committeerepresentatives");
+            CR.setSlug("committeerepresentatives");
             categoryRepository.save(CR);
 
             Category IP = new Category();
             IP.setCategoryName("Investigation Process");
-            IP.setSlug("/investigationprocess");
+            IP.setSlug("investigationprocess");
             categoryRepository.save(IP);
 
             Category IR = new Category();
             IR.setCategoryName("Incident Reporting");
-            IR.setSlug("/incidentreporting");
+            IR.setSlug("incidentreporting");
             categoryRepository.save(IR);
 
             Category TP = new Category();
             TP.setCategoryName("Training Plan");
-            TP.setSlug("/trainingplan");
+            TP.setSlug("trainingplan");
             categoryRepository.save(TP);
 
             Category RMP = new Category();
             RMP.setCategoryName("Risk Management Process");
-            RMP.setSlug("/riskmanagementprocess");
+            RMP.setSlug("riskmanagementprocess");
             categoryRepository.save(RMP);
 
             Category AIP = new Category();
             AIP.setCategoryName("Audit & Inspection Process");
-            AIP.setSlug("/auditinspectionprocess");
+            AIP.setSlug("auditinspectionprocess");
             categoryRepository.save(AIP);
 
             Category Improvement = new Category();
             Improvement.setCategoryName("Improvement Plan");
-            Improvement.setSlug("/improvementplan");
+            Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
         }
@@ -109,6 +112,19 @@ public class SpringAppApplication {
     public List<Category> getAllCategories() {
         return categoryRepository.findAll();
     }
+
+    @GetMapping("/categories/{slug}")
+    public Category findBySlug(@PathVariable String slug){
+        return categoryRepository.findBySlug(slug);
+    }
+
+    /*
+    @GetMapping("/categories/{id}")
+    public Optional<Category> findById(@PathVariable Long id){
+        return categoryRepository.findById(id);
+    }
+        */
+
 
     public static void main(String[] args) {
         SpringApplication.run(SpringAppApplication.class, args);
@@ -125,7 +141,9 @@ public class SpringAppApplication {
                 clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321", "456 High Street", "www.client2.com", "TechSolutions"));
             }
         };
+
     }
+}
 
     // @Bean
     // CommandLineRunner clearDatabase(ClientRepository clientRepository) {
@@ -135,4 +153,4 @@ public class SpringAppApplication {
     //         System.out.println("All records in the Client table have been cleared.");
     //     };
     // }
-}
+//}
