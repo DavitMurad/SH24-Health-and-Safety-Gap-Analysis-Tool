@@ -3,6 +3,7 @@ import OverallHomepage from "./OverallHomepage";
 import ApplicationPage from "./ApplicationPage";
 import DashboardPage from "./DashboardPage";
 import Login from "./Login";
+import PolicyPage from "./PolicyPage";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 
@@ -15,7 +16,7 @@ function AppComponent() {
         <Route path="/OverallHomepage" element={<OverallHomepage />} />
         <Route path="/Login" element={<Login />} />
         <Route path="/DashBoardPage" element={<DashboardPage />} />
-        <Route path="/AdminHomepage" element={<AdminHomepage />} />
+        <Route path="/Policy" element={<PolicyPage />} />
       </Routes>
     </Router>
   );

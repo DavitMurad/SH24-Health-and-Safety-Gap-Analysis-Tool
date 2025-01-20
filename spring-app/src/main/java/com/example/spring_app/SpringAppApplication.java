@@ -12,11 +12,13 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.spring_app.Entities.Category_Dir.Category;
+import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
-import com.example.spring_app.Entities.Client_Dir.UserRepository;
+import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 
-import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Bean;
+import jakarta.annotation.PostConstruct;
+
 
 @SpringBootApplication
 @RestController
@@ -24,31 +26,113 @@ import org.springframework.context.annotation.Bean;
 
 public class SpringAppApplication {
 
-	// @CrossOrigin(origins = "http://localhost:3000")
-	// @GetMapping("/hello")
-    // public Map<String, String> getUserDetails() {
-    //     return Map.of(
-    //         "name", "John",
-    //         "occupation", "Software Engineer"
-    //     );
-    // }
+    @Autowired
+    private ClientRepository clientRepository;
 
-	@Autowired
-    private UserRepository userRepository;
-
-	@GetMapping("/client")
+    @GetMapping("/client")
     public List<Client> getAllUsers() {
-        return userRepository.findAll();
+        return clientRepository.findAll();
     }
 
-	public static void main(String[] args) {
-		SpringApplication.run(SpringAppApplication.class, args);
-	}
-	@Bean
-    CommandLineRunner initDatabase(UserRepository userRepository) {
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @PostConstruct
+    public void init(){
+        categoryRepository.deleteAll();
+        if (categoryRepository.count()==0){
+
+            Category Policy = new Category();
+            Policy.setCategoryName("Policy");
+            Policy.setSlug("/policy");
+            categoryRepository.save(Policy);
+
+            Category Management = new Category();
+            Management.setCategoryName("Management");
+            Management.setSlug("/management");
+            categoryRepository.save(Management);
+
+            Category DS = new Category();
+            DS.setCategoryName("Documented System");
+            DS.setSlug("/documentedsystem");
+            categoryRepository.save(DS);
+
+            Category Meetings = new Category();
+            Meetings.setCategoryName("Meetings");
+            Meetings.setSlug("/meetings");
+            categoryRepository.save(Meetings);
+
+            Category PM = new Category();
+            PM.setCategoryName("Performance Measurement");
+            PM.setSlug("/performance measurement");
+            categoryRepository.save(PM);
+
+            Category CR = new Category();
+            CR.setCategoryName("Committee & Representatives");
+            CR.setSlug("/committeerepresentatives");
+            categoryRepository.save(CR);
+
+            Category IP = new Category();
+            IP.setCategoryName("Investigation Process");
+            IP.setSlug("/investigationprocess");
+            categoryRepository.save(IP);
+
+            Category IR = new Category();
+            IR.setCategoryName("Incident Reporting");
+            IR.setSlug("/incidentreporting");
+            categoryRepository.save(IR);
+
+            Category TP = new Category();
+            TP.setCategoryName("Training Plan");
+            TP.setSlug("/trainingplan");
+            categoryRepository.save(TP);
+
+            Category RMP = new Category();
+            RMP.setCategoryName("Risk Management Process");
+            RMP.setSlug("/riskmanagementprocess");
+            categoryRepository.save(RMP);
+
+            Category AIP = new Category();
+            AIP.setCategoryName("Audit & Inspection Process");
+            AIP.setSlug("/auditinspectionprocess");
+            categoryRepository.save(AIP);
+
+            Category Improvement = new Category();
+            Improvement.setCategoryName("Improvement Plan");
+            Improvement.setSlug("/improvementplan");
+            categoryRepository.save(Improvement);
+
+        }
+    }
+
+    @GetMapping("/categories")
+    public List<Category> getAllCategories() {
+        return categoryRepository.findAll();
+    }
+
+    public static void main(String[] args) {
+        SpringApplication.run(SpringAppApplication.class, args);
+    }
+
+    @Bean
+    CommandLineRunner initDatabase(ClientRepository clientRepository) {
         return args -> {
-            userRepository.save(new Client("John", "smth123", "Soft-Construct"));
-            userRepository.save(new Client("Jane", "pass555", "JP Morgan."));
+            if (clientRepository.findByEmail("davitmuradyan2021@gmail.com") == null) {
+                clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890", "Address 1", "www.user1.com", "Company1"));
+            }
+    
+            if (clientRepository.findByEmail("client2@example.com") == null) {
+                clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321", "456 High Street", "www.client2.com", "TechSolutions"));
+            }
         };
     }
+
+    // @Bean
+    // CommandLineRunner clearDatabase(ClientRepository clientRepository) {
+    //     return args -> {
+    //         // Clear the Client table
+    //         clientRepository.deleteAll();
+    //         System.out.println("All records in the Client table have been cleared.");
+    //     };
+    // }
 }

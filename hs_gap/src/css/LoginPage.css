@@ -29,15 +29,22 @@
     margin-bottom: 30px;
   }
   
+  .form-section {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+  }
+  
   /* Individual form section styling */
   .login-form-section {
     margin-bottom: 15px;
+    font-weight: bold;
   }
   
   .login-form-section label {
     display: block;
     margin-bottom: 5px;
-    font-weight: bold;
+    /* font-weight: bold; */
   }
   
   .login-form-section input {

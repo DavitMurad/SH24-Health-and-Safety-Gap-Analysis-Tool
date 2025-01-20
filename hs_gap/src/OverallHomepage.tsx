@@ -1,21 +1,56 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const OverallHomepage: React.FC = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setIsLoggedIn(true);
+    }
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    setIsLoggedIn(false);
+    navigate("/Login");
+  };
+
   return (
     <>
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
-          <a className="btn login-btn me-4" href="/Login" role="button">
-            Login
-          </a>
+          {isLoggedIn ? (
+            <>
+              <Link
+                className="btn login-btn me-4"
+                to="/DashboardPage"
+                role="button"
+              >
+                Dashboard
+              </Link>
+             
+            </>
+          ) : (
+            <a className="btn login-btn me-4" href="/Login" role="button">
+              Login
+            </a>
+          )}
           <Link className="btn apply-btn" to="/ApplicationPage" role="button">
             Apply
           </Link>
+          <button
+                className="btn btn-danger"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
         </div>
       </div>
       <div className="intro-company">
