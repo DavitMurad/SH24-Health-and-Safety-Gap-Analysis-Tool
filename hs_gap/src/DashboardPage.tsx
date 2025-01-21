@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
+import 'bootstrap/dist/js/bootstrap.bundle.min.js';
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 
-interface Category{
+interface Category {
     categoryName: string;
     slug: string;
 }
@@ -27,27 +28,13 @@ function Dashboard() {
     }, [navigate]);
 
     useEffect(() => {
-
+        // fetch categories
         fetch('http://localhost:8080/categories')
-       .then(response => response.json())
-      .then(data => setCategories(data))
-      .catch(error => console.error('Error fetching categories:', error));
+            .then(response => response.json())
+            .then(data => setCategories(data))
+            .catch(error => console.error('Error fetching categories:', error));
     }, []);
 
-    const categories = [
-        "Policy",
-        "Management",
-        "Documented System",
-        "Meetings",
-        "Performance Measurement",
-        "Committee & Representatives",
-        "Investigation Process",
-        "Incident Reporting",
-        "Training Plan",
-        "Risk Management Process",
-        "Audit & Inspection Process",
-        "Improvement Plan",
-    ];
     const row1 = cats.slice(0, 4);
     const row2 = cats.slice(4, 8);
     const row3 = cats.slice(8, 12);
@@ -60,16 +47,26 @@ function Dashboard() {
 
     return (
         <>
-            {/* Navbar */}
+            {/* Navbar container */}
             <div className="navbar">
                 <Navbar />
-                <div className="d-flex">
-                    <Link className="btn apply-btn" to="/OverallHomepage" role="button">
-                        Home Page
-                    </Link>
-                    <button className="btn btn-danger ml-2" onClick={handleLogout}>
-                        Logout
+                <div className="dropdown" style={{ marginLeft: "auto" }}>
+                    {/* Dropdown button using CSS hover */}
+                    <button className="dropdown-btn">
+                        {user?.username || "Guest"}
                     </button>
+                    {/* Dropdown content */}
+                    <div className="dropdown-content">
+                        <Link className="dropdown-item" to="/OverallHomepage">
+                            Home Page
+                        </Link>
+                        <Link className="dropdown-item" to="/PastSummaries">
+                            Past Summaries
+                        </Link>
+                        <button className="dropdown-item" onClick={handleLogout}>
+                            Logout
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -82,7 +79,12 @@ function Dashboard() {
             {/* Category Buttons */}
             <div className="row1">
                 {row1.map((cat, index) => (
-                    <button className="btn btn-primary" type="button" key={index} onClick={() => navigate(cat.slug)}>
+                    <button
+                        className="btn btn-primary"
+                        type="button"
+                        key={index}
+                        onClick={() => navigate(cat.slug)}
+                    >
                         {cat.categoryName}
                     </button>
                 ))}
