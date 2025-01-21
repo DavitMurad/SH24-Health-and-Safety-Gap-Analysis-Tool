@@ -14,7 +14,7 @@ const Login: React.FC = () => {
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-
+    
         try {
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
@@ -23,16 +23,21 @@ const Login: React.FC = () => {
                 },
                 body: JSON.stringify({ email, password }),
             });
-
+    
             if (response.ok) {
                 const user = await response.json();
                 localStorage.setItem("user", JSON.stringify(user));
+    
                 setUsername(user.username);
                 setIsModalOpen(true);
-
+    
                 setTimeout(() => {
                     setIsModalOpen(false);
-                    navigate("/DashboardPage");
+                    if (user.role === "ADMIN") {
+                        navigate("/AdminHomePage");
+                    } else if (user.role === "CLIENT") {
+                        navigate("/DashboardPage");
+                    }
                 }, 2000);
             } else {
                 setErrorMessage("Invalid email or password");
@@ -108,21 +113,35 @@ const Login: React.FC = () => {
                 </main>
 
                 {isModalOpen && (
-                    <div className="modal-overlay">
-                        <div className="modal-content">
-                            <img
-                                src="/image/Logo.png"
-                                alt="Gordon Foley Consulting Logo"
-                                className="modal-logo"
-                            />
-                            <h2>Welcome Back {username}!</h2>
-                            <p>You've successfully logged in. Redirecting you shortly...</p>
-                            <button className="close-button" onClick={handleCloseModal}>
-                                Go to Dashboard Page
-                            </button>
-                        </div>
-                    </div>
-                )}
+    <div className="modal-overlay">
+        <div className="modal-content">
+            <img
+                src="/image/Logo.png"
+                alt="Gordon Foley Consulting Logo"
+                className="modal-logo"
+            />
+            <h2>Welcome Back {username}!</h2>
+            <p>
+                You've successfully logged in. Redirecting you to your{" "}
+                {localStorage.getItem("user") &&
+                JSON.parse(localStorage.getItem("user") as string).role === "ADMIN"
+                    ? "HomePage"
+                    : "Dashboard"}{" "}
+                shortly...
+            </p>
+            <button
+                className="close-button"
+                onClick={handleCloseModal}
+            >
+                Go to{" "}
+                {localStorage.getItem("user") &&
+                JSON.parse(localStorage.getItem("user") as string).role === "ADMIN"
+                    ? "Home Page"
+                    : "Dashboard"}
+            </button>
+        </div>
+    </div>
+)}
             </div>
         </>
     );

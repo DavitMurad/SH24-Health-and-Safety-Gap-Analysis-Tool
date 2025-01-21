@@ -4,9 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Roles.Role;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,28 +23,40 @@ public class Admin {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String email;
+
     private String username;
     private String password;
     private String company;
 
-    @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
-    private List<Client> clients = new ArrayList<>();
-
-
-    public Admin() {}
-
-    public Admin(String username, String password, String company) {
+    public Admin(String email, String username, String password, String company) {
+        this.email = email;
         this.username = username;
         this.password = password;
         this.company = company;
     }
 
-    public Long getId() {
-        return id;
+    @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
+    private List<Client> clients = new ArrayList<>();
+
+    
+
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.ADMIN;
+
+
+    public Admin() {}
+
+    
+
+
+    public String getEmail() {
+        return email;
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    public void setEmail(String email) {
+        this.email = email;
     }
 
     public String getUsername() {

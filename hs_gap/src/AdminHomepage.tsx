@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./css/AdminHomepage.css";
 
 interface Company {
@@ -13,6 +13,10 @@ interface Company {
 const AdminHomepage: React.FC = () => {
   const [query, setQuery] = useState("");
   const [filteredData, setFilteredData] = useState<Company[]>([]);
+  const navigate = useNavigate();
+
+
+  
 
   // Fake company data
   const companies: Company[] = [
@@ -35,6 +39,11 @@ const AdminHomepage: React.FC = () => {
     );
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    navigate("/login");
+};
+
   useEffect(() => {
     let results: Company[] = companies;
 
@@ -50,6 +59,9 @@ const AdminHomepage: React.FC = () => {
   return (
     <>
       <div className="navbar">
+      <button className="btn btn-danger ml-2" onClick={handleLogout}>
+                        Logout
+                    </button>
         <Navbar />
         <div className="dropdown">
           <button className="dropdown-btn">User</button>
@@ -91,6 +103,7 @@ const AdminHomepage: React.FC = () => {
               </li>
             ))}
           </ul>
+          
         ) : (
           query && <p>No results found.</p>
         )}
