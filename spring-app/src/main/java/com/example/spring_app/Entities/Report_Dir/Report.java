@@ -8,6 +8,7 @@ import java.util.List;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Graph_Dir.Graph;
+import com.example.spring_app.Entities.Category_Dir.Category;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -37,7 +38,6 @@ public class Report implements Serializable{
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL)
     private List<Graph> graphs = new ArrayList<>();
 
-
     @ManyToMany
 
     @JoinTable(
@@ -47,7 +47,8 @@ public class Report implements Serializable{
     )
     private List<Category> categories = new ArrayList<>();
 
-    public Report() {}
+    public Report() {
+    }
 
     public Report(String title, String information) {
         this.title = title;
