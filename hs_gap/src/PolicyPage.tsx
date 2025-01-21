@@ -1,11 +1,31 @@
-import React,{ useState } from "react";
+import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
-import { Link } from "react-router-dom";
 import "./css/PolicyPage.css";
+import { useLocation } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import { Link, useNavigate } from "react-router-dom";
+
+interface Category{
+    id: number;
+    categoryName: string;
+    slug: string;
+}
 
 function PolicyPage(){
+    const { slug } = useParams();
+    const [category, setCategory] = useState<Category>();
+
+    useEffect(() => {
+    
+            fetch('http://localhost:8080/categories/'+slug)
+            .then(response => response.json())
+            .then(data => setCategory(data))
+          .catch(error => console.error('Error fetching categories:', error));
+          console.log('http://localhost:8080/categories'+slug)
+        }, []);
+
     return (
         <><div className="navbar">
             <Navbar />
@@ -18,7 +38,7 @@ function PolicyPage(){
         <div><a className="back-arrow" href="/DashboardPage"><svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="black" className="bi bi-arrow-left" viewBox="0 0 16 16">
   <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
 </svg></a>
-<div className="category-name">Policy</div>
+<div className="category-name">{category?.categoryName}</div>
         </div>
         <div>
             <table className="pol-table"><tr>

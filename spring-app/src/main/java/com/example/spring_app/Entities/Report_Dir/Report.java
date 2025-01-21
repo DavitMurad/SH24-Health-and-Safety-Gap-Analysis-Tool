@@ -1,10 +1,12 @@
 package com.example.spring_app.Entities.Report_Dir;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 //import java.util.Locale.Category;
 
 import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Graph_Dir.Graph;
 import com.example.spring_app.Entities.Category_Dir.Category;
 
@@ -20,7 +22,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
-public class Report {
+public class Report implements Serializable{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,7 +39,12 @@ public class Report {
     private List<Graph> graphs = new ArrayList<>();
 
     @ManyToMany
-    @JoinTable(name = "report_category", joinColumns = @JoinColumn(name = "report_id"), inverseJoinColumns = @JoinColumn(name = "category_id"))
+
+    @JoinTable(
+        name = "report_category",
+        joinColumns = @JoinColumn(name = "report_id"),
+        inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
     private List<Category> categories = new ArrayList<>();
 
     public Report() {
