@@ -13,6 +13,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import "./css/PastSummaries.css";
+import { FaUserCircle } from "react-icons/fa"; // Importing user profile icon
 
 function PastSummaries() {
   // Get user from localStorage and redirect if none exists
@@ -47,9 +48,10 @@ function PastSummaries() {
       {/* Navbar container */}
       <div className="navbar">
         <Navbar />
-        <div className="dropdown" style={{ marginLeft: "auto" }}>
-          {/* Dropdown button (no JS toggle - relies on CSS hover) */}
+        <div className="dropdown dropdown-auto-left">
+          {/* Dropdown button with user profile icon */}
           <button className="dropdown-btn">
+            <FaUserCircle size={20} className="user-icon-margin" />
             {user?.username || "Guest"}
           </button>
           {/* Dropdown content */}
@@ -77,12 +79,31 @@ function PastSummaries() {
           <div className="summary-block">2022 Summary</div>
         </div>
         <div className="past-right">
-          <LineChart width={700} height={400} data={chartData}>
-            <CartesianGrid stroke="#ccc" strokeDasharray="5 5" />
-            <XAxis dataKey="year" />
-            <YAxis />
-            <Tooltip />
-            <Legend />
+          <LineChart
+            width={800}
+            height={450}
+            data={chartData}
+            margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#d0d0d0" />
+            <XAxis
+              dataKey="year"
+              tick={{ fill: "#333", fontSize: 12 }}
+              axisLine={{ stroke: "#333" }}
+            />
+            <YAxis
+              tick={{ fill: "#333", fontSize: 12 }}
+              axisLine={{ stroke: "#333" }}
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "#fff",
+                border: "1px solid #ddd",
+                borderRadius: "8px",
+              }}
+              labelStyle={{ color: "#333", fontWeight: "bold" }}
+            />
+            <Legend wrapperStyle={{ top: -10 }} />
             <Line
               type="monotone"
               dataKey="value"
