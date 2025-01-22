@@ -59,9 +59,7 @@ const AdminHomepage: React.FC = () => {
   return (
     <>
       <div className="navbar">
-      <button className="btn btn-danger ml-2" onClick={handleLogout}>
-                        Logout
-                    </button>
+     
         <Navbar />
         <div className="dropdown">
           <button className="dropdown-btn">User</button>
@@ -71,6 +69,9 @@ const AdminHomepage: React.FC = () => {
             <a href="#">Link 3</a>
           </div>
         </div>
+        <button className="btn btn-danger ml-2" onClick={handleLogout}>
+                        Logout
+                    </button>
       </div>
       <div className="title">
         <h2 className="summary">Summary for</h2>

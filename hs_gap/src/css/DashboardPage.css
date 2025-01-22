@@ -43,11 +43,12 @@
     background-color: #0077c0;  /* Darken on hover */
 }
 
-/* Summary options */
 .summary-options {
     display: flex;
-    column-gap: 20px;
-    padding: 25px 475px;
+    justify-content: center; /* Center align the buttons horizontally */
+    align-items: center; /* Center align the buttons vertically if needed */
+    gap: 20px; /* Add space between the buttons */
+    padding: 25px 0; /* Adjust padding as needed */
 }
 
 .btn-summary {
