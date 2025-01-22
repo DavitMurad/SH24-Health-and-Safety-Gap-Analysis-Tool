@@ -13,7 +13,7 @@ interface Category{
     slug: string;
 }
 
-function PolicyPage(){
+function CategoryPage(){
     const { slug } = useParams();
     const [category, setCategory] = useState<Category>();
 
@@ -179,4 +179,4 @@ function PolicyPage(){
     )
 }
 
-export default PolicyPage;
+export default CategoryPage;
