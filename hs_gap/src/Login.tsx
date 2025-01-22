@@ -8,11 +8,12 @@ const Login: React.FC = () => {
     const [password, setPassword] = useState<string>(""); 
     const [isModalOpen, setIsModalOpen] = useState(false); 
     const [errorMessage, setErrorMessage] = useState<string>(""); 
+    const [username, setUsername] = useState<string>(""); 
     const navigate = useNavigate();
 
-    // Handler for form submission
+
     const handleSubmit = async (event: React.FormEvent) => {
-        event.preventDefault(); // Prevent default form submission
+        event.preventDefault();
 
         try {
             const response = await fetch("http://localhost:8080/api/auth/login", {
@@ -24,8 +25,9 @@ const Login: React.FC = () => {
             });
 
             if (response.ok) {
-                const user = await response.json()
+                const user = await response.json();
                 localStorage.setItem("user", JSON.stringify(user));
+                setUsername(user.username);
                 setIsModalOpen(true);
 
                 setTimeout(() => {
@@ -41,7 +43,6 @@ const Login: React.FC = () => {
         }
     };
 
-    // Handler to close the modal
     const handleCloseModal = () => {
         setIsModalOpen(false);
         navigate("/DashboardPage");
@@ -49,7 +50,6 @@ const Login: React.FC = () => {
 
     return (
         <>
-            {/* Navbar with Home Page button */}
             <div className="navbar">
                 <Navbar />
                 <div className="d-flex">
@@ -59,14 +59,11 @@ const Login: React.FC = () => {
                 </div>
             </div>
 
-            {/* Main Login Content */}
             <div className="background-container">
                 <main className="login-content">
                     <div className="login-form-container">
-                        {/* Header */}
                         <h1 className="login-form-header text-center">Log in</h1>
 
-                        {/* Login Form */}
                         <form onSubmit={handleSubmit}>
                             <div className="form-section">
                                 <label htmlFor="email">Email</label>
@@ -91,19 +88,16 @@ const Login: React.FC = () => {
                                 />
                             </div>
 
-                            {/* Display error message */}
                             {errorMessage && (
                                 <div className="error-message text-center mt-3">
                                     <p style={{ color: "red" }}>{errorMessage}</p>
                                 </div>
                             )}
 
-                            {/* Register link */}
                             <div className="login-partner-link text-center mt-3">
                                 Don’t have an account? <Link to="/ApplicationPage">Apply</Link>
                             </div>
 
-                            {/* Submit Button */}
                             <div className="login-text-center">
                                 <button type="submit" className="login-submit-button mt-4">
                                     Login
@@ -113,7 +107,6 @@ const Login: React.FC = () => {
                     </div>
                 </main>
 
-                {/* Modal for confirmation message */}
                 {isModalOpen && (
                     <div className="modal-overlay">
                         <div className="modal-content">
@@ -122,7 +115,7 @@ const Login: React.FC = () => {
                                 alt="Gordon Foley Consulting Logo"
                                 className="modal-logo"
                             />
-                            <h2>Welcome Back!</h2>
+                            <h2>Welcome Back {username}!</h2>
                             <p>You've successfully logged in. Redirecting you shortly...</p>
                             <button className="close-button" onClick={handleCloseModal}>
                                 Go to Dashboard Page
