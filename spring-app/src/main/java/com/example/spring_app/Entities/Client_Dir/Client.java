@@ -3,12 +3,16 @@ package com.example.spring_app.Entities.Client_Dir;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.spring_app.Roles.Role;
+
 import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.Report_Dir.Report;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -40,6 +44,8 @@ public class Client {
     @JoinColumn(name = "admin_id")
     private Admin admin;
 
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.CLIENT;
 
 
     public Client(String username, String password, String email, String phoneNumber, String addess_location,

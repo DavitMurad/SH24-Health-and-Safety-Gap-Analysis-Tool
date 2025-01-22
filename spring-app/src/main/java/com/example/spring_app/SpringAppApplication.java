@@ -1,8 +1,6 @@
 package com.example.spring_app;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
@@ -13,15 +11,14 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
+import com.example.spring_app.Entities.Admin_Dir.Admin;
+import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 
 import jakarta.annotation.PostConstruct;
-
 
 @SpringBootApplication
 @RestController
@@ -32,18 +29,28 @@ public class SpringAppApplication {
     @Autowired
     private ClientRepository clientRepository;
 
+    @Autowired
+    private AdminRepository adminRepository;
+
     @GetMapping("/client")
-    public List<Client> getAllUsers() {
+    public List<Client> getAllClients() {
         return clientRepository.findAll();
+    }
+
+    @GetMapping("/admin")
+    public List<Admin> getAllAdmins() {
+        return adminRepository.findAll();
     }
 
     @Autowired
     private CategoryRepository categoryRepository;
 
+    
+
     @PostConstruct
-    public void init(){
+    public void init() {
         categoryRepository.deleteAll();
-        if (categoryRepository.count()==0){
+        if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();
             Policy.setCategoryName("Policy");
@@ -114,17 +121,16 @@ public class SpringAppApplication {
     }
 
     @GetMapping("/categories/{slug}")
-    public Category findBySlug(@PathVariable String slug){
+    public Category findBySlug(@PathVariable String slug) {
         return categoryRepository.findBySlug(slug);
     }
 
     /*
-    @GetMapping("/categories/{id}")
-    public Optional<Category> findById(@PathVariable Long id){
-        return categoryRepository.findById(id);
-    }
-        */
-
+     * @GetMapping("/categories/{id}")
+     * public Optional<Category> findById(@PathVariable Long id){
+     * return categoryRepository.findById(id);
+     * }
+     */
 
     public static void main(String[] args) {
         SpringApplication.run(SpringAppApplication.class, args);
@@ -134,23 +140,29 @@ public class SpringAppApplication {
     CommandLineRunner initDatabase(ClientRepository clientRepository) {
         return args -> {
             if (clientRepository.findByEmail("davitmuradyan2021@gmail.com") == null) {
-                clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890", "Address 1", "www.user1.com", "Company1"));
+                clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890",
+                        "Address 1", "www.user1.com", "Company1"));
             }
-    
+
             if (clientRepository.findByEmail("client2@example.com") == null) {
-                clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321", "456 High Street", "www.client2.com", "TechSolutions"));
+                clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321",
+                        "456 High Street", "www.client2.com", "TechSolutions"));
+            }
+
+            if (adminRepository.findByEmail("david@gordon-foley.com") == null) {
+                adminRepository.save(new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley"));
             }
         };
 
     }
 }
 
-    // @Bean
-    // CommandLineRunner clearDatabase(ClientRepository clientRepository) {
-    //     return args -> {
-    //         // Clear the Client table
-    //         clientRepository.deleteAll();
-    //         System.out.println("All records in the Client table have been cleared.");
-    //     };
-    // }
-//}
+// @Bean
+// CommandLineRunner clearDatabase(ClientRepository clientRepository) {
+// return args -> {
+// // Clear the Client table
+// clientRepository.deleteAll();
+// System.out.println("All records in the Client table have been cleared.");
+// };
+// }
+// }
