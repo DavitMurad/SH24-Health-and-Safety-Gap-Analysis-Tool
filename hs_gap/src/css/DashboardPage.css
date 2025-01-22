@@ -1,11 +1,11 @@
-.welcome-heading{
+.welcome-heading {
     font-weight: bold;
     font-size: large;
     padding-left: 20px;
     padding-top: 20px;
 }
 
-.welcome-message{
+.welcome-message {
     font-size: medium;
     padding-left: 20px;
     padding-top: 10px;
@@ -107,53 +107,87 @@ welcome-heading{
 .row1{
     display: flex;
     column-gap: 20px;
-    padding-left: 200px;
-    padding-right: 200px;
-    padding-top: 25px;
-    padding-bottom: 25px;
+    padding: 25px 200px;
 }
 
-.row2{
-    display: flex;
-    column-gap: 20px;
-    padding-left: 200px;
-    padding-right: 200px;
-    padding-top: 25px;
-    padding-bottom: 25px;
-}
-
-.row3{
-    display: flex;
-    column-gap: 20px;
-    padding-left: 200px;
-    padding-right: 200px;
-    padding-top: 25px;
-    padding-bottom: 25px;
-}
-
-
-.btn-primary{
+.btn-primary {
     width: 250px;
     height: 70px;
     border: 30px;
     background-color: #71C9F0;
 }
 
-.summary-options{
+.summary-options {
     display: flex;
     column-gap: 20px;
-    padding-left: 475px;
-    padding-right: 475px;
-    padding-top: 25px;
-    padding-bottom: 25px;
+    padding: 25px 475px;
 }
 
-.btn-summary{
+.btn-summary {
     width: 250px;
     height: 50px;
     border: 30px;
     background-color: #0077c0;
     border-radius: 25px;
-    color: white
-} 
-*/
+    color: white;
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+    margin-left: auto;
+}
+
+.dropdown-btn {
+    background-color: #2aa9d7;
+    padding: 8px;
+    border: none;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    width: 150px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+
+.dropdown-btn:hover {
+    background-color: #2684b0;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f1f1f1;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    border-radius: 25px;
+}
+
+.dropdown-content a,
+.dropdown-content .dropdown-item {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    font-family: Montserrat, sans-serif;
+}
+
+.dropdown-content a:hover,
+.dropdown-content .dropdown-item:hover {
+    background-color: #ddd;
+    border-radius: 25px;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+/* For the user icon spacing */
+.user-icon-margin {
+    margin-right: 8px;
+}

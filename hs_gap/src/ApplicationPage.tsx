@@ -53,10 +53,10 @@ const ApplicationPage: React.FC = () => {
 
               {/* Background and Experience Section */}
               <div className="form-section">
-                <h2>Background and Experience</h2>
+                <h2>Personal Contact Details</h2>
                 <form>
+                  <input type="text" placeholder="Name" />
                   <input type="text" placeholder="Current Occupation/Title" />
-                  <input type="text" placeholder="Reason for Applying" />
                   <input type="date" placeholder="Preferred Start Date" />
                   <input type="text" placeholder="LinkedIn Profile or Website/Portfolio" />
                 </form>
