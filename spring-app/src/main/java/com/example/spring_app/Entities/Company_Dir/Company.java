@@ -5,6 +5,7 @@ import com.example.spring_app.Roles.Role;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Report_Dir.Report;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
@@ -39,6 +40,9 @@ public class Company {
     //This is a list of previous report the compnay has received
     @OneToMany(mappedBy = "company")
     List<CompanyReport> pastReports;
+
+    @OneToMany(mappedBy = "company")
+    List<CategoryReport> scores;
 
     public Company() {
     }

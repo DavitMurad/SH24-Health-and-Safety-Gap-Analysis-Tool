@@ -8,6 +8,7 @@ import java.util.List;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.Company_Dir.Company;
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Graph_Dir.Graph;
 import com.example.spring_app.Entities.Category_Dir.Category;
@@ -39,6 +40,9 @@ public class Report{
 
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL)
     private List<Graph> graphs = new ArrayList<>();
+
+    @OneToMany(mappedBy = "report")
+    List<CategoryReport> scores;
 
     /*
     @ManyToMany

@@ -3,6 +3,7 @@ package com.example.spring_app.Entities.Category_Dir;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 //import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Report_Dir.Report;
 
@@ -24,6 +25,8 @@ public class Category {
     private String slug;
     private int score = 0;
 
+    @OneToMany(mappedBy = "category")
+    List<CategoryReport> scores;
  
     public Category() {
         this.score = 0;
