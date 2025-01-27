@@ -37,8 +37,8 @@ public class Client {
     private String website;
     private String company;
 
-    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
-    private List<Report> reports = new ArrayList<>();
+    //@OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
+   // private List<Report> reports = new ArrayList<>();
 
      @ManyToOne
     @JoinColumn(name = "admin_id")

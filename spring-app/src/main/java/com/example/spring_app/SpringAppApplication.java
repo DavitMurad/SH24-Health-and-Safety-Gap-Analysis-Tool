@@ -17,6 +17,11 @@ import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository;
+import com.example.spring_app.Entities.Company_Dir.Company;
+import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.example.spring_app.Entities.Report_Dir.Report;
 
 import jakarta.annotation.PostConstruct;
 
@@ -45,11 +50,17 @@ public class SpringAppApplication {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Autowired
+    private CompanyRepository companyRepository;
+
+    @Autowired
+    private CompanyReportRepository companyReportRepository;
     
 
     @PostConstruct
     public void init() {
         categoryRepository.deleteAll();
+        companyRepository.deleteAll();
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();
@@ -112,6 +123,14 @@ public class SpringAppApplication {
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
+            Company asda = new Company("3 Halbeath Road", "asda","Asda");
+            companyRepository.save(asda);
+
+            Report report = new Report();
+
+            CompanyReport cr = new CompanyReport(asda, 2025);
+            cr.setReport(report);
+
         }
     }
 
@@ -123,6 +142,17 @@ public class SpringAppApplication {
     @GetMapping("/categories/{slug}")
     public Category findBySlug(@PathVariable String slug) {
         return categoryRepository.findBySlug(slug);
+    }
+
+
+    @GetMapping("/companies/{slug}")
+    public Company findByName(@PathVariable String slug) {
+        return companyRepository.findBySlug(slug);
+    }
+
+    @GetMapping("/companyreports/{slug}")
+    public CompanyReport crfindBySlug(@PathVariable String slug) {
+        return companyReportRepository.findBySlug(slug);
     }
 
     /*

@@ -6,6 +6,8 @@ import java.util.List;
 //import java.util.Locale.Category;
 
 import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Graph_Dir.Graph;
 import com.example.spring_app.Entities.Category_Dir.Category;
@@ -22,7 +24,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
-public class Report implements Serializable{
+public class Report{
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,12 +34,13 @@ public class Report implements Serializable{
     private String information;
 
     @ManyToOne
-    @JoinColumn(name = "client_id")
-    private Client client;
+    @JoinColumn(name = "company_id")
+    private Company company;
 
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL)
     private List<Graph> graphs = new ArrayList<>();
 
+    /*
     @ManyToMany
 
     @JoinTable(
@@ -46,13 +49,16 @@ public class Report implements Serializable{
         inverseJoinColumns = @JoinColumn(name = "category_id")
     )
     private List<Category> categories = new ArrayList<>();
+    */
+
+    @OneToMany(mappedBy = "report")
+    List<CompanyReport> companyReports;
 
     public Report() {
     }
 
-    public Report(String title, String information) {
+    public Report(String title) {
         this.title = title;
-        this.information = information;
     }
 
     public Long getId() {
