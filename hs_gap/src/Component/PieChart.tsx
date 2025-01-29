@@ -17,14 +17,7 @@ const MARGIN_X = 150;
 const MARGIN_Y = 50;
 const INFLEXION_PADDING = 20;
 
-const colors = [
-  "#e0ac2b",
-  "#e85252",
-  "#6689c6",
-  "#9a6fb0",
-  "#a53253",
-  "#69b3a2",
-];
+const colors = ["#008000", "#4db84d", "#a5f394", "#ffa500", "#ff0000"];
 
 const PieChart = ({ width, height, data }: PieChartProps) => {
   const ref = useRef<SVGGElement>(null);
@@ -37,11 +30,7 @@ const PieChart = ({ width, height, data }: PieChartProps) => {
   }, [data]);
 
   const arcGenerator = useMemo(
-    () =>
-      d3
-        .arc<d3.PieArcDatum<DataItem>>()
-        .innerRadius(0)
-        .outerRadius(radius),
+    () => d3.arc<d3.PieArcDatum<DataItem>>().innerRadius(0).outerRadius(radius),
     [radius]
   );
 

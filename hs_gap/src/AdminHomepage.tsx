@@ -11,12 +11,22 @@ interface Company {
 }
 
 const AdminHomepage: React.FC = () => {
-  const [query, setQuery] = useState("");
-  const [filteredData, setFilteredData] = useState<Company[]>([]);
+  const [user, setUser] = useState<{ username: string; email: string } | null>(
+    null
+  );
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
+      navigate("/login");
+    }
+  }, [navigate]);
 
-  
+  const [query, setQuery] = useState("");
+  const [filteredData, setFilteredData] = useState<Company[]>([]);
 
   // Fake company data
   const companies: Company[] = [
@@ -42,7 +52,7 @@ const AdminHomepage: React.FC = () => {
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/login");
-};
+  };
 
   useEffect(() => {
     let results: Company[] = companies;
@@ -59,19 +69,22 @@ const AdminHomepage: React.FC = () => {
   return (
     <>
       <div className="navbar">
-     
         <Navbar />
-        <div className="dropdown">
-          <button className="dropdown-btn">User</button>
-          <div className="dropdown-content">
-            <a href="#">Profile</a>
-            <a href="#">Link 2</a>
-            <a href="#">Link 3</a>
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">
+              {user?.username || "Guest"}
+            </button>
+            <div className="dropdown-content">
+              <a href="#">Profile</a>
+              <a href="#">Link 2</a>
+              <a href="#">Link 3</a>
+            </div>
           </div>
+          <button className="btn btn-danger ml-2" onClick={handleLogout}>
+            Logout
+          </button>
         </div>
-        <button className="btn btn-danger ml-2" onClick={handleLogout}>
-                        Logout
-                    </button>
       </div>
       <div className="title">
         <h2 className="summary">Summary for</h2>
@@ -87,7 +100,7 @@ const AdminHomepage: React.FC = () => {
             Search
           </button>
         </div>
-        <Link className="btn new-summary" to="#" role="button">
+        <Link className="btn new-summary" to="/NewSummary" role="button">
           New Summary
         </Link>
       </div>
@@ -97,14 +110,17 @@ const AdminHomepage: React.FC = () => {
           <ul className="company-list">
             {filteredData.map((company) => (
               <li key={company.id} className="company-item">
-                <Link to={`/company/${company.id}`} className="company-name">
-                  {company.name}
+                <Link
+                  to={`/admin/${company.name}`}
+                  state={{ name: company.name }}
+                  className="company-link"
+                >
+                  <span className="company-name">{company.name}</span>
+                  <span className="company-date">{company.addedDate}</span>
                 </Link>
-                <span className="company-date">{company.addedDate}</span>
               </li>
             ))}
           </ul>
-          
         ) : (
           query && <p>No results found.</p>
         )}
