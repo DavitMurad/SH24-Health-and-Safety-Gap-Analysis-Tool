@@ -3,15 +3,14 @@ import OverallHomepage from "./OverallHomepage";
 import ApplicationPage from "./ApplicationPage";
 import DashboardPage from "./DashboardPage";
 import Login from "./Login";
-import PastSummaries from "./PastSummaries"
+import PastSummaries from "./PastSummaries";
 import CategoryPage from "./CategoryPage";
 import PieChart from "./PieChartTest";
 import DonutChart from "./DonutChart";
 import NightingaleChart from "./NightingaleChart";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
-
-
+import AdminSummaryPage from "./AdminSummaryPage";
 
 function AppComponent() {
   return (
@@ -25,10 +24,10 @@ function AppComponent() {
         <Route path="/PastSummaries" element={<PastSummaries />} />
         <Route path="/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
-        <Route path="/PieChart" element ={<PieChart />} />
-        <Route path="/DonutChart" element ={<DonutChart />} />
-        <Route path="/NightingaleChart" element ={<NightingaleChart />} />
-
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
       </Routes>
     </Router>
   );

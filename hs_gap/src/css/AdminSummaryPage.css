@@ -1,0 +1,200 @@
+.dropdown-container {
+    display: flex; /* Align dropdown and logout button horizontally */
+    align-items: center; /* Vertically align them */
+}
+
+.dropdown-btn {
+    background-color: #2aa9d7;
+    padding: 6px;
+    border: none;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    margin-right: 20px;
+    width: 150px;
+    border-radius: 25px;
+}
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-btn:hover {
+    background-color: #2684b0;
+    color:#ffffff;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f1f1f1;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+    z-index: 1;
+    border-radius: 25px;
+    left: 0;
+    top: 100%; 
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    font-family: Montserrat, sans-serif;
+}
+
+.dropdown-content a:hover {
+    background-color: #ddd;
+    border-radius: 25px;
+}
+
+.dropdown:hover .dropdown-content {display: block;}
+
+.btn-danger {
+    margin-right: 80px; 
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    border-radius: 25px;
+    width: 100px;
+    border: 0px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 10px 20px;
+}
+  
+.back-arrow {
+    font-size: 30px; 
+    color: #333;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    padding-top: 20px;
+    padding-left: 50px;
+}
+
+.name {
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    padding-top: 30px;
+}
+
+.overallscore-btn {
+    background-color: #2aa9d7;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    width: 150px; 
+    border-radius: 25px;
+    margin-left: 50px;
+    border: 0px;
+    padding: 6px;
+}
+
+.graphs-btn {
+    background-color: #2aa9d7;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    width: 150px; 
+    border-radius: 25px;
+    margin-left: 20px;
+    border: 0px;
+    padding: 6px;
+}
+
+.overallscore-btn:hover {
+    background-color: #2684b0;
+    color:#ffffff;
+}
+
+.graphs-btn:hover {
+    background-color: #2684b0;
+    color:#ffffff;
+}
+
+.score-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+}
+  
+.score-table th,
+.score-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+}
+
+.ec {
+    background-color: #008000;
+}
+
+.gc {
+    background-color: #4db84d;
+}
+
+.bc {
+    background-color: #a5f394;
+}
+  
+.ni {
+    background-color: #ffa500;
+}
+  
+.u {
+    background-color: #ff0000;
+}
+
+@media (max-width: 768px) {
+    .tabs {
+      flex-direction: column;
+    }
+  
+    .tab-button {
+      margin-bottom: 10px;
+    }
+}
+
+.score-table tbody tr:nth-child(odd) {
+    background-color: #f9f9f9;
+}
+  
+.score-table tbody tr:nth-child(even) {
+    background-color: #e6e6e6;
+}
+  
+.category-link {
+    color: #333;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.category-link:hover {
+    text-decoration: underline;
+}
+
+.graph-title {
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    padding-left: 120px;
+    padding-top: 30px;
+}
+
+.chart-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+  
+svg {
+    display: block;
+}
