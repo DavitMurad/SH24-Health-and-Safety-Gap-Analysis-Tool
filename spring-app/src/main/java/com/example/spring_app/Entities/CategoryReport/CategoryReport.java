@@ -1,30 +1,15 @@
 package com.example.spring_app.Entities.CategoryReport;
 
-import com.example.spring_app.Roles.Role;
-
-import java.io.Serializable;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
-//import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Category_Dir.Category;
-import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
-import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportKey;
 import com.example.spring_app.Entities.Company_Dir.Company;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.Report_Dir.Report;
 
-import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
-import jakarta.persistence.Embeddable;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
@@ -53,6 +38,8 @@ public class CategoryReport {
 
     private int score;
 
+    String slug;
+
     public CategoryReport(){
 
     }
@@ -61,12 +48,14 @@ public class CategoryReport {
         this.company = company;
         this.report = report;
         this.category = category;
+        this.slug = company.getName()+"report";
     }
 
     public CategoryReport(CompanyReport companyReport, Category category){
         this.category = category;
         this.company = companyReport.getCompany();
         this.report = companyReport.getReport();
+        this.slug = company.getName()+"report";
 
     }
 
@@ -76,6 +65,14 @@ public class CategoryReport {
 
     public void setScore(int score) {
         this.score = score;
+    }
+
+    public String getSlug() {
+        return slug;
+    }
+
+    public void setSlug(String slug) {
+        this.slug = slug;
     }
 
     

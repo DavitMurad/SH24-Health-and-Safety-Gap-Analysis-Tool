@@ -1,17 +1,15 @@
 package com.example.spring_app.Entities.Category_Dir;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
-//import com.example.spring_app.Entities.CategoryReport.CategoryReport;
-import com.example.spring_app.Entities.Report_Dir.Report;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.example.spring_app.Entities.Point_Dir.Point;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 
 @Entity
@@ -23,13 +21,17 @@ public class Category {
 
     private String categoryName;
     private String slug;
-    private int score = 0;
 
     @OneToMany(mappedBy = "category")
     List<CategoryReport> scores;
+
+    @OneToMany(mappedBy = "category")
+    List<Point> questions;
+
+    @OneToMany(mappedBy = "category")
+    List<PointCategoryReport> questionsScores;
  
     public Category() {
-        this.score = 0;
     }
 
     /* 

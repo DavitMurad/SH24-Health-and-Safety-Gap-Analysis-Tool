@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
+import com.example.spring_app.Entities.CategoryReport.CategoryReportRepository;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
@@ -55,6 +57,9 @@ public class SpringAppApplication {
 
     @Autowired
     private CompanyReportRepository companyReportRepository;
+
+    @Autowired
+    private CategoryReportRepository categoryReportRepository;
     
 
     @PostConstruct
@@ -144,6 +149,11 @@ public class SpringAppApplication {
         return categoryRepository.findBySlug(slug);
     }
 
+    @GetMapping("/companies")
+    public List<Company> findByName() {
+        return companyRepository.findAll();
+    }
+
 
     @GetMapping("/companies/{slug}")
     public Company findByName(@PathVariable String slug) {
@@ -153,6 +163,11 @@ public class SpringAppApplication {
     @GetMapping("/companyreports/{slug}")
     public CompanyReport crfindBySlug(@PathVariable String slug) {
         return companyReportRepository.findBySlug(slug);
+    }
+
+    @GetMapping("/companyreports/{cat}/{slug}")
+    public CategoryReport crfindBySlug(@PathVariable String slug, @PathVariable String cat) {
+        return categoryReportRepository.findBySlug(slug);
     }
 
     /*
@@ -169,14 +184,16 @@ public class SpringAppApplication {
     @Bean
     CommandLineRunner initDatabase(ClientRepository clientRepository) {
         return args -> {
+            Company c1 = new Company();
+            companyRepository.save(c1);
             if (clientRepository.findByEmail("davitmuradyan2021@gmail.com") == null) {
                 clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890",
-                        "Address 1", "www.user1.com", "Company1"));
+                        "Address 1", "www.user1.com", c1));
             }
 
             if (clientRepository.findByEmail("client2@example.com") == null) {
                 clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321",
-                        "456 High Street", "www.client2.com", "TechSolutions"));
+                        "456 High Street", "www.client2.com",c1));
             }
 
             if (adminRepository.findByEmail("david@gordon-foley.com") == null) {

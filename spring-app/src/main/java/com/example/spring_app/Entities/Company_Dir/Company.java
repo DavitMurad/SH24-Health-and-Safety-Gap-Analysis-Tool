@@ -1,25 +1,19 @@
 package com.example.spring_app.Entities.Company_Dir;
 
-import com.example.spring_app.Roles.Role;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Client_Dir.Client;
-import com.example.spring_app.Entities.Report_Dir.Report;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 
 import jakarta.persistence.CascadeType;
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
@@ -43,6 +37,9 @@ public class Company {
 
     @OneToMany(mappedBy = "company")
     List<CategoryReport> scores;
+
+    @OneToMany(mappedBy = "company")
+    List<PointCategoryReport> questionsScores;
 
     public Company() {
     }

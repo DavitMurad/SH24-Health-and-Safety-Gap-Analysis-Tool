@@ -1,14 +1,10 @@
 package com.example.spring_app.Entities.Client_Dir;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.example.spring_app.Roles.Role;
 
 import com.example.spring_app.Entities.Admin_Dir.Admin;
-import com.example.spring_app.Entities.Report_Dir.Report;
+import com.example.spring_app.Entities.Company_Dir.Company;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -18,7 +14,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 
 @Entity
 public class Client {
@@ -35,7 +30,9 @@ public class Client {
     private String phoneNumber;
     private String addess_location;
     private String website;
-    private String company;
+
+    @ManyToOne
+    private Company company;
 
     //@OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
    // private List<Report> reports = new ArrayList<>();
@@ -49,7 +46,7 @@ public class Client {
 
 
     public Client(String username, String password, String email, String phoneNumber, String addess_location,
-                  String website, String company) {
+                  String website, Company company) {
         this.username = username;
         this.password = password;
         this.email = email;
@@ -108,11 +105,11 @@ public class Client {
         this.website = website;
     }
 
-    public String getCompany() {
+    public Company getCompany() {
         return company;
     }
 
-    public void setCompany(String company) {
+    public void setCompany(Company company) {
         this.company = company;
     }
 }
