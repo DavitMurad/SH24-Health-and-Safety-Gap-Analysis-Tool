@@ -153,16 +153,15 @@ public class SpringAppApplication {
                 adminRepository.save(new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley"));
             }
         };
-
     }
 }
 
-// @Bean
-// CommandLineRunner clearDatabase(ClientRepository clientRepository) {
-// return args -> {
-// // Clear the Client table
-// clientRepository.deleteAll();
-// System.out.println("All records in the Client table have been cleared.");
-// };
-// }
+//     @Bean
+//     CommandLineRunner clearDatabase(ClientRepository clientRepository) {
+//         return args -> {
+//             // Clear the Client table
+//             clientRepository.deleteAll();
+//             System.out.println("All records in the Client table have been cleared.");
+//         };
+//     }
 // }
