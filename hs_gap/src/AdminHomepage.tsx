@@ -77,13 +77,17 @@ const AdminHomepage: React.FC = () => {
             </button>
             <div className="dropdown-content">
               <a href="#">Profile</a>
-              <a href="#">Link 2</a>
-              <a href="#">Link 3</a>
+              <a
+                href="#"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleLogout();
+                }}
+              >
+                Logout
+              </a>
             </div>
           </div>
-          <button className="btn btn-danger ml-2" onClick={handleLogout}>
-            Logout
-          </button>
         </div>
       </div>
       <div className="title">

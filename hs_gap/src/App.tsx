@@ -11,6 +11,7 @@ import NightingaleChart from "./NightingaleChart";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
+import ImprovementDetailPage from "./ImprovementDetailPage";
 
 function AppComponent() {
   return (
@@ -28,6 +29,10 @@ function AppComponent() {
         <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
+        <Route
+          path="/ImprovementDetailPage"
+          element={<ImprovementDetailPage />}
+        />
       </Routes>
     </Router>
   );
