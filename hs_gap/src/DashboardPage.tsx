@@ -23,17 +23,22 @@ function Dashboard() {
     const storedUser = sessionStorage.getItem("user");
   
     if (!token || !storedUser) {
-      // If no token or user is found, redirect to login
       navigate("/login");
-    } else {
-      try {
-        const parsedUser = JSON.parse(storedUser);
+      return;
+    }
+  
+    try {
+      const parsedUser = JSON.parse(storedUser);
+  
+      if (parsedUser.role !== "CLIENT") {
+        navigate(parsedUser.role === "ADMIN" ? "/AdminHomePage" : "/login");
+      } else {
         setUser(parsedUser);
-      } catch (error) {
-        console.error("Error parsing user data:", error);
-        sessionStorage.clear();
-        navigate("/login");
       }
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      sessionStorage.clear();
+      navigate("/login");
     }
   }, [navigate]);
 

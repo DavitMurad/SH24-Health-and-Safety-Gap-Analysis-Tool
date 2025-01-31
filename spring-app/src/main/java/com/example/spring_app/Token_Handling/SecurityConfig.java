@@ -11,10 +11,13 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
-        http.csrf(csrf -> csrf.disable()) // Disable CSRF (required for Postman requests)
+        http.csrf(csrf -> csrf.disable()) 
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/api/auth/login", "/client","/admin","/categories").permitAll() // Allow login without authentication
-                .anyRequest().authenticated() // Protect all other endpoints
+                .requestMatchers(
+                    "/api/auth/login",
+                    "/api/public/**" 
+                ).permitAll()
+                .anyRequest().authenticated() 
             )
             .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 

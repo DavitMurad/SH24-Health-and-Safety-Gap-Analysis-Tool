@@ -30,7 +30,6 @@ const AdminHomepage: React.FC = () => {
     { id: 10, name: "Meta", addedDate: "2015-11-22" },
   ];
 
-  // ✅ Enforce Admin Access
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
