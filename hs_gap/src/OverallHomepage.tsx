@@ -9,7 +9,7 @@ const OverallHomepage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    const storedUser = sessionStorage.getItem("user");
     if (storedUser) {
       setIsLoggedIn(true);
     }
@@ -17,8 +17,9 @@ const OverallHomepage: React.FC = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    navigate("/Login");
+    sessionStorage.clear();
+    navigate("/login", { replace: true });
+
   };
 
   return (
@@ -35,7 +36,6 @@ const OverallHomepage: React.FC = () => {
               >
                 Dashboard
               </Link>
-             
             </>
           ) : (
             <a className="btn login-btn me-4" href="/Login" role="button">

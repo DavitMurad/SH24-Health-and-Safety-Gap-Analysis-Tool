@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import "./css/LoginPage.css";
 import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
@@ -10,7 +10,14 @@ const Login: React.FC = () => {
     const [errorMessage, setErrorMessage] = useState<string>(""); 
     const [username, setUsername] = useState<string>(""); 
     const navigate = useNavigate();
-
+    
+    useEffect(() => {
+        const storedUser = sessionStorage.getItem("user");
+        if (storedUser) {
+            const userData = JSON.parse(storedUser);
+            navigate(userData.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
+        }
+    }, [navigate]); 
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
@@ -26,18 +33,16 @@ const Login: React.FC = () => {
     
             if (response.ok) {
                 const user = await response.json();
-                localStorage.setItem("user", JSON.stringify(user));
-    
+                
+                sessionStorage.setItem("user", JSON.stringify(user));
+                sessionStorage.setItem("token", user.token);
+
                 setUsername(user.username);
                 setIsModalOpen(true);
     
                 setTimeout(() => {
                     setIsModalOpen(false);
-                    if (user.role === "ADMIN") {
-                        navigate("/AdminHomePage");
-                    } else if (user.role === "CLIENT") {
-                        navigate("/DashboardPage");
-                    }
+                    navigate(user.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
                 }, 2000);
             } else {
                 setErrorMessage("Invalid email or password");
@@ -50,7 +55,11 @@ const Login: React.FC = () => {
 
     const handleCloseModal = () => {
         setIsModalOpen(false);
-        navigate("/DashboardPage");
+        const storedUser = sessionStorage.getItem("user");
+        if (storedUser) {
+            const userData = JSON.parse(storedUser);
+            navigate(userData.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
+        }
     };
 
     return (
@@ -113,35 +122,21 @@ const Login: React.FC = () => {
                 </main>
 
                 {isModalOpen && (
-    <div className="modal-overlay">
-        <div className="modal-content">
-            <img
-                src="/image/Logo.png"
-                alt="Gordon Foley Consulting Logo"
-                className="modal-logo"
-            />
-            <h2>Welcome Back {username}!</h2>
-            <p>
-                You've successfully logged in. Redirecting you to your{" "}
-                {localStorage.getItem("user") &&
-                JSON.parse(localStorage.getItem("user") as string).role === "ADMIN"
-                    ? "HomePage"
-                    : "Dashboard"}{" "}
-                shortly...
-            </p>
-            <button
-                className="close-button"
-                onClick={handleCloseModal}
-            >
-                Go to{" "}
-                {localStorage.getItem("user") &&
-                JSON.parse(localStorage.getItem("user") as string).role === "ADMIN"
-                    ? "Home Page"
-                    : "Dashboard"}
-            </button>
-        </div>
-    </div>
-)}
+                    <div className="modal-overlay">
+                        <div className="modal-content">
+                            <img
+                                src="/image/Logo.png"
+                                alt="Gordon Foley Consulting Logo"
+                                className="modal-logo"
+                            />
+                            <h2>Welcome Back {username}!</h2>
+                            <p>You've successfully logged in. Redirecting you to your {JSON.parse(sessionStorage.getItem("user") || "{}").role === "ADMIN" ? "Admin Home Page" : "Dashboard"} shortly...</p>
+                            <button className="close-button" onClick={handleCloseModal}>
+                                Go to {JSON.parse(sessionStorage.getItem("user") || "{}").role === "ADMIN" ? "Admin Home Page" : "Dashboard"}
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
         </>
     );

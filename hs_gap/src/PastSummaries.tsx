@@ -13,7 +13,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import "./css/PastSummaries.css";
-import { FaUserCircle } from "react-icons/fa"; // Importing user profile icon
+import { FaUserCircle } from "react-icons/fa";
 
 function PastSummaries() {
   // Get user from localStorage and redirect if none exists
@@ -23,7 +23,7 @@ function PastSummaries() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    const storedUser = sessionStorage.getItem("user");
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     } else {
