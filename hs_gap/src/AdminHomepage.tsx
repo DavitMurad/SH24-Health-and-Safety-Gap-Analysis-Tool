@@ -98,6 +98,9 @@ const AdminHomepage: React.FC = () => {
               Logout
             </button>
           </div>
+          <button className="btn btn-danger ml-2" onClick={handleLogout}>
+            Logout
+          </button>
         </div>
       </div>
 
@@ -126,10 +129,14 @@ const AdminHomepage: React.FC = () => {
           <ul className="company-list">
             {filteredData.map((company) => (
               <li key={company.id} className="company-item">
-                <Link to={`/company/${company.id}`} className="company-name">
-                  {company.name}
+                <Link
+                  to={`/admin/${company.name}`}
+                  state={{ name: company.name }}
+                  className="company-link"
+                >
+                  <span className="company-name">{company.name}</span>
+                  <span className="company-date">{company.addedDate}</span>
                 </Link>
-                <span className="company-date">{company.addedDate}</span>
               </li>
             ))}
           </ul>
