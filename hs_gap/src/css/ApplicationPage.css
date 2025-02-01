@@ -23,7 +23,7 @@
 /* general form container styling */
 .form-container {
   background: #fff;
-  padding: 30px;
+  padding: 25px;
   border-radius: 8px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
   max-width: 900px;
@@ -69,6 +69,30 @@
   box-sizing: border-box;
 }
 
+.dropdown-input {
+  margin-bottom: 15px;
+  padding: 12px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  font-size: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+  background: #fff;
+  appearance: none;
+  cursor: pointer;
+  color: gray; /* Default placeholder color */
+}
+
+.dropdown-input.has-value {
+  color: black;
+}
+
+.dropdown-input:focus {
+  outline: none;
+  border-color: #6ebeff;
+  box-shadow: 0 0 5px rgba(110, 190, 255, 0.5);
+}
+
 /* submit button styling */
 .submit-button {
   background-color: #6ebeff;
@@ -78,6 +102,21 @@
   color: #fff;
   font-size: 1.2rem;
   cursor: pointer;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 10px;
+}
+
+/* Error Message Styling */
+.error-message {
+  color: red;
+  font-size: 0.8rem;
+  margin-bottom: 3px; /* Brings message closer to input */
+  text-align: left;
+  display: block;
 }
 
 .submit-button:hover {

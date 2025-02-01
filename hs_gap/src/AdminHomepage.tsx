@@ -51,20 +51,17 @@ const AdminHomepage: React.FC = () => {
     }
   }, [navigate]);
 
-  // ✅ Sort companies by date (newest first)
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
       (a, b) => new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
     );
   };
 
-  // ✅ Handle Logout
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
   };
 
-  // ✅ Update filtered list when query changes
   useEffect(() => {
     let results = companies;
 

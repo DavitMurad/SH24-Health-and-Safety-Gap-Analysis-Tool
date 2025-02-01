@@ -1,26 +1,86 @@
 import React, { useState } from "react";
-import './css/ApplicationPage.css';
+import "./css/ApplicationPage.css";
 import Navbar from "./Component/Navbar";
 import { Link } from "react-router-dom";
 
 const ApplicationPage: React.FC = () => {
-  // state to control the modal visibility
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedIndustry, setSelectedIndustry] = useState("");
+  const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
 
-  // handler to show the modal on form submission
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault(); // prevent default form submission
-    setIsModalOpen(true); // show the modal
+  const industries = [
+    "Technology (IT & Software)",
+    "Healthcare & Biotech",
+    "Finance & Banking",
+    "Retail & E-commerce",
+    "Manufacturing & Industrial",
+    "Energy & Utilities",
+    "Construction & Real Estate",
+    "Transportation & Logistics",
+    "Education & Research",
+    "Entertainment & Media",
+    "Agriculture & Food Industry",
+    "Government & Public Services",
+    "Other"
+  ];
+
+  const validateForm = (formData: any) => {
+    let errors: { [key: string]: string } = {};
+
+    if (!formData.companyName.trim()) errors.companyName = "Company name is required";
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.companyEmail.trim() || !emailRegex.test(formData.companyEmail)) {
+      errors.companyEmail = "Enter a valid email address";
+    }
+
+    const phoneRegex = /^[0-9]{10,15}$/;
+    if (!formData.phone.trim() || !phoneRegex.test(formData.phone)) {
+      errors.phone = "Enter a valid phone number";
+    }
+
+    if (!formData.address.trim()) errors.address = "Address is required";
+    if (!formData.industry.trim()) errors.industry = "Please select an industry";
+
+    if (!formData.fullName.trim()) errors.fullName = "Full name is required";
+    if (!formData.contactEmail.trim() || !emailRegex.test(formData.contactEmail)) {
+      errors.contactEmail = "Enter a valid email address";
+    }
+    if (!formData.contactPhone.trim() || !phoneRegex.test(formData.contactPhone)) {
+      errors.contactPhone = "Enter a valid phone number";
+    }
+
+    return errors;
   };
 
-  // handler to close the modal
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
+
+    const formData = {
+      companyName: (document.getElementById("companyName") as HTMLInputElement)?.value,
+      companyEmail: (document.getElementById("companyEmail") as HTMLInputElement)?.value,
+      phone: (document.getElementById("phone") as HTMLInputElement)?.value,
+      address: (document.getElementById("address") as HTMLInputElement)?.value,
+      industry: selectedIndustry,
+      fullName: (document.getElementById("fullName") as HTMLInputElement)?.value,
+      contactEmail: (document.getElementById("contactEmail") as HTMLInputElement)?.value,
+      contactPhone: (document.getElementById("contactPhone") as HTMLInputElement)?.value,
+    };
+
+    const errors = validateForm(formData);
+    setFormErrors(errors);
+
+    if (Object.keys(errors).length === 0) {
+      setIsModalOpen(true);
+    }
+  };
+
   const handleCloseModal = () => {
     setIsModalOpen(false);
   };
 
   return (
     <>
-      {/* Navbar with Home Page button */}
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
@@ -30,68 +90,86 @@ const ApplicationPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Application Content */}
       <div className="background-container">
         <main className="application-content">
           <div className="form-container">
-            {/* Header inside the form-container */}
             <h1 className="form-header text-center">
               Interested in partnering with us? Complete your application today!
             </h1>
 
             <div className="form-sections">
-              {/* Basic Information Section */}
               <div className="form-section">
-                <h2>Basic Information</h2>
+                <h2>Company Information</h2>
                 <form>
-                  <input type="text" placeholder="Company Name" />
-                  <input type="email" placeholder="Email" />
-                  <input type="tel" placeholder="Phone Number" />
-                  <input type="text" placeholder="Address" />
+                  <div className="input-group">
+                    {formErrors.companyName && <span className="error-message">{formErrors.companyName}</span>}
+                    <input type="text" id="companyName" placeholder="Company Name" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.companyEmail && <span className="error-message">{formErrors.companyEmail}</span>}
+                    <input type="email" id="companyEmail" placeholder="Company Email" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.phone && <span className="error-message">{formErrors.phone}</span>}
+                    <input type="tel" id="phone" placeholder="Phone Number" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.address && <span className="error-message">{formErrors.address}</span>}
+                    <input type="text" id="address" placeholder="Address" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.industry && <span className="error-message">{formErrors.industry}</span>}
+                    <select
+                      value={selectedIndustry}
+                      onChange={(e) => setSelectedIndustry(e.target.value)}
+                      className={`dropdown-input ${selectedIndustry ? "has-value" : ""}`}
+                    >
+                      <option value="" disabled>
+                        Select Industry
+                      </option>
+                      {industries.map((industry, index) => (
+                        <option key={index} value={industry}>{industry}</option>
+                      ))}
+                    </select>
+                  </div>
                 </form>
               </div>
 
-              {/* Background and Experience Section */}
               <div className="form-section">
                 <h2>Personal Contact Details</h2>
                 <form>
-                  <input type="text" placeholder="Name" />
-                  <input type="text" placeholder="Current Occupation/Title" />
-                  <input type="date" placeholder="Preferred Start Date" />
-                  <input type="text" placeholder="LinkedIn Profile or Website/Portfolio" />
+                  <div className="input-group">
+                    {formErrors.fullName && <span className="error-message">{formErrors.fullName}</span>}
+                    <input type="text" id="fullName" placeholder="Full Name" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.contactEmail && <span className="error-message">{formErrors.contactEmail}</span>}
+                    <input type="text" id="contactEmail" placeholder="Personal Email" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.contactPhone && <span className="error-message">{formErrors.contactPhone}</span>}
+                    <input type="text" id="contactPhone" placeholder="Personal Phone Number" />
+                  </div>
+
+                  <div className="text-center">
+                    <button onClick={handleSubmit} className="submit-button mt-4">
+                      Submit
+                    </button>
+                  </div>
+                  <div className="partner-link text-center mt-3">
+                    Already partner with us? <Link to="/login">Login</Link>
+                  </div>
                 </form>
               </div>
             </div>
-
-            {/* Submit Button */}
-            <div className="text-center">
-              <button onClick={handleSubmit} className="submit-button mt-4">Submit</button>
-            </div>
-            <div className="partner-link text-center mt-3">
-              Already partner with us? <Link to="/login">Login</Link>
-            </div>
           </div>
         </main>
-
-        {/* Modal for confirmation message */}
-        {isModalOpen && (
-          <div className="modal-overlay">
-            <div className="modal-content">
-              <img
-                src="/image/Logo.png"
-                alt="Gordon Foley Consulting Logo"
-                className="modal-logo"
-              />
-              <h2>Thank you for signing up!</h2>
-              <p>
-                We’ve received your application to partner with Gordon Foley Health and Safety Gap Analysis Tool. 
-                Our team will review your details and get in touch with you shortly via email.
-              </p>
-              <p>Once again, thank you for your interest!</p>
-              <button className="close-button" onClick={handleCloseModal}>Close</button>
-            </div>
-          </div>
-        )}
       </div>
     </>
   );
