@@ -44,8 +44,7 @@ const AdminHomepage: React.FC = () => {
 
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
-      (a, b) =>
-        new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+      (a, b) => new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
     );
   };
 
@@ -100,7 +99,8 @@ const AdminHomepage: React.FC = () => {
             Search
           </button>
         </div>
-        <Link className="btn new-summary" to="/NewSummary" role="button">
+        {/* Changed /NewSummary to /AdminCategories */}
+        <Link className="btn new-summary" to="/AdminCategories" role="button">
           New Summary
         </Link>
       </div>
