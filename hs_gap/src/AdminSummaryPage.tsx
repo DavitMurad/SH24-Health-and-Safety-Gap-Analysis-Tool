@@ -13,14 +13,24 @@ const AdminSummaryPage: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    const storedUser = sessionStorage.getItem("user");
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      try {
+        const parsedUser = JSON.parse(storedUser);
+        if (parsedUser.role !== "ADMIN") {
+          navigate(parsedUser.role === "CLIENT" ? "/dashboard" : "/login");
+        } else {
+          setUser(parsedUser);
+        }
+      } catch (error) {
+        console.error("Error parsing user data:", error);
+        sessionStorage.clear();
+        navigate("/login");
+      }
     } else {
       navigate("/login");
     }
   }, [navigate]);
-
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/login");
