@@ -115,7 +115,8 @@ const AdminHomepage: React.FC = () => {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        <Link className="btn new-summary" to="/new-summary" role="button">
+        {/* Changed /NewSummary to /AdminCategories */}
+        <Link className="btn new-summary" to="/AdminCategories" role="button">
           New Summary
         </Link>
       </div>
