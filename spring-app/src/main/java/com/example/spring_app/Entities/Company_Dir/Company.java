@@ -8,6 +8,7 @@ import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -27,8 +28,12 @@ public class Company {
     private String address;
     private String website;
     private String slug;
+    private String industry;
+
+  
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
+    @JsonIgnoreProperties("company")
     private List<Client> employees = new ArrayList<>();
 
     //This is a list of previous report the compnay has received
@@ -44,10 +49,11 @@ public class Company {
     public Company() {
     }
 
-    public Company(String address, String slug, String name) {
+    public Company(String address, String slug, String name, String industry) {
         this.address = address;
         this.slug = slug;
         this.name = name;
+        this.industry = industry;
     }
 
     public String getName() {
@@ -98,12 +104,13 @@ public class Company {
         this.companyId = id;
     }
 
-    
-    
+    public String getIndustry() {
+        return industry;
+    }
 
-
-
-    
+    public void setIndustry(String industry) {
+        this.industry = industry;
+    }
 
     
 }

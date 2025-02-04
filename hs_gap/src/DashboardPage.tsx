@@ -45,13 +45,20 @@ function Dashboard() {
   useEffect(() => {
     fetch("http://localhost:8080/categories", {
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, 
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`,
       },
     })
-      .then((response) => response.json())
-      .then((data) => setCategories(data))
+      .then((response) => {
+        console.log("Response Status:", response.status);
+        return response.json();
+      })
+      .then((data) => {
+        console.log("Categories Fetched:", data);
+        setCategories(data);
+      })
       .catch((error) => console.error("Error fetching categories:", error));
   }, []);
+  
 
   // Slice categories into rows
   const row1 = cats.slice(0, 4);

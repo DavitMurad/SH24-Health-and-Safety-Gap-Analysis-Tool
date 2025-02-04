@@ -8,6 +8,7 @@ import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.Report_Dir.Report;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -35,12 +36,14 @@ public class CategoryReport {
     @MapsId("categoryId")
     @JoinColumn(name = "category_id")
     Category category;
-
-    private int score;
+    
+    @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
+    private int mark;
 
     String slug;
 
     public CategoryReport(){
+        this.mark = 0;
 
     }
 
@@ -49,6 +52,7 @@ public class CategoryReport {
         this.report = report;
         this.category = category;
         this.slug = company.getName()+"report";
+        this.mark = 0;
     }
 
     public CategoryReport(CompanyReport companyReport, Category category){
@@ -56,15 +60,16 @@ public class CategoryReport {
         this.company = companyReport.getCompany();
         this.report = companyReport.getReport();
         this.slug = company.getName()+"report";
+        this.mark = 0;
 
     }
 
     public int getScore() {
-        return score;
+        return mark;
     }
 
-    public void setScore(int score) {
-        this.score = score;
+    public void setScore(int mark) {
+        this.mark = mark;
     }
 
     public String getSlug() {

@@ -7,6 +7,8 @@ const ApplicationPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedIndustry, setSelectedIndustry] = useState("");
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
+  const [duplicateEmailError, setDuplicateEmailError] = useState("");
+  const [submittedData, setSubmittedData] = useState<any>(null);
 
   const industries = [
     "Technology (IT & Software)",
@@ -27,51 +29,80 @@ const ApplicationPage: React.FC = () => {
   const validateForm = (formData: any) => {
     let errors: { [key: string]: string } = {};
 
-    if (!formData.companyName.trim()) errors.companyName = "Company name is required";
+    if (!formData.company.name.trim()) errors.companyName = "Company name is required";
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!formData.companyEmail.trim() || !emailRegex.test(formData.companyEmail)) {
+    if (!formData.email.trim() || !emailRegex.test(formData.email)) {
       errors.companyEmail = "Enter a valid email address";
     }
 
     const phoneRegex = /^[0-9]{10,15}$/;
-    if (!formData.phone.trim() || !phoneRegex.test(formData.phone)) {
+    if (!formData.phoneNumber.trim() || !phoneRegex.test(formData.phoneNumber)) {
       errors.phone = "Enter a valid phone number";
     }
 
-    if (!formData.address.trim()) errors.address = "Address is required";
+    if (!formData.company.address.trim()) errors.address = "Address is required";
     if (!formData.industry.trim()) errors.industry = "Please select an industry";
 
-    if (!formData.fullName.trim()) errors.fullName = "Full name is required";
-    if (!formData.contactEmail.trim() || !emailRegex.test(formData.contactEmail)) {
+    if (!formData.username.trim()) errors.fullName = "Full name is required";
+    if (!formData.email.trim() || !emailRegex.test(formData.email)) {
       errors.contactEmail = "Enter a valid email address";
     }
-    if (!formData.contactPhone.trim() || !phoneRegex.test(formData.contactPhone)) {
+    if (!formData.phoneNumber.trim() || !phoneRegex.test(formData.phoneNumber)) {
       errors.contactPhone = "Enter a valid phone number";
     }
 
     return errors;
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
+    setFormErrors({});
+    setDuplicateEmailError("");
 
     const formData = {
-      companyName: (document.getElementById("companyName") as HTMLInputElement)?.value,
-      companyEmail: (document.getElementById("companyEmail") as HTMLInputElement)?.value,
-      phone: (document.getElementById("phone") as HTMLInputElement)?.value,
-      address: (document.getElementById("address") as HTMLInputElement)?.value,
+      username: (document.getElementById("fullName") as HTMLInputElement)?.value,
+      email: (document.getElementById("contactEmail") as HTMLInputElement)?.value,
+      phoneNumber: (document.getElementById("contactPhone") as HTMLInputElement)?.value,
+      address_location: (document.getElementById("address") as HTMLInputElement)?.value,
+      website: (document.getElementById("website") as HTMLInputElement)?.value,
       industry: selectedIndustry,
-      fullName: (document.getElementById("fullName") as HTMLInputElement)?.value,
-      contactEmail: (document.getElementById("contactEmail") as HTMLInputElement)?.value,
-      contactPhone: (document.getElementById("contactPhone") as HTMLInputElement)?.value,
+      company: {
+        name: (document.getElementById("companyName") as HTMLInputElement)?.value,
+        address: (document.getElementById("address") as HTMLInputElement)?.value,
+        industry: selectedIndustry, // Include industry in company object
+      }
     };
 
     const errors = validateForm(formData);
-    setFormErrors(errors);
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
 
-    if (Object.keys(errors).length === 0) {
-      setIsModalOpen(true);
+    try {
+      const response = await fetch("http://localhost:8080/api/client/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        const responseData = await response.json();
+        setSubmittedData(responseData.client);
+        setIsModalOpen(true);
+      } else {
+        const errorText = await response.text();
+        if (errorText.includes("Email is already in use")) {
+          setDuplicateEmailError("This email is already registered!");
+        } else {
+          console.error("Registration failed:", errorText);
+        }
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
     }
   };
 
@@ -107,13 +138,14 @@ const ApplicationPage: React.FC = () => {
                   </div>
 
                   <div className="input-group">
+                    {duplicateEmailError && <span className="error-message">{duplicateEmailError}</span>}
                     {formErrors.companyEmail && <span className="error-message">{formErrors.companyEmail}</span>}
-                    <input type="email" id="companyEmail" placeholder="Company Email" />
+                    <input type="email" id="contactEmail" placeholder="Company Email" />
                   </div>
 
                   <div className="input-group">
                     {formErrors.phone && <span className="error-message">{formErrors.phone}</span>}
-                    <input type="tel" id="phone" placeholder="Phone Number" />
+                    <input type="tel" id="contactPhone" placeholder="Phone Number" />
                   </div>
 
                   <div className="input-group">
@@ -170,6 +202,17 @@ const ApplicationPage: React.FC = () => {
             </div>
           </div>
         </main>
+
+        {isModalOpen && submittedData && (
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <h2>Thank you, {submittedData.username}!</h2>
+              <p>We've received your application for <strong>{submittedData.company.name}</strong> in <strong>{submittedData.industry}</strong>.</p>
+              <p>We will contact you at <strong>{submittedData.email}</strong> soon.</p>
+              <button className="close-button" onClick={handleCloseModal}>Close</button>
+            </div>
+          </div>
+        )}
       </div>
     </>
   );

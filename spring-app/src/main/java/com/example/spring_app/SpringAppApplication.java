@@ -24,6 +24,7 @@ import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 import com.example.spring_app.Entities.Report_Dir.Report;
+import com.example.spring_app.Roles.Role;
 
 import jakarta.annotation.PostConstruct;
 
@@ -128,7 +129,7 @@ public class SpringAppApplication {
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
-            Company asda = new Company("3 Halbeath Road", "asda","Asda");
+            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce");
             companyRepository.save(asda);
 
             Report report = new Report();
@@ -182,22 +183,15 @@ public class SpringAppApplication {
     }
 
     @Bean
-    CommandLineRunner initDatabase(ClientRepository clientRepository) {
+    CommandLineRunner initDatabase(ClientRepository clientRepository, AdminRepository adminRepository) {
         return args -> {
-            Company c1 = new Company();
-            companyRepository.save(c1);
-            if (clientRepository.findByEmail("davitmuradyan2021@gmail.com") == null) {
-                clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890",
-                        "Address 1", "www.user1.com", c1));
-            }
-
-            if (clientRepository.findByEmail("client2@example.com") == null) {
-                clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321",
-                        "456 High Street", "www.client2.com",c1));
-            }
-
+            // Company c1 = new Company("Default Company", "Default Address", "default-slug");
+            // companyRepository.save(c1);
+    
             if (adminRepository.findByEmail("david@gordon-foley.com") == null) {
-                adminRepository.save(new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley"));
+                Admin admin = new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley");
+                admin.setRole(Role.ADMIN);
+                adminRepository.save(admin);
             }
         };
     }

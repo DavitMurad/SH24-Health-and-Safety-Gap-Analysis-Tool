@@ -11,16 +11,21 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter) throws Exception {
-        http.csrf(csrf -> csrf.disable()) 
+        http.csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(authorize -> authorize
                 .requestMatchers(
                     "/api/auth/login",
-                    "/api/public/**" 
-                ).permitAll()
-                .anyRequest().authenticated() 
+                    "/api/client/register",  // 🔹 Allow client registration
+                    "/client",
+                    "/admin",
+                    "/categories",
+                    "/companies",
+                    "/api/public/**"
+                ).permitAll() // Allow public access
+                .anyRequest().authenticated() // All other routes require authentication
             )
             .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
-
+    
         return http.build();
     }
 }
