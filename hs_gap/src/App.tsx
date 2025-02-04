@@ -12,6 +12,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
 import ImprovementDetailPage from "./ImprovementDetailPage";
+import AdminCategories from "./AdminCategories";
 
 function AppComponent() {
   return (
@@ -33,6 +34,7 @@ function AppComponent() {
           path="/ImprovementDetailPage"
           element={<ImprovementDetailPage />}
         />
+        <Route path="/AdminCategories" element={<AdminCategories />} />
       </Routes>
     </Router>
   );

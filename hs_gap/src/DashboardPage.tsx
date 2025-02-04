@@ -18,19 +18,36 @@ function Dashboard() {
   const [cats, setCategories] = useState<Category[]>([]);
   const navigate = useNavigate();
 
-  // Fetch user from localStorage or redirect
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    } else {
+    const token = sessionStorage.getItem("token");
+    const storedUser = sessionStorage.getItem("user");
+  
+    if (!token || !storedUser) {
+      navigate("/login");
+      return;
+    }
+  
+    try {
+      const parsedUser = JSON.parse(storedUser);
+  
+      if (parsedUser.role !== "CLIENT") {
+        navigate(parsedUser.role === "ADMIN" ? "/AdminHomePage" : "/login");
+      } else {
+        setUser(parsedUser);
+      }
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      sessionStorage.clear();
       navigate("/login");
     }
   }, [navigate]);
 
-  // Fetch categories
   useEffect(() => {
-    fetch("http://localhost:8080/categories")
+    fetch("http://localhost:8080/categories", {
+      headers: {
+        Authorization: `Bearer ${sessionStorage.getItem("token")}`, 
+      },
+    })
       .then((response) => response.json())
       .then((data) => setCategories(data))
       .catch((error) => console.error("Error fetching categories:", error));
@@ -44,8 +61,8 @@ function Dashboard() {
 
   // Logout handler
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/login");
+    sessionStorage.clear();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -99,7 +116,7 @@ function Dashboard() {
           key={index}
           onClick={() => navigate("/"+cat.slug)}
           >
-            
+
             {cat.categoryName}
           </button>
         ))}

@@ -13,10 +13,17 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
+import com.example.spring_app.Entities.CategoryReport.CategoryReportRepository;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository;
+import com.example.spring_app.Entities.Company_Dir.Company;
+import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.example.spring_app.Entities.Report_Dir.Report;
 
 import jakarta.annotation.PostConstruct;
 
@@ -45,11 +52,20 @@ public class SpringAppApplication {
     @Autowired
     private CategoryRepository categoryRepository;
 
+    @Autowired
+    private CompanyRepository companyRepository;
+
+    @Autowired
+    private CompanyReportRepository companyReportRepository;
+
+    @Autowired
+    private CategoryReportRepository categoryReportRepository;
     
 
     @PostConstruct
     public void init() {
         categoryRepository.deleteAll();
+        companyRepository.deleteAll();
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();
@@ -112,6 +128,14 @@ public class SpringAppApplication {
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
+            Company asda = new Company("3 Halbeath Road", "asda","Asda");
+            companyRepository.save(asda);
+
+            Report report = new Report();
+
+            CompanyReport cr = new CompanyReport(asda, 2025);
+            cr.setReport(report);
+
         }
     }
 
@@ -123,6 +147,27 @@ public class SpringAppApplication {
     @GetMapping("/categories/{slug}")
     public Category findBySlug(@PathVariable String slug) {
         return categoryRepository.findBySlug(slug);
+    }
+
+    @GetMapping("/companies")
+    public List<Company> findByName() {
+        return companyRepository.findAll();
+    }
+
+
+    @GetMapping("/companies/{slug}")
+    public Company findByName(@PathVariable String slug) {
+        return companyRepository.findBySlug(slug);
+    }
+
+    @GetMapping("/companyreports/{slug}")
+    public CompanyReport crfindBySlug(@PathVariable String slug) {
+        return companyReportRepository.findBySlug(slug);
+    }
+
+    @GetMapping("/companyreports/{cat}/{slug}")
+    public CategoryReport crfindBySlug(@PathVariable String slug, @PathVariable String cat) {
+        return categoryReportRepository.findBySlug(slug);
     }
 
     /*
@@ -139,30 +184,31 @@ public class SpringAppApplication {
     @Bean
     CommandLineRunner initDatabase(ClientRepository clientRepository) {
         return args -> {
+            Company c1 = new Company();
+            companyRepository.save(c1);
             if (clientRepository.findByEmail("davitmuradyan2021@gmail.com") == null) {
                 clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890",
-                        "Address 1", "www.user1.com", "Company1"));
+                        "Address 1", "www.user1.com", c1));
             }
 
             if (clientRepository.findByEmail("client2@example.com") == null) {
                 clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321",
-                        "456 High Street", "www.client2.com", "TechSolutions"));
+                        "456 High Street", "www.client2.com",c1));
             }
 
             if (adminRepository.findByEmail("david@gordon-foley.com") == null) {
                 adminRepository.save(new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley"));
             }
         };
-
     }
 }
 
-// @Bean
-// CommandLineRunner clearDatabase(ClientRepository clientRepository) {
-// return args -> {
-// // Clear the Client table
-// clientRepository.deleteAll();
-// System.out.println("All records in the Client table have been cleared.");
-// };
-// }
+//     @Bean
+//     CommandLineRunner clearDatabase(ClientRepository clientRepository) {
+//         return args -> {
+//             // Clear the Client table
+//             clientRepository.deleteAll();
+//             System.out.println("All records in the Client table have been cleared.");
+//         };
+//     }
 // }

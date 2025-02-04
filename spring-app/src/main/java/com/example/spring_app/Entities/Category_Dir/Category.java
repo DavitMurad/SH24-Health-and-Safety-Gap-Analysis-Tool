@@ -1,15 +1,16 @@
 package com.example.spring_app.Entities.Category_Dir;
 
-import java.util.ArrayList;
 import java.util.List;
 
-import com.example.spring_app.Entities.Report_Dir.Report;
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.example.spring_app.Entities.Point_Dir.Point;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 
 @Entity
 public class Category {
@@ -17,21 +18,33 @@ public class Category {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private String categoryName;
-    private int score;
     private String slug;
 
+    @OneToMany(mappedBy = "category")
+    List<CategoryReport> scores;
+
+    @OneToMany(mappedBy = "category")
+    List<Point> questions;
+
+    @OneToMany(mappedBy = "category")
+    List<PointCategoryReport> questionsScores;
  
-    public Category() {}
+    public Category() {
+    }
 
-
+    /* 
     @ManyToMany(mappedBy = "categories")
     private List<Report> reports = new ArrayList<>();
+    */
+
+    //@OneToMany(mappedBy = "category")
+    //List<CategoryReport> reports;
 
 
-    public Category(String categoryName, int scoreOutOfFive) {
+    public Category(String categoryName) {
         this.categoryName = categoryName;
-        this.score = scoreOutOfFive;
     }
 
     public Long getId() {
@@ -48,14 +61,6 @@ public class Category {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
-    }
-
-    public int getScoreOutOfFive() {
-        return score;
-    }
-
-    public void setScoreOutOfFive(int scoreOutOfFive) {
-        this.score = scoreOutOfFive;
     }
 
     public String getSlug() {

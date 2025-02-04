@@ -11,22 +11,12 @@ interface Company {
 }
 
 const AdminHomepage: React.FC = () => {
-  const [user, setUser] = useState<{ username: string; email: string } | null>(
+  const [query, setQuery] = useState("");
+  const [filteredData, setFilteredData] = useState<Company[]>([]);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
     null
   );
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const storedUser = localStorage.getItem("user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    } else {
-      navigate("/login");
-    }
-  }, [navigate]);
-
-  const [query, setQuery] = useState("");
-  const [filteredData, setFilteredData] = useState<Company[]>([]);
 
   // Fake company data
   const companies: Company[] = [
@@ -42,6 +32,28 @@ const AdminHomepage: React.FC = () => {
     { id: 10, name: "Meta", addedDate: "2015-11-22" },
   ];
 
+  useEffect(() => {
+    const storedUser = sessionStorage.getItem("user");
+    if (!storedUser) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      if (parsedUser.role !== "ADMIN") {
+        navigate(parsedUser.role === "CLIENT" ? "/dashboard" : "/login");
+      } else {
+        setUser(parsedUser);
+      }
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      sessionStorage.clear();
+      navigate("/login");
+    }
+  }, [navigate]);
+
+  // ✅ Sort companies by date (newest first)
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
       (a, b) =>
@@ -49,13 +61,15 @@ const AdminHomepage: React.FC = () => {
     );
   };
 
+  // ✅ Handle Logout
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    navigate("/login");
+    sessionStorage.clear();
+    navigate("/login", { replace: true });
   };
 
+  // ✅ Update filtered list when query changes
   useEffect(() => {
-    let results: Company[] = companies;
+    let results = companies;
 
     if (query.trim() !== "") {
       results = companies.filter((company) =>
@@ -68,12 +82,20 @@ const AdminHomepage: React.FC = () => {
 
   return (
     <>
+      {/* Navbar */}
       <div className="navbar">
         <Navbar />
-        <div className="dropdown-container">
-          <div className="dropdown">
-            <button className="dropdown-btn">
-              {user?.username || "Guest"}
+        <div className="dropdown">
+          <button className="dropdown-btn">{user?.username || "Admin"}</button>
+          <div className="dropdown-content">
+            <Link className="dropdown-item" to="/profile">
+              Profile
+            </Link>
+            <Link className="dropdown-item" to="/settings">
+              Settings
+            </Link>
+            <button className="dropdown-item" onClick={handleLogout}>
+              Logout
             </button>
             <div className="dropdown-content">
               <a href="#">Profile</a>
@@ -90,25 +112,28 @@ const AdminHomepage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Page Title & Search Bar */}
       <div className="title">
-        <h2 className="summary">Summary for</h2>
+        <h2 className="summary">Company Summaries</h2>
         <div className="search-group">
           <input
             type="text"
             className="search-bar"
-            placeholder="Search..."
+            placeholder="Search company..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)} // Update query state
+            onChange={(e) => setQuery(e.target.value)}
           />
-          <button className="btn search-btn" onClick={() => setQuery(query)}>
-            Search
-          </button>
         </div>
-        <Link className="btn new-summary" to="/NewSummary" role="button">
+        {/* Changed /NewSummary to /AdminCategories */}
+        <Link className="btn new-summary" to="/AdminCategories" role="button">
           New Summary
         </Link>
       </div>
+
       <hr />
+
+      {/* Search Results */}
       <div className="results">
         {filteredData.length > 0 ? (
           <ul className="company-list">
