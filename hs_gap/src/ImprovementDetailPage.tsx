@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
+import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 const ImprovementDetailPage: React.FC = () => {
@@ -83,19 +84,19 @@ const ImprovementDetailPage: React.FC = () => {
         <div className="dropdown-container">
           <div className="dropdown">
             <button className="dropdown-btn">
-              {user?.username || "Guest"}
+              <FaUserCircle size={20} className="user-icon-margin" />
+              {user?.username || "Admin"}
             </button>
             <div className="dropdown-content">
-              <a href="#">Profile</a>
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLogout();
-                }}
-              >
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
                 Logout
-              </a>
+              </button>
             </div>
           </div>
         </div>

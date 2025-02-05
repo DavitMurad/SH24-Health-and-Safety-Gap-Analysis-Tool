@@ -4,7 +4,7 @@ import Navbar from "./Component/Navbar";
 import PieChart from "./Component/PieChart";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import "./css/AdminSummaryPage.css";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaUserCircle } from "react-icons/fa";
 
 const AdminSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
@@ -249,19 +249,19 @@ const AdminSummaryPage: React.FC = () => {
         <div className="dropdown-container">
           <div className="dropdown">
             <button className="dropdown-btn">
-              {user?.username || "Guest"}
+              <FaUserCircle size={20} className="user-icon-margin" />
+              {user?.username || "Admin"}
             </button>
             <div className="dropdown-content">
-              <a href="#">Profile</a>
-              <a
-                href="#"
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleLogout();
-                }}
-              >
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
                 Logout
-              </a>
+              </button>
             </div>
           </div>
         </div>
