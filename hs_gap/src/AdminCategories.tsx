@@ -46,11 +46,11 @@ const AdminCategories: React.FC = () => {
 
   // Rating selections state (per category: rowId -> rating string)
   const [ratingSelections, setRatingSelections] = useState<{
-    [category: string]: { [rowId: number]: string };
+    [category: string]: { [rowId: string]: string };
   }>({});
 
   // Handle rating change for the current category
-  const handleRatingChange = (rowId: number, rating: string) => {
+  const handleRatingChange = (rowId: string, rating: string) => {
     setRatingSelections((prev) => {
       const categoryRatings = prev[currentCategory] || {};
       return {

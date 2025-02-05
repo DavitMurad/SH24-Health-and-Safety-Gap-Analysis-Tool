@@ -3,13 +3,15 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
 import { FaUserCircle } from "react-icons/fa";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { categories, evaluations } from "./data/evaluationData"; // Import categories and evaluations
 
 const ImprovementDetailPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
     null
   );
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
@@ -25,57 +27,44 @@ const ImprovementDetailPage: React.FC = () => {
     navigate("/login");
   };
 
-  const initialRulesData = [
-    {
-      id: "1.1",
-      description: "H&S Policy 1.1",
-      needsImprovement: true,
-      improvementDetails: "Short comment on details.",
-      improvementAction: "",
-    },
-    {
-      id: "1.3",
-      description: "H&S Policy 1.3",
-      needsImprovement: true,
-      improvementDetails: "Short comment on details.",
-      improvementAction: "",
-    },
-    {
-      id: "1.4",
-      description: "H&S Policy 1.4",
-      needsImprovement: true,
-      improvementDetails: "Long comment on details.",
-      improvementAction: "",
-    },
-  ];
+  // **Retrieve selected ruleId as a string**
+  const selectedRuleId: string | null = location.state?.ruleId || null;
 
-  const { categoryId, ruleId } = useParams();
+  // **Find all rules (assuming improvement actions are stored separately)**
+  const allImprovementRules = categories.flatMap((category) =>
+    (evaluations[category] || []).map((rule) => ({
+      ...rule,
+      category,
+      id: String(rule.id), // Ensure id is treated as a string
+    }))
+  );
 
-  // Find the category and rule (simulating fetching from a backend)
-  const category = categories.find((cat) => cat.id === parseInt(categoryId));
-  const rule = category?.rules.find((r) => r.id === ruleId);
+  // **State to store improvement actions separately**
+  const [improvementActions, setImprovementActions] = useState<{
+    [key: string]: string;
+  }>(JSON.parse(localStorage.getItem("improvementActions") || "{}"));
 
-  // Local state for improvement action
-  const [improvementAction, setImprovementAction] = useState("");
+  // **Find the selected rule if available**
+  const selectedRule = allImprovementRules.find(
+    (rule) => rule.id === selectedRuleId
+  );
 
-  // Load existing action if available
-  useEffect(() => {
-    if (rule) {
-      setImprovementAction(rule.improvementAction || "");
-    }
-  }, [rule]);
-
-  // Function to save changes
-  const handleSave = () => {
-    console.log(`Saving Improvement Action for ${rule.id}:`, improvementAction);
-    alert(`Improvement action saved for ${rule.id}`);
-    navigate("/"); // Redirect back to Admin Category Page
+  const handleChange = (ruleId: string, value: string) => {
+    setImprovementActions((prev) => ({
+      ...prev,
+      [ruleId]: value,
+    }));
   };
 
-  // If no rule is found, display error message
-  if (!rule) {
-    return <h2>Rule not found. Please go back and try again.</h2>;
-  }
+  // **Save Improvement Actions in Local Storage**
+  const handleSave = () => {
+    localStorage.setItem(
+      "improvementActions",
+      JSON.stringify(improvementActions)
+    );
+    alert(`Improvement action saved for ${selectedRule?.id}`);
+    navigate("/"); // Redirect back
+  };
 
   return (
     <>
@@ -102,32 +91,47 @@ const ImprovementDetailPage: React.FC = () => {
         </div>
       </div>
       <div className="improvement-container">
-        <h1>Improvement Action</h1>
+        <h1>Improvement Actions</h1>
         <table className="improvement-table">
           <thead>
             <tr>
+              <th>Category</th>
               <th>Gap Element Description</th>
               <th>Element Number</th>
               <th>Improvement Action</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>{rule.description}</td>
-              <td>{rule.id}</td>
-              <td>
-                <textarea
-                  className="improvement-textarea"
-                  value={improvementAction}
-                  onChange={(e) => setImprovementAction(e.target.value)}
-                />
-              </td>
-            </tr>
+            {allImprovementRules.map((rule) => (
+              <tr
+                key={rule.id}
+                className={rule.id === selectedRuleId ? "editable-row" : ""}
+              >
+                <td>{rule.category}</td>
+                <td>{rule.title}</td>
+                <td>{rule.id}</td>
+                <td>
+                  {rule.id === selectedRuleId ? (
+                    <textarea
+                      className="improvement-textarea"
+                      value={improvementActions[rule.id] || ""}
+                      onChange={(e) => handleChange(rule.id, e.target.value)}
+                    />
+                  ) : (
+                    <p>
+                      {improvementActions[rule.id] || "No improvement action"}
+                    </p>
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
-        <button className="button save-button" onClick={handleSave}>
-          Save
-        </button>
+        {selectedRuleId && (
+          <button className="button save-button" onClick={handleSave}>
+            Save
+          </button>
+        )}
         <button className="button back-button" onClick={() => navigate("/")}>
           Back
         </button>
