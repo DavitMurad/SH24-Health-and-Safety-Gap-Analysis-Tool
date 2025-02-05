@@ -12,6 +12,11 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
 import AdminCategories from "./AdminCategories";
+import SummaryPage2024 from "./2024SummaryPage";
+import SummaryPage2023 from "./2023SummaryPage";
+import SummaryPage2022 from "./2022SummaryPage";
+
+
 
 function AppComponent() {
   return (
@@ -25,11 +30,15 @@ function AppComponent() {
         <Route path="/PastSummaries" element={<PastSummaries />} />
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
-        <Route path="/PieChart" element={<PieChart />} />
-        <Route path="/DonutChart" element={<DonutChart />} />
-        <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
         <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/PieChart" element ={<PieChart />} />
+        <Route path="/DonutChart" element ={<DonutChart />} />
+        <Route path="/NightingaleChart" element ={<NightingaleChart />} />
+        <Route path="/SummaryPage2024" element ={<SummaryPage2024 />} />
+        <Route path="/SummaryPage2023" element ={<SummaryPage2023 />} />
+        <Route path="/SummaryPage2022" element ={<SummaryPage2022 />} />
+
       </Routes>
     </Router>
   );
