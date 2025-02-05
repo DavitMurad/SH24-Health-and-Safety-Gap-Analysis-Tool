@@ -4,7 +4,7 @@ import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
 import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { categories, evaluations } from "./data/evaluationData"; // Import categories and evaluations
+import { categories, evaluations } from "./data/evaluationData";
 
 const ImprovementDetailPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
@@ -14,7 +14,7 @@ const ImprovementDetailPage: React.FC = () => {
   const location = useLocation();
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("user");
+    const storedUser = sessionStorage.getItem("user");
     if (storedUser) {
       setUser(JSON.parse(storedUser));
     } else {
@@ -23,47 +23,57 @@ const ImprovementDetailPage: React.FC = () => {
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
     navigate("/login");
   };
 
-  // **Retrieve selected ruleId as a string**
+  // Retrieve selected ruleId
   const selectedRuleId: string | null = location.state?.ruleId || null;
 
-  // **Find all rules (assuming improvement actions are stored separately)**
-  const allImprovementRules = categories.flatMap((category) =>
-    (evaluations[category] || []).map((rule) => ({
-      ...rule,
-      category,
-      id: String(rule.id), // Ensure id is treated as a string
-    }))
+  // Retrieve Improvement Actions from Session Storage
+  const storedActions: { [key: string]: string } = JSON.parse(
+    sessionStorage.getItem("improvementActions") || "{}"
   );
 
-  // **State to store improvement actions separately**
-  const [improvementActions, setImprovementActions] = useState<{
-    [key: string]: string;
-  }>(JSON.parse(localStorage.getItem("improvementActions") || "{}"));
+  // Filter only rules that already have improvement actions
+  const allImprovementRules = categories.flatMap((category) =>
+    (evaluations[category] || [])
+      .filter((rule) => storedActions[rule.id] || rule.id === selectedRuleId) // ✅ Show selected rule even if no action exists
+      .map((rule) => ({
+        ...rule,
+        category,
+        id: String(rule.id),
+      }))
+  );
 
-  // **Find the selected rule if available**
+  // Find the selected rule if available
   const selectedRule = allImprovementRules.find(
     (rule) => rule.id === selectedRuleId
   );
 
+  // Ensure selected rule can be edited, even if no action exists
+  const [selectedImprovementAction, setSelectedImprovementAction] = useState(
+    storedActions[selectedRuleId || ""] || ""
+  );
+
   const handleChange = (ruleId: string, value: string) => {
-    setImprovementActions((prev) => ({
-      ...prev,
-      [ruleId]: value,
-    }));
+    if (ruleId === selectedRuleId) {
+      setSelectedImprovementAction(value);
+    }
   };
 
-  // **Save Improvement Actions in Local Storage**
+  // Save Improvement Actions in Session Storage
   const handleSave = () => {
-    localStorage.setItem(
+    const updatedActions = {
+      ...storedActions,
+      [selectedRuleId || ""]: selectedImprovementAction,
+    };
+    sessionStorage.setItem(
       "improvementActions",
-      JSON.stringify(improvementActions)
+      JSON.stringify(updatedActions)
     );
-    alert(`Improvement action saved for ${selectedRule?.id}`);
-    navigate("/"); // Redirect back
+    alert(`Improvement action saved for ${selectedRuleId}`);
+    navigate(-1);
   };
 
   return (
@@ -102,39 +112,47 @@ const ImprovementDetailPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {allImprovementRules.map((rule) => (
-              <tr
-                key={rule.id}
-                className={rule.id === selectedRuleId ? "editable-row" : ""}
-              >
-                <td>{rule.category}</td>
-                <td>{rule.title}</td>
-                <td>{rule.id}</td>
-                <td>
-                  {rule.id === selectedRuleId ? (
-                    <textarea
-                      className="improvement-textarea"
-                      value={improvementActions[rule.id] || ""}
-                      onChange={(e) => handleChange(rule.id, e.target.value)}
-                    />
-                  ) : (
-                    <p>
-                      {improvementActions[rule.id] || "No improvement action"}
-                    </p>
-                  )}
+            {allImprovementRules.length > 0 ? (
+              allImprovementRules.map((rule) => (
+                <tr
+                  key={rule.id}
+                  className={rule.id === selectedRuleId ? "editable-row" : ""}
+                >
+                  <td>{rule.category}</td>
+                  <td>{rule.title}</td>
+                  <td>{rule.id}</td>
+                  <td>
+                    {rule.id === selectedRuleId ? (
+                      <textarea
+                        className="improvement-textarea"
+                        value={selectedImprovementAction}
+                        onChange={(e) => handleChange(rule.id, e.target.value)}
+                      />
+                    ) : (
+                      <p>{storedActions[rule.id]}</p>
+                    )}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={4} style={{ textAlign: "center" }}>
+                  No improvement actions found.
                 </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
-        {selectedRuleId && (
-          <button className="button save-button" onClick={handleSave}>
-            Save
+        <div className="button-container">
+          {selectedRuleId && (
+            <button className="button save-button" onClick={handleSave}>
+              Save
+            </button>
+          )}
+          <button className="button back-button" onClick={() => navigate(-1)}>
+            Back
           </button>
-        )}
-        <button className="button back-button" onClick={() => navigate("/")}>
-          Back
-        </button>
+        </div>
       </div>
     </>
   );

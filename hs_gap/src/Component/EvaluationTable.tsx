@@ -2,7 +2,7 @@
 import React from "react";
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 interface EvaluationTableProps {
   currentCategory: string;
@@ -21,11 +21,6 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   ratingTotals,
   overallTotal,
 }) => {
-  const navigate = useNavigate();
-
-  const handleNavigate = (rowId: string) => {
-    navigate("/ImprovementDetailPage", { state: { ruleId: rowId } });
-  };
   return (
     <div className="admin-categories-right">
       <h2 className="category-right-header">Evaluation: {currentCategory}</h2>
