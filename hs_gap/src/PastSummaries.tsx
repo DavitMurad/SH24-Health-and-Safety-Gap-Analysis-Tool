@@ -18,33 +18,42 @@ import { FaUserCircle } from "react-icons/fa";
 function PastSummaries() {
   // Get user from localStorage and redirect if none exists
   const [user, setUser] = useState<{ username: string; email: string } | null>(
-    null
-  );
+    () => {
+        const storedUser = sessionStorage.getItem("user");
+        return storedUser ? JSON.parse(storedUser) : null;
+    }
+);
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log("Checking User Authentication...");
     const storedUser = sessionStorage.getItem("user");
-    if (storedUser) {
-      try {
+
+    if (!storedUser) {
+        console.warn("No user found. Redirecting to login...");
+        navigate("/login");
+        return;
+    }
+
+    try {
         const parsedUser = JSON.parse(storedUser);
-        if (parsedUser.role !== "ADMIN") {
-          navigate(parsedUser.role === "CLIENT" ? "/dashboard" : "/login");
-        } else {
-          setUser(parsedUser);
-        }
-      } catch (error) {
+        console.log("User Found:", parsedUser);
+
+        if (parsedUser.role !== "ADMIN" && parsedUser.role !== "CLIENT") {
+          navigate("/login");
+      }
+        setUser(parsedUser);
+    } catch (error) {
         console.error("Error parsing user data:", error);
         sessionStorage.clear();
         navigate("/login");
-      }
-    } else {
-      navigate("/login");
     }
-  }, [navigate]);
+}, []);
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
     navigate("/login");
-  };
+};
 
   // Sample data for the chart
   const chartData = [

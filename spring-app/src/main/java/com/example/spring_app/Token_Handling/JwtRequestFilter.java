@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
@@ -34,42 +35,42 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         
         final String authorizationHeader = request.getHeader("Authorization");
 
+        System.out.println("Incoming Request: " + request.getRequestURI());
+        System.out.println("Authorization Header: " + authorizationHeader);
+
         if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
-            return; // Skip processing if no token is provided
+            return;
         }
 
         String token = authorizationHeader.substring(7); // Extract token
+        System.out.println(token);
         String email = null;
+        String role = null;
+
+        
 
         try {
-            email = jwtUtil.extractEmail(token); // Extract email from token
+            email = jwtUtil.extractEmail(token);
+            role = jwtUtil.extractRole(token);
         } catch (Exception e) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token format");
             return;
         }
 
+        System.out.println("Incoming Request: " + request.getRequestURI());
+        System.out.println("Authorization Header: " + authorizationHeader);
+        System.out.println("Extracted Email: " + email);
+        System.out.println("Security Context Authentication: " + SecurityContextHolder.getContext().getAuthentication());
+
+
         // Authenticate user if email exists in JWT
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails;
-            try {
-                userDetails = userDetailsService.loadUserByUsername(email);
-            } catch (Exception e) {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "User not found");
-                return;
-            }
-
-            if (jwtUtil.isTokenValid(token, userDetails.getUsername())) {
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-
-                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            } else {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token");
-                return;
-            }
+            UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(email, null, List.of());
+            
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 
         filterChain.doFilter(request, response);

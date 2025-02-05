@@ -15,16 +15,17 @@ interface Category{
 
 function CategoryPage(){
     const { slug } = useParams();
-    const [category, setCategory] = useState<Category>();
+    const [category, setCategory] = useState<Category | null>(null);
 
     useEffect(() => {
-    
-            fetch('http://localhost:8080/categories/'+slug)
+        console.log("Extracted slug:", slug);
+        if (slug) {
+          fetch(`http://localhost:8080/api/categories/${slug}`)
             .then(response => response.json())
             .then(data => setCategory(data))
-          .catch(error => console.error('Error fetching categories:', error));
-          console.log('http://localhost:8080/categories'+slug)
-        }, []);
+            .catch(error => console.error('Error fetching category:', error));
+        }
+      }, [slug]); // Ad
 
     return (
         <><div className="navbar">

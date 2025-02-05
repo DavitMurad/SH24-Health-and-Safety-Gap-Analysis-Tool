@@ -16,9 +16,9 @@ public class JwUtil {
 
     private static final String SECRET_KEY = "Wh04qXuy1y50QLPpdhJwvKi7qNmbrFZcuqemxzYlk8A=";
 
-    // Decode the secret key properly
+    // Decode the secret key correctly
     private Key getSigningKey() {
-        byte[] keyBytes = Base64.getUrlDecoder().decode(SECRET_KEY); // Ensure correct decoding
+        byte[] keyBytes = Base64.getDecoder().decode(SECRET_KEY); // Correct Base64 decoding
         return new SecretKeySpec(keyBytes, SignatureAlgorithm.HS256.getJcaName());
     }
 
@@ -28,7 +28,7 @@ public class JwUtil {
                 .setSubject(email)
                 .claim("role", role)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + 1000 * 60 * 60 * 2)) // 2 hours expiry
+                .setExpiration(new Date(System.currentTimeMillis() + (1000 * 60 * 60 * 10))) // 2-hour expiry
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -42,9 +42,13 @@ public class JwUtil {
                 .getBody();
     }
 
-    // Extract email (subject) from token
+    // Extract email from token
     public String extractEmail(String token) {
         return extractAllClaims(token).getSubject();
+    }
+
+    public String extractRole(String token) {
+        return extractAllClaims(token).get("role", String.class);
     }
 
     // Validate token against email
@@ -52,8 +56,9 @@ public class JwUtil {
         return extractEmail(token).equals(email) && !isTokenExpired(token);
     }
 
-    // Check if token is expired
+    // Proper expiration check
     private boolean isTokenExpired(String token) {
-        return extractAllClaims(token).getExpiration().before(new Date(0));
+        return extractAllClaims(token).getExpiration().before(new Date(System.currentTimeMillis())
+        );
     }
 }

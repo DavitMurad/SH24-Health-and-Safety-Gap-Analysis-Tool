@@ -2,7 +2,7 @@ package com.example.spring_app.Controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
+
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 
@@ -22,7 +22,6 @@ public class CategoryController {
     @Autowired
     private CategoryRepository categoryRepository;
 
-    // ✅ **Get all categories**
     @GetMapping
     public ResponseEntity<?> getAllCategories() {
         List<Category> categories = categoryRepository.findAll();
@@ -32,7 +31,6 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
 
-    // ✅ **Get category by slug (No Optional)**
     @GetMapping("/{slug}")
     public ResponseEntity<?> findBySlug(@PathVariable String slug) {
         Category category = categoryRepository.findBySlug(slug);
@@ -42,7 +40,6 @@ public class CategoryController {
         return ResponseEntity.ok(category);
     }
 
-    // ✅ **Create a new category**
     @PostMapping("/add")
     public ResponseEntity<?> createCategory(@RequestBody Category category) {
         if (categoryRepository.findBySlug(category.getSlug()) != null) {
@@ -51,8 +48,6 @@ public class CategoryController {
         Category savedCategory = categoryRepository.save(category);
         return ResponseEntity.ok(savedCategory);
     }
-
-    // ✅ **Delete a category by ID**
     @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
         if (!categoryRepository.existsById(id)) {
