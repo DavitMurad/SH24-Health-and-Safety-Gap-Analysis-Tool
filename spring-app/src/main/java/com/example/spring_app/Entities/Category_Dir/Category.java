@@ -45,6 +45,7 @@ public class Category {
 
     public Category(String categoryName) {
         this.categoryName = categoryName;
+        this.slug = generateSlug(categoryName);
     }
 
     public Long getId() {
@@ -61,6 +62,7 @@ public class Category {
 
     public void setCategoryName(String categoryName) {
         this.categoryName = categoryName;
+        this.slug = generateSlug(categoryName);
     }
 
     public String getSlug() {
@@ -69,5 +71,8 @@ public class Category {
 
     public void setSlug(String slug) {
         this.slug= slug;
+    }
+    private String generateSlug(String name) {
+        return name.toLowerCase().replaceAll("[^a-z0-9]+", "-");
     }
 }

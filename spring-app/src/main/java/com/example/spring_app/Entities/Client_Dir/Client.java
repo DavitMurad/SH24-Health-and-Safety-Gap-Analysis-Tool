@@ -1,7 +1,7 @@
 package com.example.spring_app.Entities.Client_Dir;
 
 import com.example.spring_app.Roles.Role;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.Company_Dir.Company;
 
@@ -32,6 +32,7 @@ public class Client {
     private String website;
 
     @ManyToOne
+    @JsonIgnoreProperties("employees")
     private Company company;
 
     //@OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
@@ -44,6 +45,14 @@ public class Client {
     @Enumerated(EnumType.STRING)
     private Role role = Role.CLIENT;
 
+
+    public Role getRole() {
+        return role;
+    }
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
 
     public Client(String username, String password, String email, String phoneNumber, String addess_location,
                   String website, Company company) {

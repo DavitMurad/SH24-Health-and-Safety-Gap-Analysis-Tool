@@ -24,6 +24,7 @@ import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 import com.example.spring_app.Entities.Report_Dir.Report;
+import com.example.spring_app.Roles.Role;
 
 import jakarta.annotation.PostConstruct;
 
@@ -128,7 +129,7 @@ public class SpringAppApplication {
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
-            Company asda = new Company("3 Halbeath Road", "asda","Asda");
+            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce");
             companyRepository.save(asda);
 
             Report report = new Report();
@@ -139,36 +140,36 @@ public class SpringAppApplication {
         }
     }
 
-    @GetMapping("/categories")
-    public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
-    }
+    // @GetMapping("/categories")
+    // public List<Category> getAllCategories() {
+    //     return categoryRepository.findAll();
+    // }
 
-    @GetMapping("/categories/{slug}")
-    public Category findBySlug(@PathVariable String slug) {
-        return categoryRepository.findBySlug(slug);
-    }
+    // @GetMapping("/categories/{slug}")
+    // public Category findBySlug(@PathVariable String slug) {
+    //     return categoryRepository.findBySlug(slug);
+    // }
 
-    @GetMapping("/companies")
-    public List<Company> findByName() {
-        return companyRepository.findAll();
-    }
+    // @GetMapping("/companies")
+    // public List<Company> findByName() {
+    //     return companyRepository.findAll();
+    // }
 
 
-    @GetMapping("/companies/{slug}")
-    public Company findByName(@PathVariable String slug) {
-        return companyRepository.findBySlug(slug);
-    }
+    // @GetMapping("/companies/{slug}")
+    // public Company findByName(@PathVariable String slug) {
+    //     return companyRepository.findBySlug(slug);
+    // }
 
-    @GetMapping("/companyreports/{slug}")
-    public CompanyReport crfindBySlug(@PathVariable String slug) {
-        return companyReportRepository.findBySlug(slug);
-    }
+    // @GetMapping("/companyreports/{slug}")
+    // public CompanyReport crfindBySlug(@PathVariable String slug) {
+    //     return companyReportRepository.findBySlug(slug);
+    // }
 
-    @GetMapping("/companyreports/{cat}/{slug}")
-    public CategoryReport crfindBySlug(@PathVariable String slug, @PathVariable String cat) {
-        return categoryReportRepository.findBySlug(slug);
-    }
+    // @GetMapping("/companyreports/{cat}/{slug}")
+    // public CategoryReport crfindBySlug(@PathVariable String slug, @PathVariable String cat) {
+    //     return categoryReportRepository.findBySlug(slug);
+    // }
 
     /*
      * @GetMapping("/categories/{id}")
@@ -182,22 +183,37 @@ public class SpringAppApplication {
     }
 
     @Bean
-    CommandLineRunner initDatabase(ClientRepository clientRepository) {
+    CommandLineRunner initDatabase(ClientRepository clientRepository, AdminRepository adminRepository) {
         return args -> {
-            Company c1 = new Company();
-            companyRepository.save(c1);
-            if (clientRepository.findByEmail("davitmuradyan2021@gmail.com") == null) {
-                clientRepository.save(new Client("Davit", "Password2003#", "davitmuradyan2021@gmail.com", "1234567890",
-                        "Address 1", "www.user1.com", c1));
+
+            // if (categoryRepository.count() == 0) {
+            //     List<Category> categories = List.of(new Category("Policy"),new Category("Management"),
+            //         new Category("Documented System"),
+            //         new Category("Meetings"),
+            //         new Category("Performance Measurement"),
+            //         new Category("Committee & Representatives"),
+            //         new Category("Investigation Process"),
+            //         new Category("Incident Reporting"),
+            //         new Category("Training Plan"),
+            //         new Category("Risk Management Process"),
+            //         new Category("Audit & Inspection Process"),
+            //         new Category("Improvement Plan")
+            //     );
+            //     categoryRepository.saveAll(categories);
+            //     System.out.println("Categories initialized.");
+            // }
+
+            if (companyRepository.count() == 0) {
+                Company asda = new Company("3 Halbeath Road", "asda", "Asda", "Retail & E-commerce");
+                companyRepository.save(asda);
+                System.out.println("Company initialized.");
             }
 
-            if (clientRepository.findByEmail("client2@example.com") == null) {
-                clientRepository.save(new Client("client2", "securepass", "client2@example.com", "0987654321",
-                        "456 High Street", "www.client2.com",c1));
-            }
-
+    
             if (adminRepository.findByEmail("david@gordon-foley.com") == null) {
-                adminRepository.save(new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley"));
+                Admin admin = new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley");
+                admin.setRole(Role.ADMIN);
+                adminRepository.save(admin);
             }
         };
     }
