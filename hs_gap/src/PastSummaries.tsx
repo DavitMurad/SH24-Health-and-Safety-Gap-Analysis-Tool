@@ -93,9 +93,9 @@ function PastSummaries() {
         <div className="past-left">
           <h1 className="company-title">Company 1</h1>
           <h2 className="past-summary-title">Past Summary</h2>
-          <div className="summary-block">2024 Summary</div>
-          <div className="summary-block">2023 Summary</div>
-          <div className="summary-block">2022 Summary</div>
+          <Link to="/SummaryPage2024" className="summary-block" style={{ textDecoration: "none", color: "black" }} >2024 Summary</Link>
+          <Link to="/SummaryPage2023" className="summary-block" style={{ textDecoration: "none", color: "black" }} >2023 Summary</Link>
+          <Link to="/SummaryPage2022" className="summary-block" style={{ textDecoration: "none", color: "black" }} >2022 Summary</Link>
         </div>
         <div className="past-right">
           <LineChart
