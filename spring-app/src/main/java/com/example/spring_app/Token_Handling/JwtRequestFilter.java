@@ -8,15 +8,22 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class JwtRequestFilter extends OncePerRequestFilter {
 
     private final JwUtil jwtUtil;
+
+    @Autowired
+    private UserDetailsService userDetailsService;
 
     public JwtRequestFilter(JwUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
@@ -25,18 +32,45 @@ public class JwtRequestFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(@SuppressWarnings("null") HttpServletRequest request, @SuppressWarnings("null") HttpServletResponse response, @SuppressWarnings("null") FilterChain filterChain)
             throws ServletException, IOException {
+        
         final String authorizationHeader = request.getHeader("Authorization");
 
-        if (authorizationHeader != null && authorizationHeader.startsWith("Bearer ")) {
-            String token = authorizationHeader.substring(7); // Extract the token
-            String email = jwtUtil.extractEmail(token); // Extract email from the token
+        System.out.println("Incoming Request: " + request.getRequestURI());
+        System.out.println("Authorization Header: " + authorizationHeader);
 
-            if (email != null && jwtUtil.isTokenValid(token, email)) {
-                // Set the authentication context
-                UsernamePasswordAuthenticationToken authentication =
-                        new UsernamePasswordAuthenticationToken(email, null, null);
-                SecurityContextHolder.getContext().setAuthentication(authentication);
-            }
+        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        String token = authorizationHeader.substring(7); // Extract token
+        System.out.println(token);
+        String email = null;
+        String role = null;
+
+        
+
+        try {
+            email = jwtUtil.extractEmail(token);
+            role = jwtUtil.extractRole(token);
+        } catch (Exception e) {
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid token format");
+            return;
+        }
+
+        System.out.println("Incoming Request: " + request.getRequestURI());
+        System.out.println("Authorization Header: " + authorizationHeader);
+        System.out.println("Extracted Email: " + email);
+        System.out.println("Security Context Authentication: " + SecurityContextHolder.getContext().getAuthentication());
+
+
+        // Authenticate user if email exists in JWT
+        if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(email, null, List.of());
+            
+            authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
         }
 
         filterChain.doFilter(request, response);

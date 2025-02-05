@@ -35,26 +35,31 @@ const AdminHomepage: React.FC = () => {
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
+    console.log("AdminHomepage - Stored User:", storedUser);
+
     if (!storedUser) {
-      navigate("/login");
-      return;
+        console.log("No user found, redirecting to login");
+        navigate("/login", { replace: true });
+        return;
     }
 
     try {
-      const parsedUser = JSON.parse(storedUser);
-      if (parsedUser.role !== "ADMIN") {
-        navigate(parsedUser.role === "CLIENT" ? "/dashboard" : "/login");
-      } else {
-        setUser(parsedUser);
-      }
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      sessionStorage.clear();
-      navigate("/login");
-    }
-  }, [navigate]);
+        const parsedUser = JSON.parse(storedUser);
+        console.log("AdminHomepage - Parsed User Role:", parsedUser.role);
 
-  // ✅ Sort companies by date (newest first)
+        if (parsedUser.role !== "ADMIN") {
+            console.log("Redirecting to /dashboard (CLIENT detected)");
+            navigate("/dashboard", { replace: true });
+        } else {
+            setUser(parsedUser);
+        }
+    } catch (error) {
+        console.error("AdminHomepage - Error parsing user data:", error);
+        sessionStorage.clear();
+        navigate("/login", { replace: true });
+    }
+}, []);
+
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
       (a, b) =>
@@ -62,13 +67,11 @@ const AdminHomepage: React.FC = () => {
     );
   };
 
-  // ✅ Handle Logout
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
   };
 
-  // ✅ Update filtered list when query changes
   useEffect(() => {
     let results = companies;
 

@@ -1,26 +1,117 @@
 import React, { useState } from "react";
-import './css/ApplicationPage.css';
+import "./css/ApplicationPage.css";
 import Navbar from "./Component/Navbar";
 import { Link } from "react-router-dom";
 
 const ApplicationPage: React.FC = () => {
-  // state to control the modal visibility
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedIndustry, setSelectedIndustry] = useState("");
+  const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
+  const [duplicateEmailError, setDuplicateEmailError] = useState("");
+  const [submittedData, setSubmittedData] = useState<any>(null);
 
-  // handler to show the modal on form submission
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault(); // prevent default form submission
-    setIsModalOpen(true); // show the modal
+  const industries = [
+    "Technology (IT & Software)",
+    "Healthcare & Biotech",
+    "Finance & Banking",
+    "Retail & E-commerce",
+    "Manufacturing & Industrial",
+    "Energy & Utilities",
+    "Construction & Real Estate",
+    "Transportation & Logistics",
+    "Education & Research",
+    "Entertainment & Media",
+    "Agriculture & Food Industry",
+    "Government & Public Services",
+    "Other"
+  ];
+
+  const validateForm = (formData: any) => {
+    let errors: { [key: string]: string } = {};
+
+    if (!formData.company.name.trim()) errors.companyName = "Company name is required";
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!formData.email.trim() || !emailRegex.test(formData.email)) {
+      errors.companyEmail = "Enter a valid email address";
+    }
+
+    const phoneRegex = /^[0-9]{10,15}$/;
+    if (!formData.phoneNumber.trim() || !phoneRegex.test(formData.phoneNumber)) {
+      errors.phone = "Enter a valid phone number";
+    }
+
+    if (!formData.company.address.trim()) errors.address = "Address is required";
+    if (!formData.industry.trim()) errors.industry = "Please select an industry";
+
+    if (!formData.username.trim()) errors.fullName = "Full name is required";
+    if (!formData.email.trim() || !emailRegex.test(formData.email)) {
+      errors.contactEmail = "Enter a valid email address";
+    }
+    if (!formData.phoneNumber.trim() || !phoneRegex.test(formData.phoneNumber)) {
+      errors.contactPhone = "Enter a valid phone number";
+    }
+
+    return errors;
   };
 
-  // handler to close the modal
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setFormErrors({});
+    setDuplicateEmailError("");
+
+    const formData = {
+      username: (document.getElementById("fullName") as HTMLInputElement)?.value,
+      email: (document.getElementById("contactEmail") as HTMLInputElement)?.value,
+      phoneNumber: (document.getElementById("contactPhone") as HTMLInputElement)?.value,
+      address_location: (document.getElementById("address") as HTMLInputElement)?.value,
+      website: (document.getElementById("website") as HTMLInputElement)?.value,
+      industry: selectedIndustry,
+      company: {
+        name: (document.getElementById("companyName") as HTMLInputElement)?.value,
+        address: (document.getElementById("address") as HTMLInputElement)?.value,
+        industry: selectedIndustry, // Include industry in company object
+      }
+    };
+
+    const errors = validateForm(formData);
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:8080/api/client/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(formData),
+      });
+
+      if (response.ok) {
+        const responseData = await response.json();
+        setSubmittedData(responseData.client);
+        setIsModalOpen(true);
+      } else {
+        const errorText = await response.text();
+        if (errorText.includes("Email is already in use")) {
+          setDuplicateEmailError("This email is already registered!");
+        } else {
+          console.error("Registration failed:", errorText);
+        }
+      }
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
+  };
+
   const handleCloseModal = () => {
     setIsModalOpen(false);
   };
 
   return (
     <>
-      {/* Navbar with Home Page button */}
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
@@ -30,64 +121,94 @@ const ApplicationPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Application Content */}
       <div className="background-container">
         <main className="application-content">
           <div className="form-container">
-            {/* Header inside the form-container */}
             <h1 className="form-header text-center">
               Interested in partnering with us? Complete your application today!
             </h1>
 
             <div className="form-sections">
-              {/* Basic Information Section */}
               <div className="form-section">
-                <h2>Basic Information</h2>
+                <h2>Company Information</h2>
                 <form>
-                  <input type="text" placeholder="Company Name" />
-                  <input type="email" placeholder="Email" />
-                  <input type="tel" placeholder="Phone Number" />
-                  <input type="text" placeholder="Address" />
+                  <div className="input-group">
+                    {formErrors.companyName && <span className="error-message">{formErrors.companyName}</span>}
+                    <input type="text" id="companyName" placeholder="Company Name" />
+                  </div>
+
+                  <div className="input-group">
+                    {duplicateEmailError && <span className="error-message">{duplicateEmailError}</span>}
+                    {formErrors.companyEmail && <span className="error-message">{formErrors.companyEmail}</span>}
+                    <input type="email" id="contactEmail" placeholder="Company Email" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.phone && <span className="error-message">{formErrors.phone}</span>}
+                    <input type="tel" id="contactPhone" placeholder="Phone Number" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.address && <span className="error-message">{formErrors.address}</span>}
+                    <input type="text" id="address" placeholder="Address" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.industry && <span className="error-message">{formErrors.industry}</span>}
+                    <select
+                      value={selectedIndustry}
+                      onChange={(e) => setSelectedIndustry(e.target.value)}
+                      className={`dropdown-input ${selectedIndustry ? "has-value" : ""}`}
+                    >
+                      <option value="" disabled>
+                        Select Industry
+                      </option>
+                      {industries.map((industry, index) => (
+                        <option key={index} value={industry}>{industry}</option>
+                      ))}
+                    </select>
+                  </div>
                 </form>
               </div>
 
-              {/* Background and Experience Section */}
               <div className="form-section">
                 <h2>Personal Contact Details</h2>
                 <form>
-                  <input type="text" placeholder="Name" />
-                  <input type="text" placeholder="Current Occupation/Title" />
-                  <input type="date" placeholder="Preferred Start Date" />
-                  <input type="text" placeholder="LinkedIn Profile or Website/Portfolio" />
+                  <div className="input-group">
+                    {formErrors.fullName && <span className="error-message">{formErrors.fullName}</span>}
+                    <input type="text" id="fullName" placeholder="Full Name" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.contactEmail && <span className="error-message">{formErrors.contactEmail}</span>}
+                    <input type="text" id="contactEmail" placeholder="Personal Email" />
+                  </div>
+
+                  <div className="input-group">
+                    {formErrors.contactPhone && <span className="error-message">{formErrors.contactPhone}</span>}
+                    <input type="text" id="contactPhone" placeholder="Personal Phone Number" />
+                  </div>
+
+                  <div className="text-center">
+                    <button onClick={handleSubmit} className="submit-button mt-4">
+                      Submit
+                    </button>
+                  </div>
+                  <div className="partner-link text-center mt-3">
+                    Already partner with us? <Link to="/login">Login</Link>
+                  </div>
                 </form>
               </div>
-            </div>
-
-            {/* Submit Button */}
-            <div className="text-center">
-              <button onClick={handleSubmit} className="submit-button mt-4">Submit</button>
-            </div>
-            <div className="partner-link text-center mt-3">
-              Already partner with us? <Link to="/login">Login</Link>
             </div>
           </div>
         </main>
 
-        {/* Modal for confirmation message */}
-        {isModalOpen && (
+        {isModalOpen && submittedData && (
           <div className="modal-overlay">
             <div className="modal-content">
-              <img
-                src="/image/Logo.png"
-                alt="Gordon Foley Consulting Logo"
-                className="modal-logo"
-              />
-              <h2>Thank you for signing up!</h2>
-              <p>
-                We’ve received your application to partner with Gordon Foley Health and Safety Gap Analysis Tool. 
-                Our team will review your details and get in touch with you shortly via email.
-              </p>
-              <p>Once again, thank you for your interest!</p>
+              <h2>Thank you, {submittedData.username}!</h2>
+              <p>We've received your application for <strong>{submittedData.company.name}</strong> in <strong>{submittedData.industry}</strong>.</p>
+              <p>We will contact you at <strong>{submittedData.email}</strong> soon.</p>
               <button className="close-button" onClick={handleCloseModal}>Close</button>
             </div>
           </div>

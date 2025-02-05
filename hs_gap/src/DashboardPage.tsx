@@ -21,15 +21,16 @@ function Dashboard() {
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     const storedUser = sessionStorage.getItem("user");
-  
+
+    console.log("Token before API call:", token);
+
     if (!token || !storedUser) {
       navigate("/login");
       return;
     }
-  
+
     try {
       const parsedUser = JSON.parse(storedUser);
-  
       if (parsedUser.role !== "CLIENT") {
         navigate(parsedUser.role === "ADMIN" ? "/AdminHomePage" : "/login");
       } else {
@@ -43,15 +44,29 @@ function Dashboard() {
   }, [navigate]);
 
   useEffect(() => {
-    fetch("http://localhost:8080/categories", {
+    const token = sessionStorage.getItem("token");
+    console.log("Token being sent:", token);
+
+    if (!token) {
+      console.error("No token found in session storage");
+      return;
+    }
+
+    fetch("http://localhost:8080/api/categories", {
       headers: {
-        Authorization: `Bearer ${sessionStorage.getItem("token")}`, 
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
       },
     })
-      .then((response) => response.json())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
+      })
       .then((data) => setCategories(data))
       .catch((error) => console.error("Error fetching categories:", error));
-  }, []);
+  }, [sessionStorage.getItem("token")]); // Ensure updates on token change
 
   // Slice categories into rows
   const row1 = cats.slice(0, 4);
@@ -93,45 +108,48 @@ function Dashboard() {
       <div className="welcome-heading">
         Welcome to your dashboard, {user?.username || "Guest"}!
       </div>
-      <div className="welcome-message">
-        Click on a category to view results
-      </div>
+      <div className="welcome-message">Click on a category to view results</div>
 
       {/* Category Buttons */}
-      <div className="row1">
-        {row1.map((cat, index) => (
-          <button
-            className="btn btn-primary"
-            key={index}
-            onClick={() => navigate("/"+cat.slug)}
-          >
-            {cat.categoryName}
-          </button>
-        ))}
-      </div>
-      <div className="row2">
-        {row2.map((cat, index) => (
-          <button 
-          className="btn btn-primary" 
-          key={index}
-          onClick={() => navigate("/"+cat.slug)}
-          >
-
-            {cat.categoryName}
-          </button>
-        ))}
-      </div>
-      <div className="row3">
-        {row3.map((cat, index) => (
-          <button 
-          className="btn btn-primary" 
-          key={index}
-          onClick={() => navigate("/"+cat.slug)}
-          >
-            {cat.categoryName}
-          </button>
-        ))}
-      </div>
+      {cats.length === 0 ? (
+        <p>No categories available</p>
+      ) : (
+        <>
+          <div className="row1">
+            {row1.map((cat, index) => (
+              <button
+                className="btn btn-primary"
+                key={index}
+                onClick={() => navigate(`/categories/${cat.slug}`)}
+              >
+                {cat.categoryName}
+              </button>
+            ))}
+          </div>
+          <div className="row2">
+            {row2.map((cat, index) => (
+              <button
+                className="btn btn-primary"
+                key={index}
+                onClick={() => navigate(`/categories/${cat.slug}`)}
+              >
+                {cat.categoryName}
+              </button>
+            ))}
+          </div>
+          <div className="row3">
+            {row3.map((cat, index) => (
+              <button
+                className="btn btn-primary"
+                key={index}
+                onClick={() => navigate(`/categories/${cat.slug}`)}
+              >
+                {cat.categoryName}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* Summary Options */}
       <div className="summary-options">

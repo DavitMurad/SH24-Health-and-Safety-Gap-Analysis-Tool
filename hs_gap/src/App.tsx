@@ -24,7 +24,7 @@ function AppComponent() {
         <Route path="/Login" element={<Login />} />
         <Route path="/DashBoardPage" element={<DashboardPage />} />
         <Route path="/PastSummaries" element={<PastSummaries />} />
-        <Route path="/:slug" element={<CategoryPage />} />
+        <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />

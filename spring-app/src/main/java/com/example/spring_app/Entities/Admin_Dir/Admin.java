@@ -46,6 +46,20 @@ public class Admin {
     private Role role = Role.ADMIN;
 
 
+    public Role getRole() {
+        return role;
+    }
+
+
+
+
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+
+
+
     public Admin() {}
 
     

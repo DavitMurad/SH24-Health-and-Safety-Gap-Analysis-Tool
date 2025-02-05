@@ -7,40 +7,48 @@ import "./css/AdminSummaryPage.css";
 import { FaArrowLeft, FaUserCircle } from "react-icons/fa";
 
 const AdminSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ username: string; email: string } | null>(
-    null
-  );
+  const [user, setUser] = useState<{ username: string; role: string } | null>(null)
+  const [loading, setLoading] = useState(true)
+  const { companyName } = useParams(); // ✅ Extract companyName
   const navigate = useNavigate();
 
   useEffect(() => {
+    console.log("AdminSummaryPage - Extracted Company Name:", companyName);
+    
     const storedUser = sessionStorage.getItem("user");
-    if (storedUser) {
-      try {
+    if (!storedUser) {
+        console.log("No user found, redirecting to login");
+        navigate("/login");
+        return;
+    }
+
+    try {
         const parsedUser = JSON.parse(storedUser);
+        console.log("AdminSummaryPage - Parsed User Role:", parsedUser.role);
+
         if (parsedUser.role !== "ADMIN") {
-          navigate(parsedUser.role === "CLIENT" ? "/dashboard" : "/login");
-        } else {
-          setUser(parsedUser);
+            console.log("Redirecting to /dashboard (CLIENT detected)");
+            navigate("/dashboard");
         }
-      } catch (error) {
-        console.error("Error parsing user data:", error);
+    } catch (error) {
+        console.error("AdminSummaryPage - Error parsing user data:", error);
         sessionStorage.clear();
         navigate("/login");
-      }
-    } else {
-      navigate("/login");
     }
-  }, [navigate]);
+}, [navigate, companyName]);
+
+
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
     navigate("/login");
-  };
+};
 
   const handleBackNavigation = () => {
     navigate("/adminhomepage");
   };
 
-  const { companyName } = useParams();
+
 
   const [activeTab, setActiveTab] = useState("overallScore");
 
