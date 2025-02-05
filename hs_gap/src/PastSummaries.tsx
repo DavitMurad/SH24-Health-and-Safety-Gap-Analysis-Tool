@@ -16,7 +16,6 @@ import "./css/PastSummaries.css";
 import { FaUserCircle } from "react-icons/fa";
 
 function PastSummaries() {
-  // Get user from localStorage and redirect if none exists
   const [user, setUser] = useState<{ username: string; email: string } | null>(
     () => {
         const storedUser = sessionStorage.getItem("user");
