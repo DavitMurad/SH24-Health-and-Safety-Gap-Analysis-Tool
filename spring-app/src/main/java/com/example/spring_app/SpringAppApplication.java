@@ -65,8 +65,8 @@ public class SpringAppApplication {
 
     @PostConstruct
     public void init() {
-        categoryRepository.deleteAll();
-        companyRepository.deleteAll();
+        // categoryRepository.deleteAll();
+        // companyRepository.deleteAll();
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();
@@ -139,45 +139,6 @@ public class SpringAppApplication {
 
         }
     }
-
-    // @GetMapping("/categories")
-    // public List<Category> getAllCategories() {
-    //     return categoryRepository.findAll();
-    // }
-
-    // @GetMapping("/categories/{slug}")
-    // public Category findBySlug(@PathVariable String slug) {
-    //     return categoryRepository.findBySlug(slug);
-    // }
-
-    // @GetMapping("/companies")
-    // public List<Company> findByName() {
-    //     return companyRepository.findAll();
-    // }
-
-
-    // @GetMapping("/companies/{slug}")
-    // public Company findByName(@PathVariable String slug) {
-    //     return companyRepository.findBySlug(slug);
-    // }
-
-    // @GetMapping("/companyreports/{slug}")
-    // public CompanyReport crfindBySlug(@PathVariable String slug) {
-    //     return companyReportRepository.findBySlug(slug);
-    // }
-
-    // @GetMapping("/companyreports/{cat}/{slug}")
-    // public CategoryReport crfindBySlug(@PathVariable String slug, @PathVariable String cat) {
-    //     return categoryReportRepository.findBySlug(slug);
-    // }
-
-    /*
-     * @GetMapping("/categories/{id}")
-     * public Optional<Category> findById(@PathVariable Long id){
-     * return categoryRepository.findById(id);
-     * }
-     */
-
     public static void main(String[] args) {
         SpringApplication.run(SpringAppApplication.class, args);
     }
