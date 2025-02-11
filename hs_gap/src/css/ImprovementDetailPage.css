@@ -90,7 +90,6 @@ h1 {
 .button {
     margin-top: 10px;
     padding: 10px 15px;
-    color: white;
     border: none;
     cursor: pointer;
     font-size: 14px;
@@ -110,7 +109,7 @@ h1 {
     border-radius: 25px;
 }
   
-.back-button {
+.back-btn {
     background-color: #2aa9d7;
     padding: 6px;
     border: none;

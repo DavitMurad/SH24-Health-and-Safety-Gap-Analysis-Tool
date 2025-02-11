@@ -149,7 +149,7 @@ const ImprovementDetailPage: React.FC = () => {
               Save
             </button>
           )}
-          <button className="button back-button" onClick={() => navigate(-1)}>
+          <button className="button back-btn" onClick={() => navigate(-1)}>
             Back
           </button>
         </div>
