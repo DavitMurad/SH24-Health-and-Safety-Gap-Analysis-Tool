@@ -19,6 +19,7 @@ const Login: React.FC = () => {
         }
     }, [navigate]); 
 
+
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
     
@@ -28,6 +29,7 @@ const Login: React.FC = () => {
                 headers: {
                     "Content-Type": "application/json",
                 },
+                
                 body: JSON.stringify({ email, password }),
             });
     

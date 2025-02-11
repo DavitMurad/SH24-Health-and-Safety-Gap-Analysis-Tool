@@ -129,7 +129,7 @@ public class SpringAppApplication {
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
-            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce");
+            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce", "company@gmail.com");
             companyRepository.save(asda);
 
             Report report = new Report();
@@ -165,7 +165,7 @@ public class SpringAppApplication {
             // }
 
             if (companyRepository.count() == 0) {
-                Company asda = new Company("3 Halbeath Road", "asda", "Asda", "Retail & E-commerce");
+                Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce", "company@gmail.com");
                 companyRepository.save(asda);
                 System.out.println("Company initialized.");
             }

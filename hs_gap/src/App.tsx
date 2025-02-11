@@ -15,6 +15,7 @@ import AdminCategories from "./AdminCategories";
 import SummaryPage2024 from "./2024SummaryPage";
 import SummaryPage2023 from "./2023SummaryPage";
 import SummaryPage2022 from "./2022SummaryPage";
+import PasswordSetup from "./PasswordSetup";
 
 
 
@@ -38,6 +39,7 @@ function AppComponent() {
         <Route path="/SummaryPage2024" element ={<SummaryPage2024 />} />
         <Route path="/SummaryPage2023" element ={<SummaryPage2023 />} />
         <Route path="/SummaryPage2022" element ={<SummaryPage2022 />} />
+        <Route path="/PasswordSetup"element ={<PasswordSetup />} />
 
       </Routes>
     </Router>

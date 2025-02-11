@@ -9,7 +9,7 @@ import { FaArrowLeft } from "react-icons/fa";
 const AdminSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; role: string } | null>(null)
   const [loading, setLoading] = useState(true)
-  const { companyName } = useParams(); // ✅ Extract companyName
+  const { companyName } = useParams();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -17,21 +17,17 @@ const AdminSummaryPage: React.FC = () => {
     
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
-        console.log("No user found, redirecting to login");
         navigate("/login");
         return;
     }
 
     try {
         const parsedUser = JSON.parse(storedUser);
-        console.log("AdminSummaryPage - Parsed User Role:", parsedUser.role);
 
         if (parsedUser.role !== "ADMIN") {
-            console.log("Redirecting to /dashboard (CLIENT detected)");
             navigate("/dashboard");
         }
     } catch (error) {
-        console.error("AdminSummaryPage - Error parsing user data:", error);
         sessionStorage.clear();
         navigate("/login");
     }
