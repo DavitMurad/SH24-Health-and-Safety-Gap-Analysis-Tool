@@ -12,6 +12,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
 import AdminCategories from "./AdminCategories";
+import SubmitEvidence from "./SubmitEvidence";
 
 function AppComponent() {
   return (
@@ -30,6 +31,9 @@ function AppComponent() {
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
         <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+
       </Routes>
     </Router>
   );

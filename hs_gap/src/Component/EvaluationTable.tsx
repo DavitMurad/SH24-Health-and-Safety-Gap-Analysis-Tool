@@ -1,5 +1,6 @@
 // EvaluationTable.tsx
 import React from "react";
+import { Link } from "react-router-dom"; // Import Link from react-router-dom
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
 
@@ -100,10 +101,15 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
             </label>
           </div>
 
+          {/* Update: Use Link to navigate to /submitEvidence with state */}
           <div className="rating-cell evidence">
-            <a href="#" className="evidence-link">
+            <Link
+              to="/submitEvidence"
+              state={{ categoryName: currentCategory, evaluationPointIndex: row.id }}
+              className="evidence-link"
+            >
               Submit Evidence
-            </a>
+            </Link>
           </div>
 
           <div className="rating-cell summary">
@@ -120,8 +126,12 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
         <div className="rating-cell exceptional">{ratingTotals.exceptional || 0}</div>
         <div className="rating-cell good">{ratingTotals.good || 0}</div>
         <div className="rating-cell basic">{ratingTotals.basic || 0}</div>
-        <div className="rating-cell needs-improvement">{ratingTotals["needs-improvement"] || 0}</div>
-        <div className="rating-cell unsatisfactory">{ratingTotals.unsatisfactory || 0}</div>
+        <div className="rating-cell needs-improvement">
+          {ratingTotals["needs-improvement"] || 0}
+        </div>
+        <div className="rating-cell unsatisfactory">
+          {ratingTotals.unsatisfactory || 0}
+        </div>
         <div className="rating-cell evidence"></div>
         <div className="rating-cell summary"></div>
       </div>
