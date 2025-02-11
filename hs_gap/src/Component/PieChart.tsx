@@ -1,10 +1,12 @@
 import { useMemo, useRef } from "react";
 import * as d3 from "d3";
+import { useNavigate } from "react-router-dom"; // Import for navigation
 import "../css/pie-chart.css";
 
 type DataItem = {
   name: string;
   value: number;
+  link: string; // Add a link property to the data
 };
 
 type PieChartProps = {
@@ -21,6 +23,7 @@ const colors = ["#008000", "#4db84d", "#a5f394", "#ffa500", "#ff0000"];
 
 const PieChart = ({ width, height, data }: PieChartProps) => {
   const ref = useRef<SVGGElement>(null);
+  const navigate = useNavigate(); // Hook for navigation
 
   const radius = Math.min(width - 2 * MARGIN_X, height - 2 * MARGIN_Y) / 2;
 
@@ -63,6 +66,9 @@ const PieChart = ({ width, height, data }: PieChartProps) => {
         }}
         onMouseLeave={() => {
           ref.current?.classList.remove("hasHighlight");
+        }}
+        onClick={() => {
+          navigate(grp.data.link); 
         }}
       >
         <path d={slicePath} fill={colors[i]} />
