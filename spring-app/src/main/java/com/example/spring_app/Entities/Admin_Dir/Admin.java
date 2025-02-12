@@ -25,6 +25,10 @@ public class Admin {
 
     @Column(unique = true)
     private String email;
+    
+    @Column(name = "password_setup_token")
+    private String passwordSetupToken;
+
 
     private String username;
     private String password;

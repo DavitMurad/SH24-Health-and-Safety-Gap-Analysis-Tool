@@ -11,6 +11,7 @@ import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryRepo
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -24,13 +25,24 @@ public class Company {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long companyId;
 
+    @Column(nullable = false, unique = true)
     private String name;
+    @Column(nullable = false)
     private String address;
+   
     private String website;
     private String slug;
+
+    @Column(nullable = false)
     private String industry;
 
+
+    @Column(nullable = false, unique = true)
+    private String companyEmail;
+
   
+
+   
 
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
     @JsonIgnoreProperties("company")
@@ -49,11 +61,13 @@ public class Company {
     public Company() {
     }
 
-    public Company(String address, String slug, String name, String industry) {
+    public Company(String address, String slug, String name, String industry, String companyEmail) {
         this.address = address;
         this.slug = slug;
         this.name = name;
         this.industry = industry;
+        this.companyEmail = companyEmail;
+        this.slug = name.toLowerCase().replaceAll(" ", "-");
     }
 
     public String getName() {
@@ -110,6 +124,14 @@ public class Company {
 
     public void setIndustry(String industry) {
         this.industry = industry;
+    }
+
+    public String getCompanyEmail() {
+        return companyEmail;
+    }
+
+    public void setCompanyEmail(String companyEmail) {
+        this.companyEmail = companyEmail;
     }
 
     

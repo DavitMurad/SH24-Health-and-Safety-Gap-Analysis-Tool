@@ -7,6 +7,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,6 +40,10 @@ public class SpringAppApplication {
 
     @Autowired
     private AdminRepository adminRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
 
     @GetMapping("/client")
     public List<Client> getAllClients() {
@@ -129,7 +134,7 @@ public class SpringAppApplication {
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 
-            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce");
+            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce", "company@gmail.com");
             companyRepository.save(asda);
 
             Report report = new Report();
@@ -139,6 +144,8 @@ public class SpringAppApplication {
 
         }
     }
+
+
     public static void main(String[] args) {
         SpringApplication.run(SpringAppApplication.class, args);
     }
@@ -146,35 +153,10 @@ public class SpringAppApplication {
     @Bean
     CommandLineRunner initDatabase(ClientRepository clientRepository, AdminRepository adminRepository) {
         return args -> {
-
-            // if (categoryRepository.count() == 0) {
-            //     List<Category> categories = List.of(new Category("Policy"),new Category("Management"),
-            //         new Category("Documented System"),
-            //         new Category("Meetings"),
-            //         new Category("Performance Measurement"),
-            //         new Category("Committee & Representatives"),
-            //         new Category("Investigation Process"),
-            //         new Category("Incident Reporting"),
-            //         new Category("Training Plan"),
-            //         new Category("Risk Management Process"),
-            //         new Category("Audit & Inspection Process"),
-            //         new Category("Improvement Plan")
-            //     );
-            //     categoryRepository.saveAll(categories);
-            //     System.out.println("Categories initialized.");
-            // }
-
             if (companyRepository.count() == 0) {
-                Company asda = new Company("3 Halbeath Road", "asda", "Asda", "Retail & E-commerce");
+                Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce", "company@gmail.com");
                 companyRepository.save(asda);
                 System.out.println("Company initialized.");
-            }
-
-    
-            if (adminRepository.findByEmail("david@gordon-foley.com") == null) {
-                Admin admin = new Admin("david@gordon-foley.com", "David", "Admin2003#", "Gordon-Foley");
-                admin.setRole(Role.ADMIN);
-                adminRepository.save(admin);
             }
         };
     }

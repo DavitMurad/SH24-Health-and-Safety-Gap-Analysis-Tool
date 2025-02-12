@@ -2,6 +2,9 @@ package com.example.spring_app.Entities.Client_Dir;
 
 import com.example.spring_app.Roles.Role;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import java.time.Instant;
+
 import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.Company_Dir.Company;
 
@@ -22,14 +25,24 @@ public class Client {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+   
+
+    @Column(unique = true, nullable = false)
     private String email;
    
+    @Column(nullable = false)
     private String username;
+
+    @Column(nullable = false)
     private String password;
+
+    private String passwordSetupToken;
+    
+    private Instant tokenExpiration;
+
+ 
+    @Column(nullable = false)
     private String phoneNumber;
-    private String addess_location;
-    private String website;
 
     @ManyToOne
     @JsonIgnoreProperties("employees")
@@ -45,6 +58,7 @@ public class Client {
     @Enumerated(EnumType.STRING)
     private Role role = Role.CLIENT;
 
+   String resetToken;
 
     public Role getRole() {
         return role;
@@ -54,18 +68,19 @@ public class Client {
         this.role = role;
     }
 
-    public Client(String username, String password, String email, String phoneNumber, String addess_location,
-                  String website, Company company) {
+    public Client(String username, String password, String email, String phoneNumber, Company company) {
         this.username = username;
         this.password = password;
         this.email = email;
         this.phoneNumber = phoneNumber;
-        this.addess_location = addess_location;
-        this.website = website;
         this.company = company;
     }
 
     public Client() {}
+
+    public Long getId() {
+        return id;
+    }
 
     public String getUsername() {
         return username;
@@ -98,22 +113,6 @@ public class Client {
         this.phoneNumber = phoneNumber;
     }
 
-    public String getAddess_location() {
-        return addess_location;
-    }
-
-    public void setAddess_location(String addess_location) {
-        this.addess_location = addess_location;
-    }
-
-    public String getWebsite() {
-        return website;
-    }
-
-    public void setWebsite(String website) {
-        this.website = website;
-    }
-
     public Company getCompany() {
         return company;
     }
@@ -121,4 +120,29 @@ public class Client {
     public void setCompany(Company company) {
         this.company = company;
     }
+
+    public String getPasswordSetupToken() {
+        return passwordSetupToken;
+    }
+
+    public void setPasswordSetupToken(String passwordSetupToken) {
+        this.passwordSetupToken = passwordSetupToken;
+    }
+
+    public Instant getTokenExpiration() {
+        return tokenExpiration;
+    }
+
+    public void setTokenExpiration(Instant tokenExpiration) {
+        this.tokenExpiration = tokenExpiration;
+    }
+
+    public String getResetToken() {
+        return resetToken;
+    }
+    
+    public void setResetToken(String resetToken) {
+        this.resetToken = resetToken;
+    }
+
 }

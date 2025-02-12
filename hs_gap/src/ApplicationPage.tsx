@@ -61,50 +61,63 @@ const ApplicationPage: React.FC = () => {
     setDuplicateEmailError("");
 
     const formData = {
-      username: (document.getElementById("fullName") as HTMLInputElement)?.value,
-      email: (document.getElementById("contactEmail") as HTMLInputElement)?.value,
-      phoneNumber: (document.getElementById("contactPhone") as HTMLInputElement)?.value,
-      address_location: (document.getElementById("address") as HTMLInputElement)?.value,
-      website: (document.getElementById("website") as HTMLInputElement)?.value,
-      industry: selectedIndustry,
-      company: {
-        name: (document.getElementById("companyName") as HTMLInputElement)?.value,
-        address: (document.getElementById("address") as HTMLInputElement)?.value,
-        industry: selectedIndustry, // Include industry in company object
-      }
+        username: (document.getElementById("fullName") as HTMLInputElement)?.value,
+        email: (document.getElementById("contactEmail") as HTMLInputElement)?.value,
+        phoneNumber: (document.getElementById("contactPhone") as HTMLInputElement)?.value,
+        address_location: (document.getElementById("address") as HTMLInputElement)?.value,
+        industry: selectedIndustry,
+        company: {
+            name: (document.getElementById("companyName") as HTMLInputElement)?.value,
+            address: (document.getElementById("address") as HTMLInputElement)?.value,
+            industry: selectedIndustry,
+            companyEmail: (document.getElementById("companyEmail") as HTMLInputElement)?.value,
+            website: (document.getElementById("website") as HTMLInputElement)?.value,
+        }
     };
 
     const errors = validateForm(formData);
+    
     if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
-      return;
+        console.log("Validation Errors:", errors);
+        setFormErrors(errors);
+        return; 
     }
+
+    console.log("🚀 Sending Form Data:", JSON.stringify(formData, null, 2));
 
     try {
-      const response = await fetch("http://localhost:8080/api/client/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(formData),
-      });
+        const response = await fetch("http://localhost:8080/api/client/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(formData),
+        });
 
-      if (response.ok) {
-        const responseData = await response.json();
-        setSubmittedData(responseData.client);
-        setIsModalOpen(true);
-      } else {
-        const errorText = await response.text();
-        if (errorText.includes("Email is already in use")) {
-          setDuplicateEmailError("This email is already registered!");
+        console.log("Response Status:", response.status);
+
+        if (response.ok) {
+            const responseData = await response.json();
+            console.log("Server Response:", responseData);
+            setSubmittedData(responseData.client);
+            setIsModalOpen(true);
         } else {
-          console.error("Registration failed:", errorText);
+            const errorData = await response.json();
+            console.error("Registration Failed:", errorData);
+
+            if (errorData.error === "Email is already in use") {
+                setDuplicateEmailError(`This email (${errorData.email}) is already registered!`);
+            } else {
+                setDuplicateEmailError("An unexpected error occurred. Please try again.");
+            }
         }
-      }
     } catch (error) {
-      console.error("Error submitting form:", error);
+        console.error("Error submitting form:", error);
+        setDuplicateEmailError("Something went wrong. Please try again later.");
     }
-  };
+};
+
+
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -140,7 +153,7 @@ const ApplicationPage: React.FC = () => {
                   <div className="input-group">
                     {duplicateEmailError && <span className="error-message">{duplicateEmailError}</span>}
                     {formErrors.companyEmail && <span className="error-message">{formErrors.companyEmail}</span>}
-                    <input type="email" id="contactEmail" placeholder="Company Email" />
+                    <input type="email" id="companyEmail" placeholder="Company Email (Optional)" />
                   </div>
 
                   <div className="input-group">
@@ -168,6 +181,9 @@ const ApplicationPage: React.FC = () => {
                       ))}
                     </select>
                   </div>
+                  <div className="input-group">
+                    <input type="website" id="website" placeholder="Website/Linkedin Page (Optional)" />
+                  </div>
                 </form>
               </div>
 
@@ -180,6 +196,7 @@ const ApplicationPage: React.FC = () => {
                   </div>
 
                   <div className="input-group">
+                  {duplicateEmailError && <span className="error-message">{duplicateEmailError}</span>}
                     {formErrors.contactEmail && <span className="error-message">{formErrors.contactEmail}</span>}
                     <input type="text" id="contactEmail" placeholder="Personal Email" />
                   </div>

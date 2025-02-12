@@ -3,8 +3,11 @@ package com.example.spring_app.Controllers;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.spring_app.Entities.Client_Dir.Client;
@@ -23,6 +26,9 @@ public class LoginController {
     private final AdminRepository adminRepository;
     private final JwUtil jwtUtil;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     public LoginController(ClientRepository clientRepository, AdminRepository adminRepository, JwUtil jwtUtil) {
         this.clientRepository = clientRepository;
         this.adminRepository = adminRepository;
@@ -34,29 +40,25 @@ public class LoginController {
         String email = loginRequest.getEmail();
         String password = loginRequest.getPassword();
 
-        // Check if the user is a client
         Client client = clientRepository.findByEmail(email);
-        if (client != null && client.getPassword().equals(password)) {
+        if (client != null && passwordEncoder.matches(password, client.getPassword())) {
             String token = jwtUtil.generateToken(client.getEmail(), "CLIENT");
             return ResponseEntity.ok(Map.of(
-                "username", client.getUsername(),
-                "role", "CLIENT",
-                "token", token
-            ));
+                    "username", client.getUsername(),
+                    "role", "CLIENT",
+                    "token", token));
         }
 
         // Check if the user is an admin
         Admin admin = adminRepository.findByEmail(email);
-        if (admin != null && admin.getPassword().equals(password)) {
+        if (admin != null && passwordEncoder.matches(password, admin.getPassword())) {
             String token = jwtUtil.generateToken(admin.getEmail(), "ADMIN");
             return ResponseEntity.ok(Map.of(
-                "username", admin.getUsername(),
-                "role", "ADMIN",
-                "token", token
-            ));
+                    "username", admin.getUsername(),
+                    "role", "ADMIN",
+                    "token", token));
         }
 
-        // If no match found
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password"));
     }
 }
