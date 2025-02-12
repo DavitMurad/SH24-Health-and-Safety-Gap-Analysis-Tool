@@ -40,7 +40,6 @@ function AppComponent() {
         <Route path="/SummaryPage2023" element ={<SummaryPage2023 />} />
         <Route path="/SummaryPage2022" element ={<SummaryPage2022 />} />
         <Route path="/PasswordSetup"element ={<PasswordSetup />} />
-
       </Routes>
     </Router>
   );
