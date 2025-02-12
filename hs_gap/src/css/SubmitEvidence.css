@@ -1,0 +1,147 @@
+/* SubmitEvidence.css */
+
+/* General reset */
+* {
+    box-sizing: border-box;
+  }
+  
+  /* Container for the entire page */
+  .submit-evidence-container {
+    min-height: 100vh;         /* Fill the entire viewport height */
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px;
+    background-color: #f7f7f7; /* Light background fills the page */
+    font-family: "Roboto", sans-serif;
+  }
+  
+  /* Title styling */
+  .submit-evidence-title {
+    font-size: 2rem;
+    margin-bottom: 30px;
+    font-weight: bold;
+    text-align: center;
+  }
+  
+  /* Back Button styling */
+  .back-button {
+    background-color: #ccc;
+    color: #333;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 25px;
+    cursor: pointer;
+    font-family: "Montserrat", sans-serif;
+    font-weight: bold;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    transition: background-color 0.3s;
+  }
+  
+  .back-button:hover {
+    background-color: #bbb;
+  }
+  
+  /* Text Evidence Section */
+  .text-evidence-section {
+    margin-bottom: 30px;
+  }
+  
+  .text-evidence-label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+  
+  .text-evidence-textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px;
+    resize: vertical;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+  }
+  
+  /* Drag and Drop Container */
+  .drag-drop-container {
+    border: 2px dashed #2aa9d7;
+    border-radius: 8px;
+    padding: 40px;
+    text-align: center;
+    margin-bottom: 30px;
+    cursor: pointer;
+    color: #555;
+    transition: background-color 0.3s, border-color 0.3s;
+    background-color: #fff;
+  }
+  
+  .drag-drop-container:hover {
+    background-color: #eef9ff;
+    border-color: #2684b0;
+  }
+  
+  /* File input styling */
+  .file-input {
+    margin-top: 20px;
+    font-size: 1rem;
+  }
+  
+  /* List of selected files */
+  .file-list-container {
+    margin-bottom: 30px;
+  }
+  
+  .file-list-header {
+    font-weight: 600;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+  }
+  
+  .file-item {
+    background-color: #eaeaea;
+    padding: 10px 15px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1rem;
+  }
+  
+  /* Remove file button */
+  .remove-file-btn {
+    background-color: transparent;
+    border: none;
+    color: #ff5a5f;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  
+  .remove-file-btn:hover {
+    color: #e04848;
+  }
+  
+  /* Submit button */
+  .submit-evidence-button {
+    background-color: #2aa9d7;
+    color: #fff;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-family: "Montserrat", sans-serif;
+    font-weight: bold;
+    font-size: 1.1rem;
+    display: block;
+    margin: 0 auto;
+    transition: background-color 0.3s;
+  }
+  
+  .submit-evidence-button:hover {
+    background-color: #2684b0;
+  }
+  

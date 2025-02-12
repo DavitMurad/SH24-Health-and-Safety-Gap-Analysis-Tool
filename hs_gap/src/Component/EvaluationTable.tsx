@@ -1,5 +1,6 @@
 // EvaluationTable.tsx
 import React from "react";
+import { Link } from "react-router-dom"; // Import Link from react-router-dom
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
 import { Link } from "react-router-dom";
@@ -101,10 +102,15 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
             </label>
           </div>
 
+          {/* Update: Use Link to navigate to /submitEvidence with state */}
           <div className="rating-cell evidence">
-            <a href="#" className="evidence-link">
+            <Link
+              to="/submitEvidence"
+              state={{ categoryName: currentCategory, evaluationPointIndex: row.id }}
+              className="evidence-link"
+            >
               Submit Evidence
-            </a>
+            </Link>
           </div>
 
           <div className="rating-cell summary">
