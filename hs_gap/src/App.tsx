@@ -11,6 +11,7 @@ import NightingaleChart from "./NightingaleChart";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
+import ImprovementDetailPage from "./ImprovementDetailPage";
 import AdminCategories from "./AdminCategories";
 import SummaryPage2024 from "./2024SummaryPage";
 import SummaryPage2023 from "./2023SummaryPage";
@@ -31,6 +32,10 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
+        <Route
+          path="/ImprovementDetailPage"
+          element={<ImprovementDetailPage />}
+        />
         <Route path="/AdminCategories" element={<AdminCategories />} />
         <Route path="/PieChart" element ={<PieChart />} />
         <Route path="/DonutChart" element ={<DonutChart />} />

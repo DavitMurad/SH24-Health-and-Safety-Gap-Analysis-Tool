@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
+import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminHomepage.css";
 
 interface Company {
@@ -13,7 +14,9 @@ interface Company {
 const AdminHomepage: React.FC = () => {
   const [query, setQuery] = useState("");
   const [filteredData, setFilteredData] = useState<Company[]>([]);
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   const navigate = useNavigate();
 
   // Fake company data
@@ -59,7 +62,8 @@ const AdminHomepage: React.FC = () => {
 
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
-      (a, b) => new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+      (a, b) =>
+        new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
     );
   };
 
@@ -87,6 +91,7 @@ const AdminHomepage: React.FC = () => {
         <Navbar />
         <div className="dropdown">
           <button className="dropdown-btn">
+            <FaUserCircle size={20} className="user-icon-margin" />
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
@@ -100,9 +105,6 @@ const AdminHomepage: React.FC = () => {
               Logout
             </button>
           </div>
-          <button className="btn btn-danger ml-2" onClick={handleLogout}>
-            Logout
-          </button>
         </div>
       </div>
 
