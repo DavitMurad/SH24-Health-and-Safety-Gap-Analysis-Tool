@@ -1,6 +1,5 @@
 // EvaluationTable.tsx
 import React from "react";
-import { Link } from "react-router-dom"; // Import Link from react-router-dom
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
 

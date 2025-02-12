@@ -1,71 +1,191 @@
-.category-name{
-    display: flex;
-    font-size: 50px;
-    font-weight: bold;
-    float: left;
-    padding-left: 10px;
+.client-categories-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  padding: 20px;
 }
 
-
-.bi-arrow-left{
-    display: flex;
-    float:left;
-    padding-top: 20px;
-    padding-left: 10px;
+.client-categories-left {
+  width: 15%;
+  margin-right: 20px;
 }
 
-.back-arrow{
-    display: flex;
-    float:left;
-    padding-top: 10px;
-    font-weight: bold;
+.client-categories-header {
+  font-size: 1.5rem;
+  margin-bottom: 10px;
 }
 
-.pol-table {
-    font-family: arial, sans-serif;
-    width: 90%;
-    margin-top: 20px;
-    margin-left: 5%;
-    margin-right: 5%;
-  }
-  
-.pol-table, .pol-table th, .pol-table td{
-    border: 1px solid black;
-    text-align: left;
-    padding: 8px;
-    border-width: 1px;
-    border-collapse: collapse;
-  }
-
-#ec{
-    background-color: green;
+.client-categories-list {
+  list-style-type: none;
+  padding: 0;
 }
 
-#gc{
-    background-color: rgb(77, 184, 77);
+.client-category-item {
+  padding: 10px;
+  margin-bottom: 5px;
+  background-color: #eaeaea;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, transform 0.2s;
 }
 
-#bc{
-    background-color: rgb(165, 243, 148)
+.client-category-item:hover {
+  background-color: #2aa9d7;
+  color: #fff;
+  transform: scale(1.02);
 }
 
-#ni{
-    background-color: orange;
+.client-category-item.active {
+  background-color: #2aa9d7;
+  color: #fff;
+  font-weight: bold;
 }
 
-#u{
-    background-color: red;
+.client-categories-right {
+  width: 85%;
+  display: flex;
+  flex-direction: column;
 }
 
-.improvement{
-    color: blue;
-    text-decoration: underline;
+.client-category-right-header {
+  font-size: 1.5rem;
+  margin-bottom: 20px;
 }
 
-.bi-folder{
-    fill: blue;
+.client-rating-header {
+  display: grid;
+  grid-template-columns: 3fr repeat(5, 1fr) 1.5fr 1.5fr;
+  gap: 10px;
+  font-weight: 600;
+  margin-bottom: 10px;
 }
 
-.pol-table tr:nth-child(even) {
-    background-color: rgb(200, 201, 201);
+.client-rating-label {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.client-rating-row {
+  display: grid;
+  grid-template-columns: 3fr repeat(5, 1fr) 1.5fr 1.5fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
+}
+
+.client-rating-description {
+  padding: 0 10px;
+  font-size: 0.95rem;
+}
+
+.client-rating-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 4px;
+}
+
+/* Scoring cells */
+.client-rating-cell.exceptional {
+  background-color: #006400;
+  color: #fff;
+}
+
+.client-rating-cell.good {
+  background-color: #4caf50;
+  color: #fff;
+}
+
+.client-rating-cell.basic {
+  background-color: #8bc34a;
+  color: #fff;
+}
+
+.client-rating-cell.needs-improvement {
+  background-color: #ffa500;
+  color: #fff;
+}
+
+.client-rating-cell.unsatisfactory {
+  background-color: #f44336;
+  color: #fff;
+}
+
+.client-rating-cell.evidence,
+.client-rating-cell.summary {
+  background-color: transparent;
+  padding: 0;
+}
+
+/* Update button styles */
+.client-evidence-link,
+.client-summary-link {
+  display: inline-block;
+  text-decoration: none;
+  color: #2aa9d7;
+  border: 2px solid #2aa9d7; /* Set a clear border */
+  padding: 10px 20px;  /* Increased padding */
+  border-radius: 25px;  /* Rounded edges */
+  font-size: 1rem;  /* Font size adjusted */
+  text-align: center;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+  font-weight: 600; /* Make the text bold */
+  text-transform: uppercase; /* Uppercase text */
+}
+
+.client-evidence-link:hover,
+.client-summary-link:hover {
+  background-color: #2aa9d7; /* Hover background color */
+  color: white;
+  border-color: #2684b0;  /* Darker border on hover */
+}
+
+.client-evidence-link.active,
+.client-summary-link.active {
+  background-color: #2684b0;  /* Darker blue when active */
+  color: white;
+  border-color: #2684b0;  /* Darker border when active */
+}
+
+/* Optional: Adjust margins for buttons */
+.client-evidence-link,
+.client-summary-link {
+  margin: 0 10px;
+}
+
+/* Specific border for Evidence Button */
+.evidence-btn {
+  border: 1px solid #2aa9d7; /* Border for evidence button */
+  background-color: transparent; /* Transparent background */
+  color: #2aa9d7;  /* Text color */
+  padding: 1px 20px;
+  border-radius: 12px;
+  font-weight: 350;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.evidence-btn:hover {
+  background-color: #2aa9d7;
+  color: white;
+  border-color: #2684b0;  /* Darker border on hover */
+}
+
+/* Specific border for Improvement Button */
+.improvement-btn {
+  border: 1px solid #2aa9d7; /* Border for evidence button */
+  background-color: transparent; /* Transparent background */
+  color: #2aa9d7;  /* Text color */
+  padding: 1px 20px;
+  border-radius: 12px;
+  font-weight: 350;
+  transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+
+.improvement-btn:hover {
+  background-color: #2aa9d7;
+  color: white;
+  border-color: #2684b0;  /* Darker border on hover */
 }

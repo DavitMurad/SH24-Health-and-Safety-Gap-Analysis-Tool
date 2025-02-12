@@ -4,7 +4,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import "./css/SummaryPage2024.css";
+import "./css/SummaryPage.css";
 
 function SummaryPage2022() {
 const [user, setUser] = useState<{ username: string; email: string } | null>(
