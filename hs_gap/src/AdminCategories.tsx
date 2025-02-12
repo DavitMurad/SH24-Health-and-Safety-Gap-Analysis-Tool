@@ -46,14 +46,17 @@ const AdminCategories: React.FC = () => {
 
   // Rating selections state (per category: rowId -> rating string)
   const [ratingSelections, setRatingSelections] = useState<{
-    [category: string]: { [rowId: number]: string };
+    [category: string]: { [rowId: string]: string };
   }>({});
 
   // Handle rating change for the current category
-  const handleRatingChange = (rowId: number, rating: string) => {
+  const handleRatingChange = (rowId: string, rating: string) => {
     setRatingSelections((prev) => {
       const categoryRatings = prev[currentCategory] || {};
-      return { ...prev, [currentCategory]: { ...categoryRatings, [rowId]: rating } };
+      return {
+        ...prev,
+        [currentCategory]: { ...categoryRatings, [rowId]: rating },
+      };
     });
   };
 
@@ -87,7 +90,7 @@ const AdminCategories: React.FC = () => {
         <div className="dropdown dropdown-auto-left">
           <button className="dropdown-btn">
             <FaUserCircle size={20} className="user-icon-margin" />
-            {user?.username || "Guest"}
+            {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
             <Link className="dropdown-item" to="/OverallHomepage">

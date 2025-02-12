@@ -64,7 +64,6 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         System.out.println("Security Context Authentication: " + SecurityContextHolder.getContext().getAuthentication());
 
 
-        // Authenticate user if email exists in JWT
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(email, null, List.of());

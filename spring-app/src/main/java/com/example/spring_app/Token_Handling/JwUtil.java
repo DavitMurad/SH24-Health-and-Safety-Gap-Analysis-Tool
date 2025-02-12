@@ -5,7 +5,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 
 import java.sql.Date;
-import java.util.Map;
 import java.security.Key;
 import java.util.Base64;
 import javax.crypto.spec.SecretKeySpec;
