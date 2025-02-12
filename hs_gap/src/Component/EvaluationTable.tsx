@@ -1,13 +1,15 @@
 // EvaluationTable.tsx
 import React from "react";
+import { Link } from "react-router-dom"; // Import Link from react-router-dom
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
+import { Link } from "react-router-dom";
 
 interface EvaluationTableProps {
   currentCategory: string;
   evaluationPoints: EvaluationPoint[];
-  ratingSelections: { [rowId: number]: string };
-  onRatingChange: (rowId: number, rating: string) => void;
+  ratingSelections: { [rowId: string]: string };
+  onRatingChange: (rowId: string, rating: string) => void;
   ratingTotals: { [key: string]: number };
   overallTotal: number;
 }
@@ -100,16 +102,25 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
             </label>
           </div>
 
+          {/* Update: Use Link to navigate to /submitEvidence with state */}
           <div className="rating-cell evidence">
-            <a href="#" className="evidence-link">
+            <Link
+              to="/submitEvidence"
+              state={{ categoryName: currentCategory, evaluationPointIndex: row.id }}
+              className="evidence-link"
+            >
               Submit Evidence
-            </a>
+            </Link>
           </div>
 
           <div className="rating-cell summary">
-            <a href="#" className="summary-link">
+            <Link
+              to="/ImprovementDetailPage"
+              state={{ ruleId: row.id }}
+              className="summary-link"
+            >
               Write a Summary
-            </a>
+            </Link>
           </div>
         </div>
       ))}
@@ -117,11 +128,17 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
       {/* Scores summary */}
       <div className="rating-row summary-row">
         <div className="rating-description">H&amp;S/Evaluation Scores</div>
-        <div className="rating-cell exceptional">{ratingTotals.exceptional || 0}</div>
+        <div className="rating-cell exceptional">
+          {ratingTotals.exceptional || 0}
+        </div>
         <div className="rating-cell good">{ratingTotals.good || 0}</div>
         <div className="rating-cell basic">{ratingTotals.basic || 0}</div>
-        <div className="rating-cell needs-improvement">{ratingTotals["needs-improvement"] || 0}</div>
-        <div className="rating-cell unsatisfactory">{ratingTotals.unsatisfactory || 0}</div>
+        <div className="rating-cell needs-improvement">
+          {ratingTotals["needs-improvement"] || 0}
+        </div>
+        <div className="rating-cell unsatisfactory">
+          {ratingTotals.unsatisfactory || 0}
+        </div>
         <div className="rating-cell evidence"></div>
         <div className="rating-cell summary"></div>
       </div>
@@ -130,7 +147,11 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
         <div className="rating-description">Total Score</div>
         <div
           className="total-score"
-          style={{ gridColumn: "2 / span 5", textAlign: "center", fontWeight: "bold" }}
+          style={{
+            gridColumn: "2 / span 5",
+            textAlign: "center",
+            fontWeight: "bold",
+          }}
         >
           {overallTotal}
         </div>
