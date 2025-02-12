@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Roles.Role;
 
 import jakarta.persistence.CascadeType;
@@ -28,19 +29,18 @@ public class Admin {
 
     private String username;
     private String password;
-    private String company;
 
     public Admin(String email, String username, String password, String company) {
         this.email = email;
         this.username = username;
         this.password = password;
-        this.company = company;
     }
 
     @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
     private List<Client> clients = new ArrayList<>();
 
-    
+    @OneToMany(mappedBy = "admin")
+    List<CompanyReport> myReports;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.ADMIN;
@@ -89,11 +89,4 @@ public class Admin {
         this.password = password;
     }
 
-    public String getCompany() {
-        return company;
-    }
-
-    public void setCompany(String company) {
-        this.company = company;
-    }
 }
