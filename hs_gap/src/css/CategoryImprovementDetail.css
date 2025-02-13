@@ -1,0 +1,205 @@
+/* Navbar styling */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #ffffff;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 20px;
+}
+  
+/* Dropdown container */
+.dropdown {
+    position: relative;
+    display: inline-block;
+    margin-left: auto;
+}
+  
+/* Dropdown button with user profile icon */
+.dropdown-btn {
+    background-color: #2aa9d7;
+    padding: 8px 16px;
+    border: none;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    width: 180px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+  
+.dropdown-btn:hover {
+    background-color: #2684b0;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+}
+  
+/* Dropdown content */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #ffffff;
+    min-width: 180px;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1;
+    border-radius: 8px;
+}
+  
+/* Dropdown items styling */
+.dropdown-content a,
+.dropdown-content .dropdown-item {
+    color: #333;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: block;
+    font-family: Montserrat, sans-serif;
+    font-weight: 500;
+}
+  
+.dropdown-content a:hover,
+.dropdown-content .dropdown-item:hover {
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+  
+/* Show dropdown on hover */
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+  
+/* Ensures the dropdown is pushed to the left (like marginLeft: auto) */
+.dropdown-auto-left {
+    margin-left: auto;
+}
+  
+/* Gives the user icon the same spacing as style={{ marginRight: "8px" }} */
+.user-icon-margin {
+    margin-right: 8px;
+}
+
+/* Navbar styling */
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #ffffff;
+    border-bottom: 1px solid #ddd;
+    padding: 10px 20px;
+}
+  
+/* Dropdown container */
+.dropdown {
+    position: relative;
+    display: inline-block;
+    margin-left: auto;
+}
+  
+/* Dropdown button with user profile icon */
+.dropdown-btn {
+    background-color: #2aa9d7;
+    padding: 8px 16px;
+    border: none;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    width: 180px;
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s, box-shadow 0.3s;
+}
+  
+.dropdown-btn:hover {
+    background-color: #2684b0;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+}
+  
+/* Dropdown content */
+.dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #ffffff;
+    min-width: 180px;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1;
+    border-radius: 8px;
+}
+  
+/* Dropdown items styling */
+.dropdown-content a,
+.dropdown-content .dropdown-item {
+    color: #333;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: block;
+    font-family: Montserrat, sans-serif;
+    font-weight: 500;
+}
+  
+.dropdown-content a:hover,
+.dropdown-content .dropdown-item:hover {
+    background-color: #f5f5f5;
+    border-radius: 8px;
+}
+  
+/* Show dropdown on hover */
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+  
+/* Ensures the dropdown is pushed to the left (like marginLeft: auto) */
+.dropdown-auto-left {
+    margin-left: auto;
+}
+  
+/* Gives the user icon the same spacing as style={{ marginRight: "8px" }} */
+.user-icon-margin {
+    margin-right: 8px;
+}
+
+h1 {
+    font-family: Montserrat, sans-serif;
+    margin-left: 20px;
+    margin-top: 15px;
+}
+
+.improvement-detail-table {
+    font-family: Montserrat, sans-serif;
+    width: 95%;            /* Set the table width */
+    margin: 30px auto;     /* Center it horizontally */
+    border-collapse: collapse; /* Ensures cleaner borders */
+    text-align: center;    /* Center text inside the table */
+    border-collapse: collapse;
+}
+
+.improvement-detail-table th, 
+.improvement-detail-table td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: left;
+}
+  
+.improvement-detail-table th {
+    background-color: #f4f4f4;
+}
+
+.bck-btn {
+    background-color: #2aa9d7;
+    padding: 6px;
+    border: none;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    margin-left: 30px;
+    width: 100px;
+    border-radius: 25px;
+}

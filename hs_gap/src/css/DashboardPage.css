@@ -62,6 +62,10 @@
     color: #fff;
     cursor: pointer;
     transition: all 0.3s ease;
+    display: flex;           /* Makes it a flex container */
+    align-items: center;     /* Centers text vertically */
+    justify-content: center; /* Centers text horizontally */
+    text-decoration: none;
 }
 
 .btn-summary:hover {
