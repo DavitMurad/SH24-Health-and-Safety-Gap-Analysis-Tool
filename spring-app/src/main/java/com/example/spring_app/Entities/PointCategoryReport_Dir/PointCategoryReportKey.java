@@ -22,8 +22,23 @@ public class PointCategoryReportKey implements Serializable{
     @Column(name = "point_id")
     Long pointId;
 
+    @Column(name = "admin_id")
+    Long adminId;
+
     public PointCategoryReportKey() {
     }
+
+    
+
+    public PointCategoryReportKey(Long companyId, Long categoryId, Long reportId, Long pointId, Long adminId) {
+        this.companyId = companyId;
+        this.categoryId = categoryId;
+        this.reportId = reportId;
+        this.pointId = pointId;
+        this.adminId = adminId;
+    }
+
+
 
     @Override
     public int hashCode() {
@@ -33,6 +48,7 @@ public class PointCategoryReportKey implements Serializable{
         result = prime * result + ((categoryId == null) ? 0 : categoryId.hashCode());
         result = prime * result + ((reportId == null) ? 0 : reportId.hashCode());
         result = prime * result + ((pointId == null) ? 0 : pointId.hashCode());
+        result = prime * result + ((adminId == null) ? 0 : adminId.hashCode());
         return result;
     }
 
@@ -65,11 +81,14 @@ public class PointCategoryReportKey implements Serializable{
                 return false;
         } else if (!pointId.equals(other.pointId))
             return false;
+        if (adminId == null) {
+            if (other.adminId != null)
+                return false;
+        } else if (!adminId.equals(other.adminId))
+            return false;
         return true;
     }
-
-   
-
+    
     
 
 

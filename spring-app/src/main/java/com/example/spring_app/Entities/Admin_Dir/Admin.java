@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Roles.Role;
 
 import jakarta.persistence.CascadeType;
@@ -41,6 +42,9 @@ public class Admin {
 
     @OneToMany(mappedBy = "admin")
     List<CompanyReport> myReports;
+
+     @OneToMany(mappedBy = "admin")
+    List<PointCategoryReport> scores;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.ADMIN;

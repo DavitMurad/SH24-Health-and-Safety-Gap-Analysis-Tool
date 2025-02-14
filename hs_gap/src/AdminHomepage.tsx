@@ -2,91 +2,101 @@ import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
+import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminHomepage.css";
-
-
-interface Report {
-  title: string,
-
-}
-
-
-interface CompanyReport {
-  company: Company,
-  report: Report,
-  slug: string,
-};
 
 interface Company {
   id: number;
-  address: string;
-  slug: string;
   name: string;
-  industry: string;
-};
+  addedDate: string; // Format: YYYY-MM-DD
+}
 
 const AdminHomepage: React.FC = () => {
   const [query, setQuery] = useState("");
-  //const [filteredData, setFilteredData] = useState<Company[]>([]);
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [user, setUser] = useState<{ username: string; role: string; id: number} | null>(null);
+  const [filteredData, setFilteredData] = useState<Company[]>([]);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [showPopup, setShowPopup] = useState(false); // Controls popup display
   const navigate = useNavigate();
 
+  // Main company data for the homepage
+  const companies: Company[] = [
+    { id: 1, name: "Apple", addedDate: "2023-01-05" },
+    { id: 2, name: "Google", addedDate: "2022-12-15" },
+    { id: 3, name: "Microsoft", addedDate: "2023-03-10" },
+    { id: 4, name: "Amazon", addedDate: "2023-02-20" },
+    { id: 5, name: "Tesla", addedDate: "2023-04-01" },
+    { id: 6, name: "Tiktok", addedDate: "2024-04-22" },
+    { id: 7, name: "Tencent", addedDate: "2021-01-01" },
+    { id: 8, name: "NVIDIA", addedDate: "2025-01-01" },
+    { id: 9, name: "Alphabet", addedDate: "2019-12-22" },
+    { id: 10, name: "Meta", addedDate: "2015-11-22" },
+  ];
 
+  // Mock companies awaiting gap analysis for the popup
+  const gapAnalysisCompanies: Company[] = [
+    { id: 101, name: "Gap Analysis Company 1", addedDate: "2023-05-10" },
+    { id: 102, name: "Gap Analysis Company 2", addedDate: "2023-06-15" },
+    { id: 103, name: "Gap Analysis Company 3", addedDate: "2023-07-20" },
+  ];
+
+  // Check user session on mount
   useEffect(() => {
-      const token = sessionStorage.getItem("token");
-      console.log("Token being sent:", token);
-  
-      if (!token) {
-        console.error("No token found in session storage");
-        return;
-      }
-
     const storedUser = sessionStorage.getItem("user");
     console.log("AdminHomepage - Stored User:", storedUser);
 
     if (!storedUser) {
-        console.log("No user found, redirecting to login");
-        navigate("/login", { replace: true });
-        return;
+      console.log("No user found, redirecting to login");
+      navigate("/login", { replace: true });
+      return;
     }
 
     try {
-        const parsedUser = JSON.parse(storedUser);
-        console.log("AdminHomepage - Parsed User Role:", parsedUser.role);
+      const parsedUser = JSON.parse(storedUser);
+      console.log("AdminHomepage - Parsed User Role:", parsedUser.role);
 
-        if (parsedUser.role !== "ADMIN") {
-            console.log("Redirecting to /dashboard (CLIENT detected)");
-            navigate("/dashboard", { replace: true });
-        } else {
-            setUser(parsedUser);
-        }
+      if (parsedUser.role !== "ADMIN") {
+        console.log("Redirecting to /dashboard (CLIENT detected)");
+        navigate("/dashboard", { replace: true });
+      } else {
+        setUser(parsedUser);
+      }
     } catch (error) {
-        console.error("AdminHomepage - Error parsing user data:", error);
-        sessionStorage.clear();
-        navigate("/login", { replace: true });
+      console.error("AdminHomepage - Error parsing user data:", error);
+      sessionStorage.clear();
+      navigate("/login", { replace: true });
     }
+  }, [navigate]);
 
-fetch("http://localhost:8080/api/companyreports/{user.id}", {
-  headers: {
-    Authorization: `Bearer ${token}`,
-    "Content-Type": "application/json",
-  },
-})
-  .then((response) => {
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-    return response.json();
-  })
-  .then((data) => setCompanies[(data)])
-  .catch((error) => console.error("Error fetching companies:", error));
-}, [sessionStorage.getItem("token")]); // Ensure updates on token change
+  // Sort companies by date
+  const sortCompaniesByDate = (data: Company[]): Company[] => {
+    return [...data].sort(
+      (a, b) =>
+        new Date(b.addedDate).getTime() - new Date(a.addedDate).getTime()
+    );
+  };
 
-
+  // Handle logout
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
+  };
+
+  // Update filtered data when query changes
+  useEffect(() => {
+    let results = companies;
+    if (query.trim() !== "") {
+      results = companies.filter((company) =>
+        company.name.toLowerCase().includes(query.toLowerCase())
+      );
+    }
+    setFilteredData(sortCompaniesByDate(results));
+  }, [query]);
+
+  // Handle selection of a company from the popup
+  const handleCompanySelect = (company: Company) => {
+    setShowPopup(false); // Hide the popup
+    // Navigate to the AdminCategories page, optionally passing the selected company
+    navigate("/AdminCategories", { state: { company } });
   };
 
   return (
@@ -96,6 +106,7 @@ fetch("http://localhost:8080/api/companyreports/{user.id}", {
         <Navbar />
         <div className="dropdown">
           <button className="dropdown-btn">
+            <FaUserCircle size={20} className="user-icon-margin" />
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
@@ -109,9 +120,6 @@ fetch("http://localhost:8080/api/companyreports/{user.id}", {
               Logout
             </button>
           </div>
-          <button className="btn btn-danger ml-2" onClick={handleLogout}>
-            Logout
-          </button>
         </div>
       </div>
 
@@ -127,26 +135,27 @@ fetch("http://localhost:8080/api/companyreports/{user.id}", {
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        {/* Changed /NewSummary to /AdminCategories */}
-        <Link className="btn new-summary" to="/AdminCategories" role="button">
+        {/* Button now opens the popup instead of linking directly */}
+        <button className="btn new-summary" onClick={() => setShowPopup(true)}>
           New Summary
-        </Link>
+        </button>
       </div>
 
       <hr />
 
       {/* Search Results */}
       <div className="results">
-        {companies.length > 0 ? (
+        {filteredData.length > 0 ? (
           <ul className="company-list">
-            {companies.map((company) => (
-              <li key={company.id} className="company-item" onClick={() => navigate(`/companyreports/${company.slug}`)}>
+            {filteredData.map((company) => (
+              <li key={company.id} className="company-item">
                 <Link
                   to={`/admin/${company.name}`}
                   state={{ name: company.name }}
                   className="company-link"
                 >
                   <span className="company-name">{company.name}</span>
+                  <span className="company-date">{company.addedDate}</span>
                 </Link>
               </li>
             ))}
@@ -155,8 +164,32 @@ fetch("http://localhost:8080/api/companyreports/{user.id}", {
           query && <p>No results found.</p>
         )}
       </div>
+
+      {/* Popup Modal for Gap Analysis Companies */}
+      {showPopup && (
+        <div className="popup-overlay">
+          <div className="popup-content">
+            <h3>Select a Company for Gap Analysis</h3>
+            <ul className="popup-company-list">
+              {gapAnalysisCompanies.map((company) => (
+                <li
+                  key={company.id}
+                  className="popup-company-item"
+                  onClick={() => handleCompanySelect(company)}
+                >
+                  {company.name}
+                </li>
+              ))}
+            </ul>
+            <button className="btn close-popup" onClick={() => setShowPopup(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 };
 
 export default AdminHomepage;
+
