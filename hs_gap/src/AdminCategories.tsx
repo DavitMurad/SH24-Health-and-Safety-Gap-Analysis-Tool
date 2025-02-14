@@ -116,7 +116,7 @@ const AdminCategories: React.FC = () => {
           currentCategory={currentCategory}
           evaluationPoints={evaluationPoints}
           ratingSelections={currentRatings}
-          //onRatingChange={handleRatingChange}
+          onRatingChange={handleRatingChange}
           ratingTotals={ratingTotals}
           overallTotal={overallTotal}
         />
