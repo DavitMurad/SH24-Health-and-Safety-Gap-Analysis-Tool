@@ -1,5 +1,7 @@
 package com.example.spring_app.Controllers;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,9 @@ import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryRepo
 import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
+
+import com.example.spring_app.Entities.Point_Dir.Point;
+import com.example.spring_app.Entities.Point_Dir.PointRepository;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,6 +33,9 @@ public class PointController {
     @Autowired
     PointCategoryReportRepository pcrRepository;
 
+    @Autowired
+    PointRepository pointRepository;
+
 
     @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/{pointId}")
     int findScore(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId, @PathVariable Long pointId, @PathVariable int result){
@@ -35,6 +43,23 @@ public class PointController {
         PointCategoryReport pcr = (PointCategoryReport) pcrRepository.findById(key).get();
         return pcr.getResult();
     }
+
+    @GetMapping("{categoryId}/questions")
+    List<Point> getCategoryQuestions(@PathVariable Long categoryId){
+        List<Point> questionList = pointRepository.findByCategoryId(categoryId);
+        return questionList;
+    }
+
+    @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/scores")
+    List<Integer> getScoresForCategory(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId) {
+        List<PointCategoryReport> points = pcrRepository.findByAdminIdAndCategoryIdAndCompanyIdAndReportId(adminId, catId, companyId, reportId);
+        List<Integer> results = new ArrayList<>();
+        for (PointCategoryReport p:points){
+            results.add(p.getResult());
+        }
+        return results;
+    }
+    
 
     @PostMapping("/{adminId}/{id}/{result}")
     public void updateScore(@PathVariable Long adminId, @PathVariable PointCategoryReportKey id, @PathVariable int result){

@@ -2,10 +2,13 @@
 import React from "react";
 import "../css/AdminCategories.css";
 
+import type { Category } from "../AdminCategories";
+import type { Point } from "../AdminCategories";
+
 interface CategoryListProps {
-  categories: string[];
-  currentCategory: string;
-  onSelectCategory: (category: string) => void;
+  categories: Category[];
+  currentCategory: Category;
+  onSelectCategory: (category: Category) => void;
 }
 
 const CategoryList: React.FC<CategoryListProps> = ({ categories, currentCategory, onSelectCategory }) => {
@@ -19,7 +22,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories, currentCategory
             className={`category-item ${currentCategory === category ? "active" : ""}`}
             onClick={() => onSelectCategory(category)}
           >
-            {category}
+            {category.categoryName}
           </li>
         ))}
       </ul>

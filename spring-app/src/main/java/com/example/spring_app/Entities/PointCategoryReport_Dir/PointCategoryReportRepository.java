@@ -18,6 +18,9 @@ public interface PointCategoryReportRepository extends JpaRepository<PointCatego
 
     List<PointCategoryReport> findByCategoryId(Long id);
 
+    //This gets a list of points that correspond to the given company report and category
+    List<PointCategoryReport> findByAdminIdAndCategoryIdAndCompanyIdAndReportId(Long adminId, Long categoryId, Long companyId, Long reportId);
+
     Optional findById(PointCategoryReportKey id);
 
     @Transactional

@@ -1,13 +1,24 @@
 // EvaluationTable.tsx
 import React from "react";
-import { EvaluationPoint } from "../data/evaluationData";
+//import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
+import { Link } from "react-router-dom";
+
+import type { Category } from "../AdminCategories";
+
+import type { Point } from "../AdminCategories";
+
+interface CategoryListProps {
+  categories: Category[];
+  currentCategory: Category;
+  onSelectCategory: (category: Category) => void;
+}
 
 interface EvaluationTableProps {
-  currentCategory: string;
-  evaluationPoints: EvaluationPoint[];
-  ratingSelections: { [rowId: string]: string };
-  onRatingChange: (rowId: string, rating: string) => void;
+  currentCategory: Category;
+  evaluationPoints: Point[];
+  ratingSelections: { [rowId: number]: string };
+  onRatingChange: (rowId: number, rating: string) => void;
   ratingTotals: { [key: string]: number };
   overallTotal: number;
 }
@@ -22,7 +33,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
 }) => {
   return (
     <div className="admin-categories-right">
-      <h2 className="category-right-header">Evaluation: {currentCategory}</h2>
+      <h2 className="category-right-header">Evaluation: {currentCategory.categoryName}</h2>
       {/* Table header */}
       <div className="rating-header">
         <span className="rating-label">Evaluation Point</span>
