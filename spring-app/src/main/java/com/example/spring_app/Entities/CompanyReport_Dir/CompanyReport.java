@@ -1,8 +1,11 @@
 package com.example.spring_app.Entities.CompanyReport_Dir;
 
 import java.util.List;
+import java.util.Map;
 
+import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
+import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Report_Dir.Report;
 
@@ -29,11 +32,13 @@ public class CompanyReport{
     @JoinColumn(name = "report_id")
     Report report;
 
+    @ManyToOne
+    @MapsId("adminId")
+    @JoinColumn(name = "admin_id")
+    Admin admin;
+
     private int year;
     String slug;
-
-    //@OneToMany(mappedBy = "companyReport")
-    //List<CategoryReport> scores;
 
 
     public CompanyReport(Company company, int year) {
@@ -81,5 +86,16 @@ public class CompanyReport{
     public void setYear(int year) {
         this.year = year;
     }
+
+
+    public Admin getAdmin() {
+        return admin;
+    }
+
+
+    public void setAdmin(Admin admin) {
+        this.admin = admin;
+    }
+
     
 }
