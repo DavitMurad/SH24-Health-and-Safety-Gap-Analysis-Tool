@@ -1,56 +1,5 @@
 // evaluationData.ts
 
-interface User {
-  username: string;
-  email: string;
-  id: number;
-}
-
-interface Company {
-  name: string,
-  slug: string,
-  id: number,
-
-}
-
-interface Report {
-  title: string,
-  id: number,
-
-}
-
-interface Category {
-  id: number;
-  categoryName: string;
-  slug: string;
-  questions: Array<Point>
-}
-
-interface CompanyReport {
-  company: Company,
-  report: Report,
-  slug: string,
-};
-
-interface CategoryReport {
-  company: Company,
-  report: Report,
-  category: Category,
-  score: number,
-}
-
-interface Point{
-  title: string,
-}
-
-interface PointCategoryReport {
-  company: Company,
-  report: Report,
-  category: Category,
-  point: Point,
-  result: number,
-}
-
 export const categories: string[] = [
     "H&S Policy",
     "H&S Management",

@@ -81,15 +81,13 @@ const AdminCategories: React.FC = () => {
   const [questions, setQuestions] = useState<Point[]>([]);
   const [score, setScore] = useState<number>();
   const [results, setResults] = useState<number>(); //get a list of all the results for a particular category
+  // Current category state
+  //const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
+  const [category, setCategory] = useState<Category | null>(null);
+  const [currentCategory, setCurrentCategory] = useState<string>("H&S Policy");
   const counter = 0;
 
   var  { userId, companySlug, reportId, catSlug } = useParams();
-
-
-  // [userId, companySlug, reportId, catSlug] = slug?.split("/");
-
-
-  //user.id = userId;
 
   useEffect(() => {
       const token = sessionStorage.getItem("token");
@@ -123,7 +121,7 @@ const AdminCategories: React.FC = () => {
             if (catSlug) {
               fetch(`http://localhost:8080/api/categories/${catSlug}`)
                 .then(response => response.json())
-                .then(data => setCurrentCategory(data))
+                .then(data => setCategory(data))
                 .catch(error => console.error('Error fetching category:', error));
             }
           }, []); 
@@ -150,9 +148,9 @@ const AdminCategories: React.FC = () => {
           
           //Gets the list of associated questions for this category
           useEffect(() => {
-            console.log("Extracted slug:", currentCategory?.id);
-            if (currentCategory?.id) {
-              fetch(`http://localhost:8080/api/categories/${currentCategory?.id}/questions`)
+            console.log("Extracted slug:", category?.id);
+            if (category?.id) {
+              fetch(`http://localhost:8080/api/categories/${category?.id}/questions`)
                 .then(response => response.json())
                 .then(data => setQuestions(data))
                 .catch(error => console.error('Error fetching category:', error));
@@ -162,7 +160,7 @@ const AdminCategories: React.FC = () => {
           //Gets the list of scores for the current category
           useEffect(() => {
             console.log("Extracted slug:",);
-              fetch(`http://localhost:8080/api/${user?.id}/${company?.id}/${report?.id}/${currentCategory?.id}/scores`)
+              fetch(`http://localhost:8080/api/${user?.id}/${company?.id}/${report?.id}/${category?.id}/scores`)
                 .then(response => response.json())
                 .then(data => setResults(data))
                 .catch(error => console.error('Error fetching category:', error));
@@ -182,9 +180,6 @@ const AdminCategories: React.FC = () => {
     navigate("/login");
   };
 
-  // Current category state
-  const [currentCategory, setCurrentCategory] = useState<Category>(cats[counter]);
-
 
   // Rating selections state (per category: rowId -> rating string)
   const [ratingSelections, setRatingSelections] = useState<{
@@ -192,33 +187,38 @@ const AdminCategories: React.FC = () => {
   }>({});
 
   // Handle rating change for the current category
-  const handleRatingChange = async (rowId: number, rating: string) => {
-    const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${rating}", {
+  const handleRatingChange = async (rowId: string, rating: string) => {
+    let value = ratingValues[rating];
+    const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${value}", {
       method: "POST",
       headers: {
           "Content-Type": "application/json",
       },
       
-      body: JSON.stringify({ rating }),
+      body: JSON.stringify({ value }),
   });
+
+
+  //const counter = 0;
     setRatingSelections((prev) => {
-      const categoryRatings = prev[counter] || {};
-      return { ...prev, [counter]: { ...categoryRatings, [rowId]: rating } };
+      const categoryRatings = prev[currentCategory] || prev["Policy"];
+      return { ...prev, [currentCategory]: { ...categoryRatings, [rowId]: rating } };
     });
   };
 
   // Get the current category's evaluation points and ratings
-  //const evaluationPoints = evaluations[counter];
-  const currentRatings = ratingSelections[counter] || {};
+  const evaluationPoints = evaluations[currentCategory];
+  const currentRatings = ratingSelections[currentCategory] || {};
 
   // Compute totals per rating type for the current category
   const ratingTotals: { [key: string]: number } = {
-    exceptional: 0,
-    good: 0,
-    basic: 0,
-    "needs-improvement": 0,
-    unsatisfactory: 0,
+    exceptional: 5,
+    good: 4,
+    basic: 3,
+    "needs-improvement": 2,
+    unsatisfactory: 1,
   };
+  
 
   Object.values(currentRatings).forEach((rating) => {
     ratingTotals[rating] += ratingValues[rating];
@@ -255,13 +255,13 @@ const AdminCategories: React.FC = () => {
 
       <div className="admin-categories-container">
         <CategoryList
-          categories={cats}
+          categories={categories}
           currentCategory={currentCategory}
           onSelectCategory={setCurrentCategory}
         />
         <EvaluationTable
           currentCategory={currentCategory}
-          evaluationPoints={questions}
+          evaluationPoints={evaluationPoints}
           ratingSelections={currentRatings}
           onRatingChange={handleRatingChange}
           ratingTotals={ratingTotals}
