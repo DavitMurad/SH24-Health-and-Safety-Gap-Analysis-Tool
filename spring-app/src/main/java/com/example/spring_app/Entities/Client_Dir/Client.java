@@ -40,7 +40,10 @@ public class Client {
     
     private Instant tokenExpiration;
 
- 
+    private boolean verified;
+
+    private String verificationToken;
+
     @Column(nullable = false)
     private String phoneNumber;
 
@@ -144,5 +147,22 @@ public class Client {
     public void setResetToken(String resetToken) {
         this.resetToken = resetToken;
     }
+
+    public boolean isVerified() {
+        return verified;
+    }
+
+    public void setVerified(boolean verified) {
+        this.verified = verified;
+    }
+
+    public String getVerificationToken() {
+        return verificationToken;
+    }
+
+    public void setVerificationToken(String verificationToken) {
+        this.verificationToken = verificationToken;
+    }
+
 
 }

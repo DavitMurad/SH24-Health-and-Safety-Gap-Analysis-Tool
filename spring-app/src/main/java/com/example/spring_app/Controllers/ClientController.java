@@ -4,25 +4,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.spring_app.Email.EmailService;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 
-import jakarta.transaction.Transactional;
+import jakarta.mail.MessagingException;
 
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("/api/client")
 @CrossOrigin(origins = "http://localhost:3000")
-
 public class ClientController {
 
     @Autowired
@@ -30,6 +34,9 @@ public class ClientController {
 
     @Autowired
     private CompanyRepository companyRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     @PostMapping("/register")
     public ResponseEntity<?> registerClient(@RequestBody Map<String, Object> requestBody) {
@@ -88,6 +95,7 @@ public class ClientController {
         }
 
         String setupToken = UUID.randomUUID().toString();
+        String verificationToken = UUID.randomUUID().toString();
 
         Client client = new Client();
         client.setEmail(email);
@@ -95,16 +103,56 @@ public class ClientController {
         client.setPhoneNumber(phoneNumber);
         client.setCompany(company);
         client.setPasswordSetupToken(setupToken);
-
-
+        client.setVerificationToken(verificationToken);
+        client.setVerified(false);
         clientRepository.save(client);
-        System.out.println("➡️ Client Email: " + email);
 
+        System.out.println("➡️ Client Email: " + email);
         System.out.println("Saving new client: " + client.getEmail());
+        System.out.println("Saved client with token: " + client.getVerificationToken());
+
+
+        try {
+            emailService.sendVerificationEmail(email, username, verificationToken);
+        } catch(MessagingException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send verification email");
+
+        }
 
         return ResponseEntity.ok(Map.of(
                 "message", "Client registered successfully",
                 "client", client));
+    }
+
+    @GetMapping("/verify-email")
+    public ResponseEntity<?> verifyEmail(@RequestParam String token) {
+        Client client = clientRepository.findByVerificationToken(token);
+    
+        if (client == null) {
+            client = clientRepository.findByPasswordSetupToken(token);
+            if (client != null && client.isVerified()) {
+                return ResponseEntity.ok("Email already verified!");
+            }
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid verification token");
+        }
+    
+        if (client.isVerified()) {
+            return ResponseEntity.ok("Email already verified!");
+        }
+    
+        client.setVerified(true);
+        client.setVerificationToken(token);
+        clientRepository.save(client);
+
+        CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {
+        Client updatedClient = clientRepository.findByVerificationToken(token);
+        if (updatedClient != null && updatedClient.isVerified()) {
+            updatedClient.setVerificationToken(null);
+            clientRepository.save(updatedClient);
+        }
+    });
+    
+        return ResponseEntity.ok("Email verified successfully!");
     }
 
 }

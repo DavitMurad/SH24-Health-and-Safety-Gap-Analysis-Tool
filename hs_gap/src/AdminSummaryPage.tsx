@@ -44,8 +44,6 @@ const AdminSummaryPage: React.FC = () => {
     navigate("/adminhomepage");
   };
 
-
-
   const [activeTab, setActiveTab] = useState("overallScore");
 
   const tableData = [
