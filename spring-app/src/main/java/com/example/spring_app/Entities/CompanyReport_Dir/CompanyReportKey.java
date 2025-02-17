@@ -14,12 +14,16 @@ public class CompanyReportKey implements Serializable{
     @Column(name = "report_id")
     Long reportId;
 
+    @Column(name = "admin_id")
+    Long adminId;
+
     public CompanyReportKey() {
     }
 
-    public CompanyReportKey(Long companyId, Long reportId) {
+    public CompanyReportKey(Long companyId, Long reportId, Long adminId) {
         this.companyId = companyId;
         this.reportId = reportId;
+        this.adminId = adminId;
     }
 
 
@@ -40,12 +44,21 @@ public class CompanyReportKey implements Serializable{
         this.reportId = reportId;
     }
 
+    public Long getAdminId() {
+        return adminId;
+    }
+
+    public void setAdminId(Long adminId) {
+        this.adminId = adminId;
+    }
+
     @Override
     public int hashCode() {
         final int prime = 31;
         int result = 1;
         result = prime * result + ((companyId == null) ? 0 : companyId.hashCode());
         result = prime * result + ((reportId == null) ? 0 : reportId.hashCode());
+        result = prime * result + ((adminId == null) ? 0 : adminId.hashCode());
         return result;
     }
 
@@ -68,9 +81,15 @@ public class CompanyReportKey implements Serializable{
                 return false;
         } else if (!reportId.equals(other.reportId))
             return false;
+        if (adminId == null) {
+            if (other.adminId != null)
+                return false;
+        } else if (!adminId.equals(other.adminId))
+            return false;
         return true;
     }
 
+    
     
     
 }
