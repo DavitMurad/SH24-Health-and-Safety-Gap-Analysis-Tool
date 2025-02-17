@@ -18,6 +18,7 @@ import SummaryPage2023 from "./2023SummaryPage";
 import SummaryPage2022 from "./2022SummaryPage";
 import SubmitEvidence from "./SubmitEvidence";
 import PasswordSetup from "./PasswordSetup";
+import VerifyEmail from "./VerifyEmail";
 
 
 function AppComponent() {
@@ -46,6 +47,7 @@ function AppComponent() {
         <Route path="/NightingaleChart" element ={<NightingaleChart />} />
         <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
         <Route path = "/AdminCategories" element = {<AdminCategories/>} />
+        <Route path = "/verify-email" element = {<VerifyEmail/>}/>
       </Routes>
     </Router>
 

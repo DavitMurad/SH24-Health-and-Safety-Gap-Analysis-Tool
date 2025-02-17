@@ -39,6 +39,9 @@ public class PasswordSetupController {
         if (client == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
         }
+        if (!client.isVerified()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of("error", "Client not verified"));
+        }
 
         String token = UUID.randomUUID().toString();
         client.setResetToken(token);
