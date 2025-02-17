@@ -81,11 +81,8 @@ const AdminCategories: React.FC = () => {
   const [questions, setQuestions] = useState<Point[]>([]);
   const [score, setScore] = useState<number>();
   const [results, setResults] = useState<number>(); //get a list of all the results for a particular category
-  // Current category state
-  //const [currentCategory, setCurrentCategory] = useState<Category | null>(null);
   const [category, setCategory] = useState<Category | null>(null);
   const [currentCategory, setCurrentCategory] = useState<string>("H&S Policy");
-  const counter = 0;
 
   var  { userId, companySlug, reportId, catSlug } = useParams();
 
