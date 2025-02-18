@@ -8,9 +8,13 @@ import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Graph_Dir.Graph;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.example.spring_app.Roles.Role;
+import com.example.spring_app.ReportStatus.Status;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,6 +31,9 @@ public class Report{
 
     private String title;
     private String information;
+
+    @Enumerated(EnumType.STRING)
+    private Status status = Status.NEW;
 
     @ManyToOne
     @JoinColumn(name = "company_id")

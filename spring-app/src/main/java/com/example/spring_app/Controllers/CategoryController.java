@@ -3,8 +3,11 @@ package com.example.spring_app.Controllers;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import com.example.spring_app.Entities.CategoryReport.CategoryReportRepository;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
 
 import java.util.List;
 import java.util.Optional;
@@ -56,4 +59,5 @@ public class CategoryController {
         categoryRepository.deleteById(id);
         return ResponseEntity.ok("Category deleted successfully");
     }
+
 }

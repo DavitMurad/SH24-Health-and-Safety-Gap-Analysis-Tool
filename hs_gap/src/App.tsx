@@ -18,6 +18,8 @@ import SummaryPage2023 from "./2023SummaryPage";
 import SummaryPage2022 from "./2022SummaryPage";
 import SubmitEvidence from "./SubmitEvidence";
 import PasswordSetup from "./PasswordSetup";
+import VerifyEmail from "./VerifyEmail";
+
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
 
@@ -45,6 +47,12 @@ function AppComponent() {
         <Route path="/SummaryPage2023" element={<SummaryPage2023 />} />
         <Route path="/SummaryPage2022" element={<SummaryPage2022 />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/PasswordSetup" element={<PasswordSetup />} />
+        <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/NightingaleChart" element={<NightingaleChart />} />

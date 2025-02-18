@@ -38,6 +38,7 @@ public class SecurityConfig {
                                 "/api/auth/check-email",
                                 "/api/auth/setup-password",
                                 "/api/auth/generate-password-token",
+                                "/api/client/verify-email",
                                 "/api/public/**")
                         .permitAll()
                         .requestMatchers("/api/categories/**").authenticated()

@@ -70,8 +70,6 @@ public class SpringAppApplication {
 
     @PostConstruct
     public void init() {
-        // categoryRepository.deleteAll();
-        // companyRepository.deleteAll();
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();

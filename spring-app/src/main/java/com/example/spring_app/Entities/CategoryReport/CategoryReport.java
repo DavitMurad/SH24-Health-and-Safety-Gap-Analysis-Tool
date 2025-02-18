@@ -38,12 +38,12 @@ public class CategoryReport {
     Category category;
     
     @Column(nullable = false, columnDefinition = "INT DEFAULT 0")
-    private int mark;
+    private int score;
 
     String slug;
 
     public CategoryReport(){
-        this.mark = 0;
+        this.score = 0;
 
     }
 
@@ -52,7 +52,7 @@ public class CategoryReport {
         this.report = report;
         this.category = category;
         this.slug = company.getName()+"report";
-        this.mark = 0;
+        this.score = 0;
     }
 
     public CategoryReport(CompanyReport companyReport, Category category){
@@ -60,16 +60,16 @@ public class CategoryReport {
         this.company = companyReport.getCompany();
         this.report = companyReport.getReport();
         this.slug = company.getName()+"report";
-        this.mark = 0;
+        this.score = 0;
 
     }
 
     public int getScore() {
-        return mark;
+        return score;
     }
 
     public void setScore(int mark) {
-        this.mark = mark;
+        this.score = mark;
     }
 
     public String getSlug() {
