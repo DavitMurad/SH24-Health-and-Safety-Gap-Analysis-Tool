@@ -137,6 +137,10 @@ h2 {
     background-color: #2684b0;
 }
 
+.view-graph:hover {
+    background-color: #2684b0;
+}
+
 .summary-table {
     width: 100%;
     border-collapse: collapse;
