@@ -70,17 +70,26 @@ const ratingValues: { [key: string]: number } = {
   unsatisfactory: 1,
 };
 
+const flippedRatingValues: { [key: number]: string } = {
+  5: "exceptional",
+  4: "good",
+  3: "basic",
+  2: "needs-improvement",
+  1: "unsatisfactory",
+};
+
 const AdminCategories: React.FC = () => {
   // User authentication state
   const [user, setUser] = useState<User | null>(null);
   const navigate = useNavigate();
   const [company, setCompany] = useState<Company | null>(null);
   const [report, setReport] = useState<Report | null>(null);
+  const [point, setPoint] = useState<Point | null>(null);
   const [categoryReport, setCategoryReport] = useState<CategoryReport | null>(null);
   const [cats, setCategories] = useState<Category[]>([]);
   const [questions, setQuestions] = useState<Point[]>([]);
-  const [score, setScore] = useState<number>();
-  const [results, setResults] = useState<number>(); //get a list of all the results for a particular category
+  const [score, setScore] = useState<number>(0);
+  const [results, setResults] = useState<number[]>(); //get a list of all the results for a particular category
   const [category, setCategory] = useState<Category | null>(null);
   const [currentCategory, setCurrentCategory] = useState<string>("H&S Policy");
 
@@ -177,28 +186,37 @@ const AdminCategories: React.FC = () => {
     navigate("/login");
   };
 
+  const loadScores = () =>{
+    let counter = 0;
+    for (var question of questions){
+      if (results != null)
+      handleRatingChange(question.title, flippedRatingValues[results[counter]]);
+    }
+  };
 
-  // Rating selections state (per category: rowId -> rating string)
-  const [ratingSelections, setRatingSelections] = useState<{
-    [category: string]: { [rowId: string]: string };
-  }>({});
 
-  // Handle rating change for the current category
-  const handleRatingChange = async (rowId: string, rating: string) => {
-    let value = ratingValues[rating];
+  const submitChanges = async () => {
     const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${value}", {
       method: "POST",
       headers: {
           "Content-Type": "application/json",
       },
       
-      body: JSON.stringify({ value }),
+      body: JSON.stringify({ ratingSelections }),
   });
+  } 
 
 
-  //const counter = 0;
+  // Rating selections state (per category: rowId -> rating string)
+  const [ratingSelections, setRatingSelections] = useState<{
+    
+    [category: string]: { [rowId: string]: string };
+  }>({});
+
+  // Handle rating change for the current category
+  const handleRatingChange = async (rowId: string, rating: string) => {
     setRatingSelections((prev) => {
-      const categoryRatings = prev[currentCategory] || prev["Policy"];
+      const categoryRatings = prev[currentCategory] || {};
       return { ...prev, [currentCategory]: { ...categoryRatings, [rowId]: rating } };
     });
   };
@@ -225,6 +243,16 @@ const AdminCategories: React.FC = () => {
     (sum, rating) => sum + ratingValues[rating],
     0
   );
+
+  useEffect(() => {
+    // Check if page is already loaded
+    if (document.readyState === "complete") {
+      loadScores();
+    } else {
+      window.addEventListener("load", loadScores);
+      return () => window.removeEventListener("load", loadScores);
+    }
+  }, []);
 
   return (
     <>
@@ -263,6 +291,7 @@ const AdminCategories: React.FC = () => {
           onRatingChange={handleRatingChange}
           ratingTotals={ratingTotals}
           overallTotal={overallTotal}
+          submitChanges={submitChanges}
         />
       </div>
     </>

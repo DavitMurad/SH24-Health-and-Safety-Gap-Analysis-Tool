@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -58,6 +59,20 @@ public class PointController {
             results.add(p.getResult());
         }
         return results;
+    }
+
+    @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/{pointTitle}/score")
+    Integer  getSpecificScore(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId, @PathVariable String pointTitle) {
+        Point point = pointRepository.findByTitle(pointTitle);
+        Long pointId = point.getId();
+        PointCategoryReportKey key = new PointCategoryReportKey(companyId, catId, reportId, pointId, adminId);
+        Optional pcr =  pcrRepository.findById(key);
+        if (pcr == null){
+            return -1;
+        }
+        else{
+            return ((PointCategoryReport) pcr.orElse(new PointCategoryReport())).getResult();
+        }
     }
     
 

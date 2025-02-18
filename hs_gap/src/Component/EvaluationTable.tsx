@@ -11,6 +11,7 @@ interface EvaluationTableProps {
   onRatingChange: (rowId: string, rating: string) => void;  
   ratingTotals: { [key: string]: number };  
   overallTotal: number;
+  submitChanges: () => void;
 }
 
 const EvaluationTable: React.FC<EvaluationTableProps> = ({
@@ -20,6 +21,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   onRatingChange,
   ratingTotals,
   overallTotal,
+  submitChanges
 }) => {
   return (
     <div className="admin-categories-right">
@@ -162,7 +164,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
       </div>
 
       <div className="submit-container">
-        <button className="submit-btn">Submit</button>
+        <button className="submit-btn" onClick={submitChanges}>Submit</button>
       </div>
     </div>
   );

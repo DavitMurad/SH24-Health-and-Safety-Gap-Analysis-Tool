@@ -48,7 +48,7 @@ function AppComponent() {
         <Route path="/DonutChart" element ={<DonutChart />} />
         <Route path="/NightingaleChart" element ={<NightingaleChart />} />
         <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
-        <Route path = "/:userId/:companySlug/:reportId/:catSlug" element = {<AdminCategories/>} />
+        <Route path = "/AdminCategories" element = {<AdminCategories/>} />
       </Routes>
     </Router>
   );

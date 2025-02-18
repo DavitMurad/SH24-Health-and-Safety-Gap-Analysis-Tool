@@ -22,7 +22,7 @@ public class Point {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long PointId;
+    private Long id;
 
     String title;
 
@@ -34,6 +34,34 @@ public class Point {
 
     public Point() {
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public List<PointCategoryReport> getScores() {
+        return scores;
+    }
+
+    public void setScores(List<PointCategoryReport> scores) {
+        this.scores = scores;
+    }
+
+    
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
+    }
+
+    
 
     public Point(String title) {
         this.title = title;
