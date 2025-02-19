@@ -54,14 +54,6 @@ export interface Point{
   id: number
 }
 
-interface PointCategoryReport {
-  company: Company,
-  report: Report,
-  category: Category,
-  point: Point,
-  result: number,
-}
-
 const ratingValues: { [key: string]: number } = {
   exceptional: 5,
   good: 4,
@@ -132,6 +124,7 @@ const AdminCategories: React.FC = () => {
             }
           }, []); 
 
+          //get the company that this report is for
           useEffect(() => {
             console.log("Extracted slug:", companySlug);
             if (companySlug) {
@@ -142,6 +135,7 @@ const AdminCategories: React.FC = () => {
             }
           }, []); 
 
+          //get the report that this is for
           useEffect(() => {
             console.log("Extracted slug:", reportId);
             if (reportId) {
@@ -163,7 +157,7 @@ const AdminCategories: React.FC = () => {
             }
           }, []); 
 
-          //Gets the list of scores for the current category
+          //Gets the list of scores for the current category  (should be in the same order as the questions above)
           useEffect(() => {
             console.log("Extracted slug:",);
               fetch(`http://localhost:8080/api/${user?.id}/${company?.id}/${report?.id}/${category?.id}/scores`)
@@ -172,6 +166,7 @@ const AdminCategories: React.FC = () => {
                 .catch(error => console.error('Error fetching category:', error));
           }, []); 
 
+  //get the user
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
@@ -181,22 +176,32 @@ const AdminCategories: React.FC = () => {
     setUser(JSON.parse(storedUser));
   }, [navigate]);
 
+  //when the window is fully loaded, any previously submitted scores should be loaded and visible
+  useEffect(() => {
+    loadScores();
+  }, []);
+
   const handleLogout = () => {
     localStorage.removeItem("user");
     navigate("/login");
   };
 
+  //this uses the list of questions and scores to find out previous scores for each questions
   const loadScores = () =>{
     let counter = 0;
     for (var question of questions){
-      if (results != null)
-      handleRatingChange(question.title, flippedRatingValues[results[counter]]);
+      if (results != null){
+        handleRatingChange(question.title, flippedRatingValues[results[counter]]);
+      }
+        counter ++;
     }
   };
 
 
+  //this function should execute when the submit button is pressed
+  //the current selections for the buttons is sent as data
   const submitChanges = async () => {
-    const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${value}", {
+    const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${ratingSelections}", {
       method: "POST",
       headers: {
           "Content-Type": "application/json",
@@ -205,7 +210,6 @@ const AdminCategories: React.FC = () => {
       body: JSON.stringify({ ratingSelections }),
   });
   } 
-
 
   // Rating selections state (per category: rowId -> rating string)
   const [ratingSelections, setRatingSelections] = useState<{
@@ -243,16 +247,6 @@ const AdminCategories: React.FC = () => {
     (sum, rating) => sum + ratingValues[rating],
     0
   );
-
-  useEffect(() => {
-    // Check if page is already loaded
-    if (document.readyState === "complete") {
-      loadScores();
-    } else {
-      window.addEventListener("load", loadScores);
-      return () => window.removeEventListener("load", loadScores);
-    }
-  }, []);
 
   return (
     <>

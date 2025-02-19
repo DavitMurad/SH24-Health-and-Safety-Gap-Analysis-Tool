@@ -1,7 +1,9 @@
 package com.example.spring_app.Controllers;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportRepository;
 import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
+import com.example.spring_app.Entities.Category_Dir.Category;
+import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
 
@@ -37,6 +41,8 @@ public class PointController {
     @Autowired
     PointRepository pointRepository;
 
+    @Autowired
+    CategoryRepository catRepository;
 
     @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/{pointId}")
     int findScore(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId, @PathVariable Long pointId, @PathVariable int result){
@@ -85,6 +91,29 @@ public class PointController {
     public void updateScore(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId, @PathVariable Long pointId, @PathVariable int result){
        PointCategoryReportKey key = new PointCategoryReportKey(companyId, catId, reportId, pointId, adminId);
         pcrRepository.updateResult(key, result);
+    }
+
+    @PostMapping("/{adminId}/{companyId}/{reportId}/{ratingSelections}")
+    public void updateScores(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @RequestBody Map<String, Map<String,String>> ratingSelections){
+        Map<String,Integer> scoreConversion = new HashMap<>();
+        scoreConversion.put("exceptional",5);
+        scoreConversion.put("good",4);
+        scoreConversion.put("basic",3);
+        scoreConversion.put("needs-improvement",2);
+        scoreConversion.put("unsatisfactory",1);
+        for (Map.Entry<String,Map<String,String>> category: ratingSelections.entrySet()){
+            Map<String,String> results = category.getValue();
+            for (Map.Entry<String,String> result: results.entrySet()){
+                Integer resultInt = scoreConversion.get(result.getValue());
+                Point point = pointRepository.findByTitle(result.getKey());
+                Long pointId = point.getId();
+                Category cat = catRepository.findByCategoryName(category.getKey());
+                Long catId = cat.getId();
+                PointCategoryReportKey key = new PointCategoryReportKey(companyId, catId, reportId, pointId, adminId);
+                pcrRepository.updateResult(key, resultInt);
+            }
+        }
+
     }
     
 }
