@@ -105,7 +105,10 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
           <div className="rating-cell evidence">
             <Link
               to="/submitEvidence"
-              state={{ categoryName: currentCategory, evaluationPointIndex: row.id }}
+              state={{
+                categoryName: currentCategory,
+                evaluationPointIndex: row.id,
+              }}
               className="evidence-link"
             >
               Submit Evidence

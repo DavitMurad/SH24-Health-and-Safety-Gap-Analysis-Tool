@@ -126,3 +126,4 @@ const AdminCategories: React.FC = () => {
 };
 
 export default AdminCategories;
+

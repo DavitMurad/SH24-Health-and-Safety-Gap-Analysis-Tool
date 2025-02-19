@@ -79,13 +79,27 @@ h1 {
 }
 
 .improvement-textarea {
-    width: 100%;
-    height: 50px;
-    font-family: Arial, sans-serif;
-    padding: 5px;
+    width: 100%;          /* Make it take full width */
+    min-height: 120px;    /* Increase height */
+    max-height: 300px;    /* Prevent excessive growth */
+    resize: vertical;     /* Allow vertical resizing */
+    word-wrap: break-word; /* Ensure long words wrap */
+    white-space: pre-wrap; /* Keep formatting and wrap lines */
+    font-size: 16px;      /* Improve readability */
+    padding: 10px;        /* Add spacing inside */
     border: 1px solid #ccc;
     border-radius: 5px;
 }
+
+.improvement-text {
+    width: 400px;          /* Fixed width for comments */
+    min-height: 100px;     /* Minimum height */
+    max-height: 250px;     /* Prevent excessive growth */
+    overflow-y: auto;      /* Add scrollbar if text is too long */
+    word-wrap: break-word; /* Ensure text wraps correctly */
+    white-space: pre-wrap; /* Preserve line breaks and wrap text */
+}
+
   
 .button {
     margin-top: 10px;

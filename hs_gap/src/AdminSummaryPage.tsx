@@ -7,44 +7,43 @@ import "./css/AdminSummaryPage.css";
 import { FaArrowLeft, FaUserCircle } from "react-icons/fa";
 
 const AdminSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
+  const [loading, setLoading] = useState(true);
   const { companyName } = useParams();
   const navigate = useNavigate();
 
   useEffect(() => {
     console.log("AdminSummaryPage - Extracted Company Name:", companyName);
-    
+
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
-        navigate("/login");
-        return;
+      navigate("/login");
+      return;
     }
 
     try {
-        const parsedUser = JSON.parse(storedUser);
+      const parsedUser = JSON.parse(storedUser);
 
-        if (parsedUser.role !== "ADMIN") {
-            navigate("/dashboard");
-        }
+      if (parsedUser.role !== "ADMIN") {
+        navigate("/dashboard");
+      }
     } catch (error) {
-        sessionStorage.clear();
-        navigate("/login");
+      sessionStorage.clear();
+      navigate("/login");
     }
-}, [navigate, companyName]);
-
+  }, [navigate, companyName]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
     navigate("/login");
-};
+  };
 
   const handleBackNavigation = () => {
     navigate("/adminhomepage");
   };
-
-
 
   const [activeTab, setActiveTab] = useState("overallScore");
 
@@ -239,7 +238,7 @@ const AdminSummaryPage: React.FC = () => {
         <>
           <h3 className="graph-title">Scores Breakdown</h3>
           <div className="chart-container">
-            <PieChart width={1000} height={400} data={complianceLevelData} />
+          <PieChart width={1000} height={400} data={complianceLevelData} />
           </div>
         </>
       );

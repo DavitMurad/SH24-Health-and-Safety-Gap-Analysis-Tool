@@ -3,7 +3,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
 import { FaUserCircle } from "react-icons/fa";
-import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import { categories, evaluations } from "./data/evaluationData";
 
 const ImprovementDetailPage: React.FC = () => {
@@ -12,6 +12,8 @@ const ImprovementDetailPage: React.FC = () => {
   );
   const navigate = useNavigate();
   const location = useLocation();
+  const { categoryName } = useParams();
+  const formattedCategoryName = categoryName?.replace(/-/g, " "); // Convert back to spaces
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
@@ -127,9 +129,14 @@ const ImprovementDetailPage: React.FC = () => {
                         className="improvement-textarea"
                         value={selectedImprovementAction}
                         onChange={(e) => handleChange(rule.id, e.target.value)}
+                        wrap="soft" // Ensures text wraps properly without breaking words
+                        rows={5} // Increases height
+                        cols={50} // Increases width
                       />
                     ) : (
-                      <p>{storedActions[rule.id]}</p>
+                      <div className="improvement-text">
+                        {storedActions[rule.id] || "No action recorded"}
+                      </div>
                     )}
                   </td>
                 </tr>
