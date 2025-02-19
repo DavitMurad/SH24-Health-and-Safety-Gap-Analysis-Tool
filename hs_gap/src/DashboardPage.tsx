@@ -154,7 +154,12 @@ function Dashboard() {
       {/* Summary Options */}
       <div className="summary-options">
         {sumOps.map((option, index) => (
-          <button className="btn btn-summary" type="button" key={index}>
+          <button
+            className="btn btn-summary"
+            type="button"
+            key={index}
+            onClick={() => navigate("/UserGraphSummary")} // Navigate to UserSummary page
+          >
             {option}
           </button>
         ))}
