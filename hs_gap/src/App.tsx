@@ -13,15 +13,15 @@ import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
 import ImprovementDetailPage from "./ImprovementDetailPage";
 import AdminCategories from "./AdminCategories";
-import SummaryPage2024 from "./2024SummaryPage";
-import SummaryPage2023 from "./2023SummaryPage";
-import SummaryPage2022 from "./2022SummaryPage";
-//import SubmitEvidence from "./SubmitEvidence";
+import SubmitEvidence from "./SubmitEvidence";
 import PasswordSetup from "./PasswordSetup";
+import SummaryPage from "./Component/SummaryPage";
+import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
+
 
 function AppComponent() {
   return (
@@ -36,22 +36,16 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
-        <Route
-          path="/ImprovementDetailPage"
-          element={<ImprovementDetailPage />}
-        />
-        <Route path="/PieChart" element={<PieChart />} />
-        <Route path="/DonutChart" element={<DonutChart />} />
-        <Route path="/NightingaleChart" element={<NightingaleChart />} />
-        <Route path="/SummaryPage2024" element={<SummaryPage2024 />} />
-        <Route path="/SummaryPage2023" element={<SummaryPage2023 />} />
-        <Route path="/SummaryPage2022" element={<SummaryPage2022 />} />
+        <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+        <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
+        <Route path = "/AdminCategories" element = {<AdminCategories/>} />
+        <Route path = "/SummaryPage/:year" element = {<SummaryPage/>} />
+        <Route path="/view-evidence/:categoryName/:evaluationPointId" element={<ViewEvidence />} />
+        <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
-        <Route path="/PasswordSetup" element={<PasswordSetup />} />
-        <Route path="/AdminCategories" element={<AdminCategories />} />
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
