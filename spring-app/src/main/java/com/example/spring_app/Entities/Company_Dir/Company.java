@@ -44,8 +44,6 @@ public class Company {
     @Column(nullable = false, unique = true)
     private String companyEmail;
 
-   
-
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
     @JsonIgnoreProperties("company")
     private List<Client> employees = new ArrayList<>();

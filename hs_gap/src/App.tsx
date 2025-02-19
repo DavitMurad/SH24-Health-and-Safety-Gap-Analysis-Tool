@@ -13,14 +13,18 @@ import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
 import ImprovementDetailPage from "./ImprovementDetailPage";
 import AdminCategories from "./AdminCategories";
-import SummaryPage2024 from "./2024SummaryPage";
-import SummaryPage2023 from "./2023SummaryPage";
-import SummaryPage2022 from "./2022SummaryPage";
 import SubmitEvidence from "./SubmitEvidence";
 import PasswordSetup from "./PasswordSetup";
+import SummaryPage from "./Component/SummaryPage";
+import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import AppliedCompaniesPage from "./AppliedCompaniesPage";
 import AdminDecision from "./AdminDecisonPage";
+
+import UserGraphSummary from "./UserGraphSummary";
+import ClientSummaryPage from "./ClientSummaryPage";
+import CategoryImprovementDetail from "./CategoryImprovementDetail";
+
 
 
 function AppComponent() {
@@ -36,6 +40,7 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
+<<<<<<< hs_gap/src/App.tsx
         <Route path="/ImprovementDetailPage"element={<ImprovementDetailPage />}/>
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />
@@ -53,6 +58,22 @@ function AppComponent() {
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
         <Route path="/admin/applied-companies" element={<AppliedCompaniesPage />} />
         <Route path="/admin/admin-decision/:companyId" element={<AdminDecision />} />
+=======
+        <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
+        <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+        <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
+        <Route path = "/AdminCategories" element = {<AdminCategories/>} />
+        <Route path = "/SummaryPage/:year" element = {<SummaryPage/>} />
+        <Route path="/view-evidence/:categoryName/:evaluationPointId" element={<ViewEvidence />} />
+        <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
+        <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
+>>>>>>> hs_gap/src/App.tsx
       </Routes>
     </Router>
   );

@@ -2,9 +2,11 @@
 import React from "react";
 import "../css/AdminCategories.css";
 
+import type { Category } from "../AdminCategories";
+
 interface CategoryListProps {
-  categories: string[];
-  currentCategory: string;
+  categories: string[];  
+  currentCategory: string;  
   onSelectCategory: (category: string) => void;
 }
 
