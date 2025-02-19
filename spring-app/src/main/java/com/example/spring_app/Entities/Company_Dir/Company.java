@@ -1,6 +1,7 @@
 package com.example.spring_app.Entities.Company_Dir;
 
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,8 +43,6 @@ public class Company {
 
     @Column(nullable = false, unique = true)
     private String companyEmail;
-
-  
 
    
 

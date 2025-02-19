@@ -39,4 +39,16 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendApprovalEmail(String email, String username, String token) throws MessagingException {
+        String subject = "Welcome to Our Partnership - Set Up Your Password";
+        String passwordSetupLink = "http://localhost:3000/password-setup?token=" + token;
+
+        String body = "<h2>Congratulations " + username + "!</h2>"
+                + "<p>Your partnership application has been approved. Please set up your password to complete your registration:</p>"
+                + "<p><a href='" + passwordSetupLink + "'>Set Up Your Password</a></p>"
+                + "<p>This link will expire in 24 hours.</p>";
+
+        sendHtmlEmail(email, subject, body);
+    }
 }

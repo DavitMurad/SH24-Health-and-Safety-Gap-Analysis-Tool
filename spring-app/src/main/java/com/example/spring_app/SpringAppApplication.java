@@ -159,13 +159,3 @@ public class SpringAppApplication {
         };
     }
 }
-
-//     @Bean
-//     CommandLineRunner clearDatabase(ClientRepository clientRepository) {
-//         return args -> {
-//             // Clear the Client table
-//             clientRepository.deleteAll();
-//             System.out.println("All records in the Client table have been cleared.");
-//         };
-//     }
-// }
