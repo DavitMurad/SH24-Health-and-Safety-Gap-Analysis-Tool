@@ -10,6 +10,5 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     Client findByVerificationToken(String token);
     List<Client> findByApprovedFalse();
     List<Client> findByApprovedTrueAndVerifiedTrue();
-
-
+    List<Client> findByApprovedFalseAndVerifiedTrue();
 }

@@ -45,6 +45,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/categories/**").authenticated()
                         .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/companies/approved").hasAuthority("ADMIN")
+                        .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
+
 
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);

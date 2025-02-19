@@ -51,4 +51,24 @@ public class EmailService {
 
         sendHtmlEmail(email, subject, body);
     }
+    public void sendRejectionEmail(String to, String clientName, String companyName) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setTo(to);
+        helper.setSubject("Application Rejection Notification");
+
+        String emailContent = String.format(
+                "<h1>Application Status</h1>" +
+                        "<p>Dear %s,</p>" +
+                        "<p>We regret to inform you that your application for partnering with <strong>%s</strong> has been rejected.</p>" +
+                        "<p>If you have any questions or require further information, feel free to contact us.</p>" +
+                        "<p>Best Regards,</p>" +
+                        "<p>The Team</p>",
+                clientName, companyName
+        );
+
+        helper.setText(emailContent, true);
+
+        mailSender.send(message);
+    }
 }
