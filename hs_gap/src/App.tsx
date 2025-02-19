@@ -18,6 +18,7 @@ import PasswordSetup from "./PasswordSetup";
 import SummaryPage from "./Component/SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
+import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
 
@@ -47,7 +48,8 @@ function AppComponent() {
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />} />
+        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
+        <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
       </Routes>
     </Router>
   );
