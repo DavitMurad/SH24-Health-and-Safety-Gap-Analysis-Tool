@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from "react";
-import "bootstrap/dist/css/bootstrap.min.css";
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { categories, evaluations } from './data/evaluationData'; 
 import Navbar from "./Component/Navbar";
 import "./css/OverallHomepage.css";
 import "./css/PolicyPage.css";
-import { useParams, useNavigate } from 'react-router-dom';
-import { Link } from "react-router-dom";
 
 interface Category {
   id: number;
@@ -18,32 +17,43 @@ function CategoryPage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const navigate = useNavigate();
 
+  // Normalize the slugs: Remove "H&S", any special characters like "&", and handle specific cases
+  const normalizeSlug = (slug: string) => {
+    
+    const normalized = slug
+      .replace(/^h&s/i, '')  
+      .replace(/&/g, '')      
+      .replace(/\s+/g, '')    
+      .toLowerCase();
+
+    // Handle specific cases
+    const exceptions: { [key: string]: string } = {
+      'improvementplanning': 'improvementplan',
+      'incidentreportingprocess': 'incidentreporting',
+      'incidentinvestigationprocess': 'investigationprocess',
+    };
+
+    return exceptions[normalized] || normalized;
+  };
+
   useEffect(() => {
     if (slug) {
-      fetch(`http://localhost:8080/api/categories/${slug}`)
-        .then(response => response.json())
-        .then(data => {
-          setCategory(data);
-          setSelectedCategory(data.slug);  // Set the selected category based on the slug
-        })
-        .catch(error => console.error('Error fetching category:', error));
+      // Normalize the current slug from the URL
+      const normalizedSlug = normalizeSlug(slug);
+
+      // Find the category name in categories and normalize the name as well
+      const matchingCategory = categories.find((category) => {
+        const normalizedCategory = normalizeSlug(category);
+        return normalizedCategory === normalizedSlug;
+      });
+
+      if (matchingCategory) {
+        setCategory({ id: 1, categoryName: matchingCategory, slug: matchingCategory.toLowerCase() });
+      }
     }
   }, [slug]);
 
-  const categories = [
-    "Policy",
-    "Management",
-    "Documented System",
-    "Meetings",
-    "Performance Measurement",
-    "Committee & Representatives",
-    "Investigation Process",
-    "Incident Reporting",
-    "Training Plan",
-    "Risk Management Process",
-    "Audit & Inspection Process",
-    "Improvement Plan"
-  ];
+  const selectedEvaluations = evaluations[category?.categoryName || ''] || [];
 
   return (
     <>
@@ -67,18 +77,22 @@ function CategoryPage() {
           <h2 className="client-categories-header">Categories</h2>
           <ul className="client-categories-list">
             {/* List Categories */}
-            {categories.map((categoryName, index) => (
-              <li
-                key={index}
-                className={`client-category-item ${selectedCategory === categoryName.toLowerCase() ? 'selected' : ''}`}
-                onClick={() => {
-                  setSelectedCategory(categoryName.toLowerCase()); // Set the selected category
-                  navigate(`/categories/${categoryName.toLowerCase()}`);
-                }}
-              >
-                {categoryName}
-              </li>
-            ))}
+            {categories.map((categoryName, index) => {
+              // Normalize category name when clicked
+              const categorySlug = normalizeSlug(categoryName);
+              return (
+                <li
+                  key={index}
+                  className={`client-category-item ${selectedCategory === categorySlug ? 'selected' : ''}`}
+                  onClick={() => {
+                    setSelectedCategory(categorySlug); // Set the selected category
+                    navigate(`/categories/${categorySlug}`); // Navigate to the normalized category page
+                  }}
+                >
+                  {categoryName}
+                </li>
+              );
+            })}
           </ul>
         </div>
 
@@ -95,159 +109,25 @@ function CategoryPage() {
             <span className="client-rating-label">Improvement Action</span>
           </div>
 
-          {/* Sample Table Rows */}
-          <div className="client-rating-row">
-          <div className="client-rating-description">1.1 The organisation has a valid written health and safety policy in place, signed within 12 months, and distributed to all employees.</div>
-          
-          <div className="client-rating-cell exceptional">5</div>
-          <div className="client-rating-cell good"></div>
-          <div className="client-rating-cell basic"></div>
-          <div className="client-rating-cell needs-improvement"></div>
-          <div className="client-rating-cell unsatisfactory"></div>
-          <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.2 The organisation understands its responsibilities for H&S towards employees, customers, visitors, and members of the public and this is made clear within the written health and safety policy.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good">4</div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.3 The organisation regards the health and safety of employees as an important business objective and this is made clear within the written health and safety policy.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic">3</div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.4 The organisation is committed to continuous improvement in health and safety (reducing the number of injuries, cases of work-related ill health, and absences from work and accidental loss) and this is made clear within the written health and safety policy.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement">2</div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.5 A named Director or Senior Manager has been given overall responsibility for implementing & reviewing the health and safety policy. This is defined within the written health and safety policy.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory">1</div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.6 The organisation includes a commitment to ensuring that all employees are competent to do their jobs safely and without risks to health and this is made clear within the written health and safety policy.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement">2</div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.7 The organisation encourages the involvement of employees and safety representatives in the health and safety effort, this is made clear within the written health and safety policy.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic">3</div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.8 The organisation has detailed the key persons responsible for health and safety within the organisation and this is made clear within the overall written health and safety policy documentation.</div>
-            <div className="client-rating-cell exceptional"></div>
-            <div className="client-rating-cell good">4</div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="client-rating-row">
-            <div className="client-rating-description">1.9 The organisation has detailed the arrangements for the management of health and safety in practice within a documented health and safety management system.</div>
-            <div className="client-rating-cell exceptional">5</div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-            <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
-          <div className="rating-row">
-            <div className="client-rating-description">1.10 The organisation reviews its health and safety policy on a regular basis and this can be demonstrated.</div>
-            <div className="client-rating-cell exceptional">5</div>
-            <div className="client-rating-cell good"></div>
-            <div className="client-rating-cell basic"></div>
-            <div className="client-rating-cell needs-improvement"></div>
-            <div className="client-rating-cell unsatisfactory"></div>
-            <div className="client-rating-cell evidence">
-              <button className="btn evidence-btn">View</button>
-          </div>
-          <div className="client-rating-cell summary">
-            <button className="btn improvement-btn">View</button>
-          </div>
-        </div>
-
+          {/* Render Evaluation Points dynamically */}
+          {selectedEvaluations.map((point, index) => (
+            <div key={index} className="client-rating-row">
+              <div className="client-rating-description">{point.title}</div>
+              <div className="client-rating-cell exceptional">5</div>
+              <div className="client-rating-cell good"></div>
+              <div className="client-rating-cell basic"></div>
+              <div className="client-rating-cell needs-improvement"></div>
+              <div className="client-rating-cell unsatisfactory"></div>
+              <div className="client-rating-cell evidence">
+                <Link to={`/view-evidence/${category?.slug}/${point.id}`} className="btn evidence-btn">
+                  View
+                </Link>
+              </div>
+              <div className="client-rating-cell summary">
+                <button className="btn improvement-btn">View</button>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </>

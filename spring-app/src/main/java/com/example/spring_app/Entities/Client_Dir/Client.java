@@ -76,7 +76,9 @@ public class Client {
         this.company = company;
     }
 
-    public Client() {}
+    public Client() {
+        this.password = "";
+    }
 
     public Long getId() {
         return id;
