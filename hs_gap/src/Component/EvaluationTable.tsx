@@ -2,7 +2,7 @@
 import React from "react";
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
 interface EvaluationTableProps {
   currentCategory: string;

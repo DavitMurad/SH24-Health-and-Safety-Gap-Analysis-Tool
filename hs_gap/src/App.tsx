@@ -20,6 +20,8 @@ import SubmitEvidence from "./SubmitEvidence";
 import PasswordSetup from "./PasswordSetup";
 import VerifyEmail from "./VerifyEmail";
 import UserGraphSummary from "./UserGraphSummary";
+import ClientSummaryPage from "./ClientSummaryPage";
+import CategoryImprovementDetail from "./CategoryImprovementDetail";
 
 function AppComponent() {
   return (
@@ -45,12 +47,14 @@ function AppComponent() {
         <Route path="/SummaryPage2023" element={<SummaryPage2023 />} />
         <Route path="/SummaryPage2022" element={<SummaryPage2022 />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
-        <Route path="/PieChart" element ={<PieChart />} />
-        <Route path="/DonutChart" element ={<DonutChart />} />
-        <Route path="/NightingaleChart" element ={<NightingaleChart />} />
-        <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
-        <Route path = "/AdminCategories" element = {<AdminCategories/>} />
-        <Route path = "/verify-email" element = {<VerifyEmail/>}/>
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/PasswordSetup" element={<PasswordSetup />} />
+        <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
         <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
       </Routes>
     </Router>

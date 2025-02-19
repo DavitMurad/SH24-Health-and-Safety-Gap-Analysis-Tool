@@ -14,7 +14,9 @@ interface Category {
 }
 
 function Dashboard() {
-  const [user, setUser] = useState<{ username: string; email: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; email: string } | null>(
+    null
+  );
   const [cats, setCategories] = useState<Category[]>([]);
   const navigate = useNavigate();
 
@@ -72,7 +74,6 @@ function Dashboard() {
   const row1 = cats.slice(0, 4);
   const row2 = cats.slice(4, 8);
   const row3 = cats.slice(8, 12);
-  const sumOps = ["View Summary", "Download Summary"];
 
   // Logout handler
   const handleLogout = () => {
@@ -153,16 +154,12 @@ function Dashboard() {
 
       {/* Summary Options */}
       <div className="summary-options">
-        {sumOps.map((option, index) => (
-          <button
-            className="btn btn-summary"
-            type="button"
-            key={index}
-            onClick={() => navigate("/UserGraphSummary")} // Navigate to UserSummary page
-          >
-            {option}
-          </button>
-        ))}
+        <Link className="btn-summary" to="/ClientSummaryPage">
+          View Summary
+        </Link>
+        <Link className="btn-summary" to="#">
+          Download Summary
+        </Link>
       </div>
     </>
   );
