@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminHomepage.css";
 
+// Define the Company interface
 interface Company {
   id: number;
   name: string;
@@ -12,13 +13,15 @@ interface Company {
 }
 
 const AdminHomepage: React.FC = () => {
+  // State for search query, filtered results, user info, popup modal, and view mode
   const [query, setQuery] = useState("");
   const [filteredData, setFilteredData] = useState<Company[]>([]);
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
-  const [showPopup, setShowPopup] = useState(false); // Controls popup display
+  const [showPopup, setShowPopup] = useState(false);
+  const [allCompaniesView, setAllCompaniesView] = useState(false);
   const navigate = useNavigate();
 
-  // Main company data for the homepage
+  // Dummy company data for homepage
   const companies: Company[] = [
     { id: 1, name: "Apple", addedDate: "2023-01-05" },
     { id: 2, name: "Google", addedDate: "2022-12-15" },
@@ -32,14 +35,14 @@ const AdminHomepage: React.FC = () => {
     { id: 10, name: "Meta", addedDate: "2015-11-22" },
   ];
 
-  // Mock companies awaiting gap analysis for the popup
+  // Dummy companies for gap analysis in the popup
   const gapAnalysisCompanies: Company[] = [
     { id: 101, name: "Gap Analysis Company 1", addedDate: "2023-05-10" },
     { id: 102, name: "Gap Analysis Company 2", addedDate: "2023-06-15" },
     { id: 103, name: "Gap Analysis Company 3", addedDate: "2023-07-20" },
   ];
 
-  // Check user session on mount
+  // Check user session on mount and set user state
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
     console.log("AdminHomepage - Stored User:", storedUser);
@@ -67,7 +70,7 @@ const AdminHomepage: React.FC = () => {
     }
   }, [navigate]);
 
-  // Sort companies by date
+  // Utility function to sort companies by addedDate (newest first)
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
       (a, b) =>
@@ -75,33 +78,49 @@ const AdminHomepage: React.FC = () => {
     );
   };
 
-  // Handle logout
+  // Logout handler
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
   };
 
-  // Update filtered data when query changes
-  useEffect(() => {
-    let results = companies;
-    if (query.trim() !== "") {
-      results = companies.filter((company) =>
-        company.name.toLowerCase().includes(query.toLowerCase())
-      );
+  // Trigger search on button click (no live suggestions)
+  const handleSearch = () => {
+    if (query.trim() === "") {
+      setFilteredData([]);
+      setAllCompaniesView(false);
+      return;
     }
+    const results = companies.filter((company) =>
+      company.name.toLowerCase().includes(query.toLowerCase())
+    );
     setFilteredData(sortCompaniesByDate(results));
-  }, [query]);
+    setAllCompaniesView(false);
+  };
 
-  // Handle selection of a company from the popup
+  // Show all companies when "All Companies" is clicked from dropdown
+  const handleShowAllCompanies = () => {
+    setQuery("");
+    setFilteredData(sortCompaniesByDate(companies));
+    setAllCompaniesView(true);
+  };
+
+  // Back button handler to return to standard (blank) homepage
+  const handleBack = () => {
+    setQuery("");
+    setFilteredData([]);
+    setAllCompaniesView(false);
+  };
+
+  // Handle company selection from the popup (for gap analysis)
   const handleCompanySelect = (company: Company) => {
-    setShowPopup(false); // Hide the popup
-    // Navigate to the AdminCategories page, optionally passing the selected company
+    setShowPopup(false);
     navigate("/AdminCategories", { state: { company } });
   };
 
   return (
     <>
-      {/* Navbar */}
+      {/* Navbar with dropdown displaying admin username */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown">
@@ -110,9 +129,9 @@ const AdminHomepage: React.FC = () => {
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/profile">
-              Profile
-            </Link>
+            <button className="dropdown-item" onClick={handleShowAllCompanies}>
+              All Companies
+            </button>
             <Link className="dropdown-item" to="/settings">
               Settings
             </Link>
@@ -134,8 +153,10 @@ const AdminHomepage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
+          <button className="search-btn" onClick={handleSearch}>
+            Search
+          </button>
         </div>
-        {/* Button now opens the popup instead of linking directly */}
         <button className="btn new-summary" onClick={() => setShowPopup(true)}>
           New Summary
         </button>
@@ -143,8 +164,30 @@ const AdminHomepage: React.FC = () => {
 
       <hr />
 
-      {/* Search Results */}
+      {/* Back button for All Companies view */}
+      {allCompaniesView && (
+        <div className="back-button-container">
+          <button className="back-btn" onClick={handleBack}>
+            Back
+          </button>
+        </div>
+      )}
+
+      {/* Render logo in white space under search bar when no search is active */}
+      {query.trim() === "" && !allCompaniesView && (
+        <div className="logo-container">
+          <img src="/image/Logo.png" alt="Logo" className="logo" />
+        </div>
+      )}
+
+      {/* Results Section with header row always shown when there are results */}
       <div className="results">
+        {(allCompaniesView || filteredData.length > 0) && (
+          <div className="list-header">
+            <span className="header-name">Company Name</span>
+            <span className="header-date">Date of GAP Analysis Completion</span>
+          </div>
+        )}
         {filteredData.length > 0 ? (
           <ul className="company-list">
             {filteredData.map((company) => (
@@ -192,4 +235,3 @@ const AdminHomepage: React.FC = () => {
 };
 
 export default AdminHomepage;
-
