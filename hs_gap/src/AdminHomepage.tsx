@@ -17,8 +17,9 @@ const AdminHomepage: React.FC = () => {
   const [query, setQuery] = useState("");
   const [filteredData, setFilteredData] = useState<Company[]>([]);
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
-  const [showPopup, setShowPopup] = useState(false);
-  const [allCompaniesView, setAllCompaniesView] = useState(false);
+  const [showPopup, setShowPopup] = useState(false); // Controls popup display
+  const [appliedCount, setAppliedCount] = useState<number>(0);
+
   const navigate = useNavigate();
 
   // Dummy company data for homepage
@@ -68,6 +69,19 @@ const AdminHomepage: React.FC = () => {
       sessionStorage.clear();
       navigate("/login", { replace: true });
     }
+
+    const fetchAppliedClientsCount = async () => {
+      try {
+        const response = await fetch("http://localhost:8080/api/client/applied");
+        if (!response.ok) throw new Error("Failed to fetch applied clients");
+        const data = await response.json();
+        setAppliedCount(data.length);
+      } catch (err) {
+        console.error("Failed to fetch applied clients count", err);
+      }
+    };
+
+    fetchAppliedClientsCount();
   }, [navigate]);
 
   // Utility function to sort companies by addedDate (newest first)
@@ -158,8 +172,30 @@ const AdminHomepage: React.FC = () => {
           </button>
         </div>
         <button className="btn new-summary" onClick={() => setShowPopup(true)}>
-          New Summary
+          New Summary +
         </button>
+        <div style={{ position: "relative", display: "inline-block" }}>
+          <Link className="btn new-summary" to="/admin/applied-companies">
+            Applied Companies
+          </Link>
+          {appliedCount > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-8px",
+                right: "-8px",
+                backgroundColor: "red",
+                color: "white",
+                borderRadius: "50%",
+                padding: "4px 8px",
+                fontSize: "12px",
+                fontWeight: "bold",
+              }}
+            >
+              {appliedCount > 9 ? "9+" : appliedCount}
+            </span>
+          )}
+        </div>
       </div>
 
       <hr />

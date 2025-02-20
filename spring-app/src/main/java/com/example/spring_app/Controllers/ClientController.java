@@ -5,6 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -19,10 +20,17 @@ import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 
 import jakarta.mail.MessagingException;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/client")
@@ -49,8 +57,7 @@ public class ClientController {
         if (clientRepository.findByEmail(email) != null) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of(
                     "error", "Email is already in use",
-                    "email", email
-            ));
+                    "email", email));
         }
 
         @SuppressWarnings("unchecked")
@@ -64,7 +71,7 @@ public class ClientController {
         String companyAddress = (String) companyData.get("address");
         String companyIndustry = (String) companyData.get("industry");
         String companyEmail = (String) companyData.get("companyEmail");
-        String website = (String) companyData.get("weg");
+        String website = (String) companyData.get("website");
 
         System.out.println("➡️ Client Email: " + email);
         System.out.println("➡️ Company Email: " + companyEmail);
@@ -111,10 +118,9 @@ public class ClientController {
         System.out.println("Saving new client: " + client.getEmail());
         System.out.println("Saved client with token: " + client.getVerificationToken());
 
-
         try {
             emailService.sendVerificationEmail(email, username, verificationToken);
-        } catch(MessagingException e) {
+        } catch (MessagingException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send verification email");
 
         }
@@ -127,7 +133,7 @@ public class ClientController {
     @GetMapping("/verify-email")
     public ResponseEntity<?> verifyEmail(@RequestParam String token) {
         Client client = clientRepository.findByVerificationToken(token);
-    
+
         if (client == null) {
             client = clientRepository.findByPasswordSetupToken(token);
             if (client != null && client.isVerified()) {
@@ -135,24 +141,109 @@ public class ClientController {
             }
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid verification token");
         }
-    
+
         if (client.isVerified()) {
             return ResponseEntity.ok("Email already verified!");
         }
-    
+
         client.setVerified(true);
         client.setVerificationToken(token);
         clientRepository.save(client);
 
         CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {
-        Client updatedClient = clientRepository.findByVerificationToken(token);
-        if (updatedClient != null && updatedClient.isVerified()) {
-            updatedClient.setVerificationToken(null);
-            clientRepository.save(updatedClient);
-        }
-    });
-    
+            Client updatedClient = clientRepository.findByVerificationToken(token);
+            if (updatedClient != null && updatedClient.isVerified()) {
+                updatedClient.setVerificationToken(null);
+                clientRepository.save(updatedClient);
+            }
+        });
+
         return ResponseEntity.ok("Email verified successfully!");
     }
+
+    @GetMapping("/applied")
+public ResponseEntity<List<Client>> getAppliedClients() {
+    List<Client> appliedClients = clientRepository.findByApprovedFalse()
+            .stream()
+            .filter(Client::isVerified)
+            .collect(Collectors.toList());
+
+    return ResponseEntity.ok(appliedClients);
+}
+
+    @PostMapping("/approve/{clientId}")
+    public ResponseEntity<?> approveClient(@PathVariable Long clientId) {
+        Client client = clientRepository.findById(clientId).orElse(null);
+        if (client == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Client not found"));
+        }
+
+        if (!client.isVerified()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Client is not verified"));
+        }
+
+        // if (client.getPassword() != "") {
+        // return ResponseEntity.badRequest().body(Map.of("error", "Client already has a
+        // password set"));
+        // }
+
+        client.setApproved(true);
+
+        String token = UUID.randomUUID().toString();
+        client.setPasswordSetupToken(token);
+        client.setTokenExpiration(Instant.now().plus(Duration.ofHours(24)));
+
+        clientRepository.save(client);
+
+        try {
+            emailService.sendApprovalEmail(client.getEmail(), client.getUsername(), token);
+        } catch (MessagingException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", "Failed to send approval email"));
+        }
+
+        return ResponseEntity.ok(Map.of("message", "Client approved and password setup email sent"));
+    }
+
+    @PostMapping("/reject/{clientId}")
+    public ResponseEntity<?> rejectClient(@PathVariable Long clientId) {
+        Optional<Client> clientOptional = clientRepository.findById(clientId);
+    
+        if (clientOptional.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
+        }
+    
+        Client client = clientOptional.get();
+
+        String clientEmail = client.getEmail();
+        String clientName = client.getUsername();
+        String companyName = client.getCompany().getName();
+    
+        clientRepository.delete(client);
+    
+        try {
+            emailService.sendRejectionEmail(clientEmail, clientName, companyName);
+        } catch (MessagingException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Client rejected but failed to send rejection email.");
+        }
+    
+        return ResponseEntity.ok(Map.of("message", "Client rejected and removed successfully"));
+    }
+
+
+//  @GetMapping("/approved")
+// public List<Map<String, Object>> getApprovedClients() {
+//     List<Client> clients = clientRepository.findByApprovedTrueAndVerifiedTrue();
+//     return clients.stream()
+//             .map(client -> {
+//                 Map<String, Object> map = new HashMap<>();
+//                 map.put("id", client.getId());
+//                 map.put("companyName", client.getCompany().getName());
+//                 map.put("dateApproved", client.getAddedDate().format(DateTimeFormatter.ofPattern("dd MM yyyy")));
+//                 return map;
+//             })
+//             .collect(Collectors.toList());
+// }
 
 }

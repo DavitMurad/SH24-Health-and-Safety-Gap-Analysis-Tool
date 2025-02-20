@@ -39,4 +39,36 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendApprovalEmail(String email, String username, String token) throws MessagingException {
+        String subject = "Welcome to Our Partnership - Set Up Your Password";
+        String passwordSetupLink = "http://localhost:3000/password-setup?token=" + token;
+
+        String body = "<h2>Congratulations " + username + "!</h2>"
+                + "<p>Your partnership application has been approved. Please set up your password to complete your registration:</p>"
+                + "<p><a href='" + passwordSetupLink + "'>Set Up Your Password</a></p>"
+                + "<p>This link will expire in 24 hours.</p>";
+
+        sendHtmlEmail(email, subject, body);
+    }
+    public void sendRejectionEmail(String to, String clientName, String companyName) throws MessagingException {
+        MimeMessage message = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(message, true);
+        helper.setTo(to);
+        helper.setSubject("Application Rejection Notification");
+
+        String emailContent = String.format(
+                "<h1>Application Status</h1>" +
+                        "<p>Dear %s,</p>" +
+                        "<p>We regret to inform you that your application for partnering with <strong>%s</strong> has been rejected.</p>" +
+                        "<p>If you have any questions or require further information, feel free to contact us.</p>" +
+                        "<p>Best Regards,</p>" +
+                        "<p>The Team</p>",
+                clientName, companyName
+        );
+
+        helper.setText(emailContent, true);
+
+        mailSender.send(message);
+    }
 }

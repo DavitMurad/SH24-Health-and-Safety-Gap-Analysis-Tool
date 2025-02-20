@@ -51,13 +51,13 @@ public class CategoryController {
         Category savedCategory = categoryRepository.save(category);
         return ResponseEntity.ok(savedCategory);
     }
-    @DeleteMapping("/{id}")
-    public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
-        if (!categoryRepository.existsById(id)) {
-            return ResponseEntity.status(404).body("Category not found");
-        }
-        categoryRepository.deleteById(id);
-        return ResponseEntity.ok("Category deleted successfully");
-    }
+    // @DeleteMapping("/{id}")
+    // public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
+    //     if (!categoryRepository.existsById(id)) {
+    //         return ResponseEntity.status(404).body("Category not found");
+    //     }
+    //     categoryRepository.deleteById(id);
+    //     return ResponseEntity.ok("Category deleted successfully");
+    // }
 
 }

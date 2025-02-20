@@ -4,6 +4,7 @@ import com.example.spring_app.Roles.Role;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.time.Instant;
+import java.time.LocalDate;
 
 import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.Company_Dir.Company;
@@ -25,15 +26,13 @@ public class Client {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-   
-
     @Column(unique = true, nullable = false)
     private String email;
    
     @Column(nullable = false)
     private String username;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String password;
 
     private String passwordSetupToken;
@@ -51,17 +50,23 @@ public class Client {
     @JsonIgnoreProperties("employees")
     private Company company;
 
-    //@OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
-   // private List<Report> reports = new ArrayList<>();
+    // @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
+    // private List<Report> reports = new ArrayList<>();
 
-     @ManyToOne
+    @ManyToOne
     @JoinColumn(name = "admin_id")
     private Admin admin;
 
     @Enumerated(EnumType.STRING)
     private Role role = Role.CLIENT;
 
-   String resetToken;
+    String resetToken;
+
+    @Column(nullable = false)
+    private boolean approved = false;
+
+    // @Column(nullable = false)
+    // private LocalDate addedDate;
 
     public Role getRole() {
         return role;
@@ -102,6 +107,7 @@ public class Client {
     public void setPassword(String password) {
         this.password = password;
     }
+
     public String getEmail() {
         return email;
     }
@@ -145,7 +151,7 @@ public class Client {
     public String getResetToken() {
         return resetToken;
     }
-    
+
     public void setResetToken(String resetToken) {
         this.resetToken = resetToken;
     }
@@ -166,5 +172,19 @@ public class Client {
         this.verificationToken = verificationToken;
     }
 
+    public boolean isApproved() {
+        return approved;
+    }
 
+    public void setApproved(boolean approved) {
+        this.approved = approved;
+    }
+
+    // public LocalDate getAddedDate() {
+    //     return addedDate;
+    // }
+
+    // public void setAddedDate(LocalDate addedDate) {
+    //     this.addedDate = addedDate;
+    // }
 }

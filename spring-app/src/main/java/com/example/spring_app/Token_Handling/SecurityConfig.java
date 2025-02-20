@@ -39,10 +39,15 @@ public class SecurityConfig {
                                 "/api/auth/setup-password",
                                 "/api/auth/generate-password-token",
                                 "/api/client/verify-email",
+                                "/api/client/applied",
                                 "/api/public/**")
                         .permitAll()
                         .requestMatchers("/api/categories/**").authenticated()
-                        // .requestMatchers("/api/auth/setup-password").authenticated()
+                        .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
+                        .requestMatchers("/api/companies/approved").hasAuthority("ADMIN")
+                        .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
+
+
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 

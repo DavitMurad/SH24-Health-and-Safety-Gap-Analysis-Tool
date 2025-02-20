@@ -7,6 +7,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -48,8 +50,6 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         String email = null;
         String role = null;
 
-        
-
         try {
             email = jwtUtil.extractEmail(token);
             role = jwtUtil.extractRole(token);
@@ -61,13 +61,15 @@ public class JwtRequestFilter extends OncePerRequestFilter {
         System.out.println("Incoming Request: " + request.getRequestURI());
         System.out.println("Authorization Header: " + authorizationHeader);
         System.out.println("Extracted Email: " + email);
-        System.out.println("Security Context Authentication: " + SecurityContextHolder.getContext().getAuthentication());
-
+        System.out
+                .println("Security Context Authentication: " + SecurityContextHolder.getContext().getAuthentication());
 
         if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(email, null, List.of());
-            
+            List<GrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(role));
+
+            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(email, null,
+                    authorities);
+
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
         }

@@ -18,9 +18,13 @@ import PasswordSetup from "./PasswordSetup";
 import SummaryPage from "./Component/SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
+import AppliedCompaniesPage from "./AppliedCompaniesPage";
+import AdminDecision from "./AdminDecisonPage";
+
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
+
 
 
 function AppComponent() {
@@ -36,6 +40,25 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
+<<<<<<< hs_gap/src/App.tsx
+        <Route path="/ImprovementDetailPage"element={<ImprovementDetailPage />}/>
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/SummaryPage2024" element={<SummaryPage2024 />} />
+        <Route path="/SummaryPage2023" element={<SummaryPage2023 />} />
+        <Route path="/SummaryPage2022" element={<SummaryPage2022 />} />
+        <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/password-setup" element={<PasswordSetup />} />
+        <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+        <Route path="/admin/applied-companies" element={<AppliedCompaniesPage />} />
+        <Route path="/admin/admin-decision/:companyId" element={<AdminDecision />} />
+=======
         <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
         <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
@@ -50,6 +73,7 @@ function AppComponent() {
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
         <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
+>>>>>>> hs_gap/src/App.tsx
       </Routes>
     </Router>
   );
