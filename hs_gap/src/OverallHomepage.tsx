@@ -15,13 +15,6 @@ const OverallHomepage: React.FC = () => {
     }
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    sessionStorage.clear();
-    navigate("/login", { replace: true });
-
-  };
-
   return (
     <>
       <div className="navbar">
@@ -45,12 +38,6 @@ const OverallHomepage: React.FC = () => {
           <Link className="btn apply-btn" to="/ApplicationPage" role="button">
             Apply
           </Link>
-          <button
-                className="btn btn-danger"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
         </div>
       </div>
       <div className="intro-company">
