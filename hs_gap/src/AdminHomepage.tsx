@@ -19,6 +19,7 @@ const AdminHomepage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
   const [showPopup, setShowPopup] = useState(false); // Controls popup display
   const [appliedCount, setAppliedCount] = useState<number>(0);
+  const [allCompaniesView, setAllCompaniesView] = useState(false);
 
   const navigate = useNavigate();
 
@@ -111,22 +112,18 @@ const AdminHomepage: React.FC = () => {
     setFilteredData(sortCompaniesByDate(results));
     setAllCompaniesView(false);
   };
-
-  // Show all companies when "All Companies" is clicked from dropdown
   const handleShowAllCompanies = () => {
     setQuery("");
     setFilteredData(sortCompaniesByDate(companies));
     setAllCompaniesView(true);
   };
 
-  // Back button handler to return to standard (blank) homepage
   const handleBack = () => {
     setQuery("");
     setFilteredData([]);
     setAllCompaniesView(false);
   };
 
-  // Handle company selection from the popup (for gap analysis)
   const handleCompanySelect = (company: Company) => {
     setShowPopup(false);
     navigate("/AdminCategories", { state: { company } });
