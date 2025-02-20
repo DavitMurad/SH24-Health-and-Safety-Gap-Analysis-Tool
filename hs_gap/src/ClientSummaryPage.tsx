@@ -91,7 +91,12 @@ const ClientSummaryPage: React.FC = () => {
           </div>
           <h2>Summary</h2>
           <button className="download-summary">Download Summary</button>
-          <button className="view-graph">View Graph</button>
+          <button
+            className="view-graph"
+            onClick={() => navigate("/UserGraphSummary")}
+          >
+            View Graph
+          </button>
         </div>
 
         {/* Table Format */}
