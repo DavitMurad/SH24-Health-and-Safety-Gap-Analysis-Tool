@@ -8,4 +8,6 @@ public interface CompanyReportRepository extends JpaRepository<CompanyReport, Co
     List<CompanyReport> findByAdminId(Long id);
 
     CompanyReport findBySlug(String slug);
+
+    CompanyReport findByCompanyIdAndYear(Long companyId, int year);
 }
