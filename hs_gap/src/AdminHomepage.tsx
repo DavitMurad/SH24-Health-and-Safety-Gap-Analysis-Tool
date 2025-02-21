@@ -10,17 +10,6 @@ interface Company {
   id: number;
   name: string;
   addedDate: string; // Format: YYYY-MM-DD
-  slug: string;
-}
-
-interface Report {
-  title: string,
-  id: number,
-}
-
-interface CompanyReport {
-  company: Company,
-  report: Report,
 }
 
 const AdminHomepage: React.FC = () => {
@@ -31,12 +20,11 @@ const AdminHomepage: React.FC = () => {
   const [showPopup, setShowPopup] = useState(false); // Controls popup display
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
-  const [companyReport, setCompanyReport] = useState<CompanyReport | null>(null);
 
   const navigate = useNavigate();
 
   // Dummy company data for homepage
-  /*
+
   const companies: Company[] = [
     { id: 1, name: "Apple", addedDate: "2023-01-05" },
     { id: 2, name: "Google", addedDate: "2022-12-15" },
@@ -49,9 +37,7 @@ const AdminHomepage: React.FC = () => {
     { id: 9, name: "Alphabet", addedDate: "2019-12-22" },
     { id: 10, name: "Meta", addedDate: "2015-11-22" },
   ];
-  */
 
-  /*
 
   // Dummy companies for gap analysis in the popup
   const gapAnalysisCompanies: Company[] = [
@@ -59,7 +45,6 @@ const AdminHomepage: React.FC = () => {
     { id: 102, name: "Gap Analysis Company 2", addedDate: "2023-06-15" },
     { id: 103, name: "Gap Analysis Company 3", addedDate: "2023-07-20" },
   ];
-  */
 
   // Check user session on mount and set user state
   useEffect(() => {
@@ -143,16 +128,6 @@ const AdminHomepage: React.FC = () => {
 
   const handleCompanySelect = (company: Company) => {
     setShowPopup(false);
-    let companyId = company.id;
-    const response = fetch("http://localhost:8080/api/${user.id}/newReport", {
-      method: "POST",
-      headers: {
-          "Content-Type": "application/json",
-      },
-      
-      body: JSON.stringify({ companyId }),
-  });
-    const companyReport = response;
     navigate("${user.id}/{}/");
   };
 
