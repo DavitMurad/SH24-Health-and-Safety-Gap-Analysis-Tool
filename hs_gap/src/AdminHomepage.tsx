@@ -128,7 +128,7 @@ const AdminHomepage: React.FC = () => {
 
   const handleCompanySelect = (company: Company) => {
     setShowPopup(false);
-    navigate("${user.id}/{}/");
+    navigate("/AdminCategories", { state: { company } });
   };
 
   return (
