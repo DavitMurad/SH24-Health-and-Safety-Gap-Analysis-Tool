@@ -81,8 +81,8 @@ const OverallHomepage: React.FC = () => {
           </p>
         </span>
         <span className="gap-analysis-video">
-          <video width="550" controls>
-            <source src="#" type="#" />
+          <video width="690" controls poster="../image/cover.png">
+            <source src="../image/GAP_Analysis_Video.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         </span>
