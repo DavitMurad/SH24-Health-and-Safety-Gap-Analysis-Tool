@@ -1,66 +1,68 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
 import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminHomepage.css";
 
-// Define the Company interface
 interface Company {
   id: number;
   name: string;
-  addedDate: string; // Format: YYYY-MM-DD
+  addedDate: string;
+  hasSummary: boolean;
 }
 
 const AdminHomepage: React.FC = () => {
-  // State for search query, filtered results, user info, popup modal, and view mode
   const [query, setQuery] = useState("");
+  const [companies, setCompanies] = useState<Company[]>([]);
   const [filteredData, setFilteredData] = useState<Company[]>([]);
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
-  const [showPopup, setShowPopup] = useState(false); // Controls popup display
+  const [showPopup, setShowPopup] = useState(false);
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
-
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [listVisible, setListVisible] = useState(false);
   const navigate = useNavigate();
+  const [gapAnalysisCompanies, setGapAnalysisCompanies] = useState<Company[]>([]);
+  const popupRef = useRef<HTMLDivElement>(null);
 
-  // Dummy company data for homepage
-  const companies: Company[] = [
-    { id: 1, name: "Apple", addedDate: "2023-01-05" },
-    { id: 2, name: "Google", addedDate: "2022-12-15" },
-    { id: 3, name: "Microsoft", addedDate: "2023-03-10" },
-    { id: 4, name: "Amazon", addedDate: "2023-02-20" },
-    { id: 5, name: "Tesla", addedDate: "2023-04-01" },
-    { id: 6, name: "Tiktok", addedDate: "2024-04-22" },
-    { id: 7, name: "Tencent", addedDate: "2021-01-01" },
-    { id: 8, name: "NVIDIA", addedDate: "2025-01-01" },
-    { id: 9, name: "Alphabet", addedDate: "2019-12-22" },
-    { id: 10, name: "Meta", addedDate: "2015-11-22" },
-  ];
+  useEffect(() => {
+    const fetchCompanies = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch("http://localhost:8080/api/companies");
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        const data: Company[] = await response.json();
+        setCompanies(data);
+        // Filter companies that do not have a summary
+        const companiesWithoutSummary = data.filter((company) => !company.hasSummary);
+        setGapAnalysisCompanies(companiesWithoutSummary);
+      } catch (err) {
+        setError((err as Error).message);
+        console.error("Failed to fetch companies:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  // Dummy companies for gap analysis in the popup
-  const gapAnalysisCompanies: Company[] = [
-    { id: 101, name: "Gap Analysis Company 1", addedDate: "2023-05-10" },
-    { id: 102, name: "Gap Analysis Company 2", addedDate: "2023-06-15" },
-    { id: 103, name: "Gap Analysis Company 3", addedDate: "2023-07-20" },
-  ];
+    fetchCompanies();
+  }, []);
 
-  // Check user session on mount and set user state
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
-    console.log("AdminHomepage - Stored User:", storedUser);
 
     if (!storedUser) {
-      console.log("No user found, redirecting to login");
       navigate("/login", { replace: true });
       return;
     }
 
     try {
       const parsedUser = JSON.parse(storedUser);
-      console.log("AdminHomepage - Parsed User Role:", parsedUser.role);
 
       if (parsedUser.role !== "ADMIN") {
-        console.log("Redirecting to /dashboard (CLIENT detected)");
         navigate("/dashboard", { replace: true });
       } else {
         setUser(parsedUser);
@@ -85,7 +87,6 @@ const AdminHomepage: React.FC = () => {
     fetchAppliedClientsCount();
   }, [navigate]);
 
-  // Utility function to sort companies by addedDate (newest first)
   const sortCompaniesByDate = (data: Company[]): Company[] => {
     return [...data].sort(
       (a, b) =>
@@ -93,35 +94,38 @@ const AdminHomepage: React.FC = () => {
     );
   };
 
-  // Logout handler
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
   };
 
-  // Trigger search on button click (no live suggestions)
-  const handleSearch = () => {
+  useEffect(() => {
     if (query.trim() === "") {
       setFilteredData([]);
+      setListVisible(false);
       setAllCompaniesView(false);
-      return;
+    } else {
+      const results = companies.filter((company) =>
+        company.name.toLowerCase().includes(query.toLowerCase())
+      );
+      setFilteredData(sortCompaniesByDate(results));
+      setListVisible(true);
+      setAllCompaniesView(false);
     }
-    const results = companies.filter((company) =>
-      company.name.toLowerCase().includes(query.toLowerCase())
-    );
-    setFilteredData(sortCompaniesByDate(results));
-    setAllCompaniesView(false);
-  };
+  }, [query, companies]);
+
   const handleShowAllCompanies = () => {
     setQuery("");
     setFilteredData(sortCompaniesByDate(companies));
     setAllCompaniesView(true);
+    setListVisible(true);
   };
 
   const handleBack = () => {
     setQuery("");
     setFilteredData([]);
     setAllCompaniesView(false);
+    setListVisible(false);
   };
 
   const handleCompanySelect = (company: Company) => {
@@ -129,9 +133,23 @@ const AdminHomepage: React.FC = () => {
     navigate("/AdminCategories", { state: { company } });
   };
 
+  const handleOutsideClick = (e: MouseEvent) => {
+    if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
+      setShowPopup(false);
+    }
+  };
+  useEffect(() => {
+    if (showPopup) {
+      document.addEventListener("mousedown", handleOutsideClick);
+    }
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+    };
+  }, [showPopup]);
+
   return (
     <>
-      {/* Navbar with dropdown displaying admin username */}
+      {/* Navbar */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown">
@@ -164,13 +182,29 @@ const AdminHomepage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button className="search-btn" onClick={handleSearch}>
-            Search
-          </button>
         </div>
-        <button className="btn new-summary" onClick={() => setShowPopup(true)}>
-          New Summary +
-        </button>
+        <div style={{ position: "relative", display: "inline-block" }}>
+          <button className="btn new-summary" onClick={() => setShowPopup(true)}>
+            New Summary +
+          </button>
+          {gapAnalysisCompanies.length > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-8px",
+                right: "-8px",
+                backgroundColor: "red",
+                color: "white",
+                borderRadius: "50%",
+                padding: "4px 8px",
+                fontSize: "12px",
+                fontWeight: "bold",
+              }}
+            >
+              {gapAnalysisCompanies.length > 9 ? "9+" : gapAnalysisCompanies.length}
+            </span>
+          )}
+        </div>
         <div style={{ position: "relative", display: "inline-block" }}>
           <Link className="btn new-summary" to="/admin/applied-companies">
             Applied Companies
@@ -215,48 +249,61 @@ const AdminHomepage: React.FC = () => {
 
       {/* Results Section with header row always shown when there are results */}
       <div className="results">
-        {(allCompaniesView || filteredData.length > 0) && (
+        {(listVisible || allCompaniesView || filteredData.length > 0) && (
           <div className="list-header">
             <span className="header-name">Company Name</span>
             <span className="header-date">Date of GAP Analysis Completion</span>
           </div>
         )}
-        {filteredData.length > 0 ? (
-          <ul className="company-list">
-            {filteredData.map((company) => (
-              <li key={company.id} className="company-item">
-                <Link
-                  to={`/admin/${company.name}`}
-                  state={{ name: company.name }}
-                  className="company-link"
-                >
-                  <span className="company-name">{company.name}</span>
-                  <span className="company-date">{company.addedDate}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          query && <p>No results found.</p>
-        )}
+        {loading ? (
+          <p>Loading companies...</p>
+        ) : error ? (
+          <p>Error: {error}</p>
+        ) : (listVisible || allCompaniesView || filteredData.length > 0) ? (
+          <>
+            <ul className="company-list">
+              {filteredData.map((company) => (
+                <li key={company.id} className="company-item">
+                  <Link
+                    to={`/admin/${company.name}`}
+                    state={{ name: company.name }}
+                    className="company-link"
+                  >
+                    <span className="company-name">{company.name}</span>
+                    <span className="company-date">{company.addedDate}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            {filteredData.length === 0 && query.trim() !== "" && <p>No results found.</p>}
+          </>
+        ) : null}
       </div>
 
       {/* Popup Modal for Gap Analysis Companies */}
       {showPopup && (
         <div className="popup-overlay">
-          <div className="popup-content">
+          <div
+            className="popup-content"
+            ref={popupRef}
+            style={{ maxHeight: "300px", overflowY: "auto", width: "600px" }}
+          >
             <h3>Select a Company for Gap Analysis</h3>
-            <ul className="popup-company-list">
-              {gapAnalysisCompanies.map((company) => (
-                <li
-                  key={company.id}
-                  className="popup-company-item"
-                  onClick={() => handleCompanySelect(company)}
-                >
-                  {company.name}
-                </li>
-              ))}
-            </ul>
+            {gapAnalysisCompanies.length > 0 ? (
+              <ul className="popup-company-list">
+                {gapAnalysisCompanies.map((company) => (
+                  <li
+                    key={company.id}
+                    className="popup-company-item"
+                    onClick={() => handleCompanySelect(company)}
+                  >
+                    {company.name}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No companies available for gap analysis.</p>
+            )}
             <button className="btn close-popup" onClick={() => setShowPopup(false)}>
               Close
             </button>
