@@ -44,7 +44,7 @@ public class SecurityConfig {
                         .permitAll()
                         .requestMatchers("/api/categories/**").authenticated()
                         .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
-                        .requestMatchers("/api/companies/approved").hasAuthority("ADMIN")
+                        .requestMatchers("/api/client/approved").hasAuthority("ADMIN")
                         .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
 
 

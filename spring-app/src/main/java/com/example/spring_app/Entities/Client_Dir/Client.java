@@ -65,8 +65,11 @@ public class Client {
     @Column(nullable = false)
     private boolean approved = false;
 
-    // @Column(nullable = false)
-    // private LocalDate addedDate;
+    @Column(nullable = true)
+    private LocalDate addedDate;
+
+    @Column(nullable = true)
+    private boolean hasSummary = false;
 
     public Role getRole() {
         return role;
@@ -180,11 +183,11 @@ public class Client {
         this.approved = approved;
     }
 
-    // public LocalDate getAddedDate() {
-    //     return addedDate;
-    // }
+    public LocalDate getAddedDate() {
+        return addedDate;
+    }
 
-    // public void setAddedDate(LocalDate addedDate) {
-    //     this.addedDate = addedDate;
-    // }
+    public void setAddedDate(LocalDate addedDate) {
+        this.addedDate = addedDate;
+    }
 }
