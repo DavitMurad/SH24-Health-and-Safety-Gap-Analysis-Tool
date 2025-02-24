@@ -69,7 +69,7 @@ public class Client {
     private LocalDate addedDate;
 
     @Column(nullable = true)
-    private boolean hasSummary = false;
+    private Boolean hasSummary = false;
 
     public Role getRole() {
         return role;
@@ -85,6 +85,7 @@ public class Client {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.company = company;
+        this.hasSummary = false;
     }
 
     public Client() {
@@ -190,4 +191,14 @@ public class Client {
     public void setAddedDate(LocalDate addedDate) {
         this.addedDate = addedDate;
     }
+
+    public boolean isHasSummary() {
+        return hasSummary;
+    }
+
+    public void setHasSummary(boolean hasSummary) {
+        this.hasSummary = hasSummary;
+    }
+
+    
 }

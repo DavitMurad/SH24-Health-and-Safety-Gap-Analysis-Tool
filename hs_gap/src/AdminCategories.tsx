@@ -1,6 +1,6 @@
 // AdminCategories.tsx
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link, useParams } from "react-router-dom";
+import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminCategories.css";
@@ -84,8 +84,8 @@ const AdminCategories: React.FC = () => {
   const [results, setResults] = useState<number[]>(); //get a list of all the results for a particular category
   const [category, setCategory] = useState<Category | null>(null);
   const [currentCategory, setCurrentCategory] = useState<string>("H&S Policy");
-
-  var  { userId, companySlug, reportId, catSlug } = useParams();
+  const location = useLocation();
+  const {companyId, reportId} = location.state || {};
 
   useEffect(() => {
       const token = sessionStorage.getItem("token");
@@ -114,6 +114,7 @@ const AdminCategories: React.FC = () => {
     }, [sessionStorage.getItem("token")]); // Ensure updates on token change
 
     //Get information from backend about the current category using the slug which has been passed as a parameter to this page
+    /*
           useEffect(() => {
             console.log("Extracted slug:", catSlug);
             if (catSlug) {
@@ -123,12 +124,13 @@ const AdminCategories: React.FC = () => {
                 .catch(error => console.error('Error fetching category:', error));
             }
           }, []); 
+          */
 
           //get the company that this report is for
           useEffect(() => {
-            console.log("Extracted slug:", companySlug);
-            if (companySlug) {
-              fetch(`http://localhost:8080/api/companies/${companySlug}`)
+            console.log("Extracted slug:", companyId);
+            if (companyId) {
+              fetch(`http://localhost:8080/api/companies/${companyId}`)
                 .then(response => response.json())
                 .then(data => setCompany(data))
                 .catch(error => console.error('Error fetching company:', error));

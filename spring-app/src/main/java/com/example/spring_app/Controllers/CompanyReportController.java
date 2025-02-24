@@ -1,6 +1,9 @@
 package com.example.spring_app.Controllers;
 
+import com.example.spring_app.Entities.Admin_Dir.Admin;
+import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportKey;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
@@ -9,13 +12,13 @@ import com.example.spring_app.Entities.Report_Dir.ReportRepository;
 
 import org.apache.el.stream.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Year;
 import java.util.List;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import java.util.Map;
 
 
 @RestController
@@ -31,6 +34,9 @@ public class CompanyReportController {
 
     @Autowired
     private ReportRepository reportRepository;
+
+    @Autowired
+    private AdminRepository adminRepository;
 
     @GetMapping
     public ResponseEntity<List<CompanyReport>> getAllCompanies() {
@@ -51,14 +57,38 @@ public class CompanyReportController {
         return new String();
     }
 
+    /* 
     @PostMapping("/newReport/{companyId}")
-    public void createNewReport(@RequestBody Long companyId){
+    public void newReport(@RequestBody Long companyId){
         java.util.Optional company = companyRepository.findById(companyId);
-        Report report = new Report();
         //reportRepository.save(report);
         //@SuppressWarnings("unchecked")
         CompanyReport cr = new CompanyReport((Company) company.orElse(new Company()), Year.now().getValue());
         companyReportRepository.save(cr);
+    }
+    */
+
+    @PostMapping("/newReport")
+    public ResponseEntity<?> createNewReport(@RequestBody Map<String,Long> request){
+        Long companyId = request.get("cid");
+        System.out.println(companyId);
+        Long adminId = request.get("user");
+        System.out.println(adminId);
+        java.util.Optional company = companyRepository.findById(companyId);
+        java.util.Optional admin = adminRepository.findById(adminId);
+        System.out.println(admin);
+        if (companyReportRepository.findByCompanyIdAndYear(companyId, (Integer) Year.now().getValue()) == null){
+            System.out.println("here");
+            Report report = new Report();
+            CompanyReport cr = new CompanyReport((Company) company.orElse(new Company()), Year.now().getValue(), (Admin) admin.orElse(new Admin()), report);
+            cr.setId(new CompanyReportKey(companyId, report.getId(), adminId));
+            CompanyReport savedCr = companyReportRepository.save(cr);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedCr);
+        }
+        else{
+            CompanyReport cr = companyReportRepository.findByCompanyIdAndYear(companyId, (Integer) Year.now().getValue());
+            return ResponseEntity.status(HttpStatus.CREATED).body(cr);
+        }
     }
     
 }

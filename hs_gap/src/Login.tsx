@@ -9,6 +9,7 @@ const Login: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false); 
     const [errorMessage, setErrorMessage] = useState<string>(""); 
     const [username, setUsername] = useState<string>(""); 
+    const [id, setId] = useState<number>(0); 
     const navigate = useNavigate();
     
     useEffect(() => {
@@ -40,6 +41,7 @@ const Login: React.FC = () => {
                 sessionStorage.setItem("token", user.token);
 
                 setUsername(user.username);
+                setId(user.id);
                 setIsModalOpen(true);
     
                 setTimeout(() => {
