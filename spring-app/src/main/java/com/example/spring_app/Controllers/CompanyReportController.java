@@ -52,9 +52,13 @@ public class CompanyReportController {
         return ResponseEntity.ok(companyReports);
     }
 
-    @GetMapping("/updatestatus") //this can be used to update the status of the Report
-    public String getMethodName(@RequestParam String param) {
-        return new String();
+    @GetMapping("/reports/{id}")
+    public ResponseEntity<?> findReportById(@PathVariable Long id) {
+        java.util.Optional report = reportRepository.findById(id);
+        if (report == null) {
+            return ResponseEntity.status(404).body("Company not found");
+        }
+        return ResponseEntity.ok(report);
     }
 
     /* 

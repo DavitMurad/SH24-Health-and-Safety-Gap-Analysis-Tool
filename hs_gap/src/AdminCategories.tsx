@@ -159,7 +159,7 @@ const AdminCategories: React.FC = () => {
       }
             console.log("Extracted slug:", reportId);
             if (reportId) {
-              fetch(`http://localhost:8080/api/companies/${reportId}`, {
+              fetch(`http://localhost:8080/api/companyreports/reports/${reportId}`, {
                 headers: {
                   Authorization: `Bearer ${token}`,
                   "Content-Type": "application/json",
@@ -217,7 +217,7 @@ useEffect(() => {
         return;
       }
   console.log("Extracted slug:",);
-  fetch(`http://localhost:8080/api/${slugs[currentCategory]}/${companyId}/${reportId}/scores`, {
+  fetch(`http://localhost:8080/api/categories/${slugs[currentCategory]}/${companyId}/${reportId}/scores`, {
   headers: {
   Authorization: `Bearer ${token}`,
                   "Content-Type": "application/json",
@@ -264,7 +264,7 @@ useEffect(() => {
   //this function should execute when the submit button is pressed
   //the current selections for the buttons is sent as data
   const submitChanges = async () => {
-    const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${ratingSelections}", {
+    const response = await fetch(`http://localhost:8080/api/${user?.id}/${companyId}/${reportId}/${slugs[currentCategory]}//${ratingSelections}`, {
       method: "POST",
       headers: {
           "Content-Type": "application/json",
