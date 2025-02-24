@@ -73,47 +73,47 @@ public class SpringAppApplication {
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();
-            Policy.setCategoryName("Policy");
+            Policy.setCategoryName("H&S Policy");
             Policy.setSlug("policy");
             categoryRepository.save(Policy);
 
             Category Management = new Category();
-            Management.setCategoryName("Management");
+            Management.setCategoryName("H&S Management");
             Management.setSlug("management");
             categoryRepository.save(Management);
 
             Category DS = new Category();
-            DS.setCategoryName("Documented System");
+            DS.setCategoryName("H&S Documented System");
             DS.setSlug("documentedsystem");
             categoryRepository.save(DS);
 
             Category Meetings = new Category();
-            Meetings.setCategoryName("Meetings");
+            Meetings.setCategoryName("H&S Meetings");
             Meetings.setSlug("meetings");
             categoryRepository.save(Meetings);
 
             Category PM = new Category();
-            PM.setCategoryName("Performance Measurement");
+            PM.setCategoryName("H&S Performance Measurement");
             PM.setSlug("performancemeasurement");
             categoryRepository.save(PM);
 
             Category CR = new Category();
-            CR.setCategoryName("Committee & Representatives");
+            CR.setCategoryName("H&S Committee & Representatives");
             CR.setSlug("committeerepresentatives");
             categoryRepository.save(CR);
 
             Category IP = new Category();
-            IP.setCategoryName("Investigation Process");
+            IP.setCategoryName("H&S Investigation Process");
             IP.setSlug("investigationprocess");
             categoryRepository.save(IP);
 
             Category IR = new Category();
-            IR.setCategoryName("Incident Reporting");
+            IR.setCategoryName("H&S Incident Reporting");
             IR.setSlug("incidentreporting");
             categoryRepository.save(IR);
 
             Category TP = new Category();
-            TP.setCategoryName("Training Plan");
+            TP.setCategoryName("H&S Training Plan");
             TP.setSlug("trainingplan");
             categoryRepository.save(TP);
 
@@ -123,12 +123,12 @@ public class SpringAppApplication {
             categoryRepository.save(RMP);
 
             Category AIP = new Category();
-            AIP.setCategoryName("Audit & Inspection Process");
+            AIP.setCategoryName("H&S Audit & Inspection Process");
             AIP.setSlug("auditinspectionprocess");
             categoryRepository.save(AIP);
 
             Category Improvement = new Category();
-            Improvement.setCategoryName("Improvement Plan");
+            Improvement.setCategoryName("H&S Improvement Plan");
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
 

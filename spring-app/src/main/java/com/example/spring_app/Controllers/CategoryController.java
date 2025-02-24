@@ -3,13 +3,17 @@ package com.example.spring_app.Controllers;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import com.example.spring_app.Entities.CategoryReport.CategoryReport;
+import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
 import com.example.spring_app.Entities.CategoryReport.CategoryReportRepository;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +28,47 @@ public class CategoryController {
 
     @Autowired
     private CategoryRepository categoryRepository;
+
+    @Autowired
+    CategoryReportRepository crRepository;
+
+    class ScoreUpdateDTO{
+        Long categoryReportId;
+        private int score;
+
+        public int getScore() {
+            return score;
+        }
+        public void setScore(int score) {
+            this.score = score;
+        }   
+    }
+
+    @GetMapping("/{slug}/{companyId}/{reportId}/scores")
+    public List<Integer> getScoresForCategpry(@PathVariable String slug, @PathVariable Long companyId, @PathVariable Long reportId) {
+        Category category = categoryRepository.findBySlug(slug);
+        if (category == null) {
+            List<Integer> fail = new ArrayList<>();
+            fail.add(-1);
+            return fail;
+        }
+        else{
+            Long categoryId = category.getId();
+            List<CategoryReport> crs = crRepository.findByCompanyIdAndReportIdAndCategoryId(companyId, reportId, categoryId);
+            List<Integer> scores = new ArrayList();
+            for (CategoryReport cr : crs){
+                scores.add(cr.getScore());
+            }
+            return scores;
+            
+        }
+    }
+
+    @PostMapping("/{adminId}/{companyId}/{reportId}/{catId}/{result}")
+    public void updateScore(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId, @PathVariable int result){
+       CategoryReportKey key = new CategoryReportKey(catId, reportId, companyId);
+        crRepository.updateScore(key, result);
+    }
 
     @GetMapping
     public ResponseEntity<?> getAllCategories() {

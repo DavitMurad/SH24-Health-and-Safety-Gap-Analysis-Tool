@@ -62,6 +62,21 @@ const ratingValues: { [key: string]: number } = {
   unsatisfactory: 1,
 };
 
+const slugs: { [key: string]: string} = {
+  "H&S Policy": "policy",
+    "H&S Management": "management",
+    "H&S Documented System": "documentedsystem",
+    "H&S Meetings": "meetings",
+    "H&S Performance Measurement": "performancemeasurement",
+    "H&S Committee & Representatives": "committeerepresentatives",
+    "H&S Incident Investigation Process": "investigationprocess",
+    "H&S Incident Reporting Process": "incidentreporting",
+    "H&S Training Plan": "trainingplan",
+    "Risk Management Process": "riskmanagementprocess",
+    "H&S Audit & Inspection Process": "auditinspectionprocess",
+    "H&S Improvement Planning": "improvementprocess",
+};
+
 const flippedRatingValues: { [key: number]: string } = {
   5: "exceptional",
   4: "good",
@@ -88,14 +103,13 @@ const AdminCategories: React.FC = () => {
   const {companyId, reportId} = location.state || {};
 
   useEffect(() => {
-      const token = sessionStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
       console.log("Token being sent:", token);
   
       if (!token) {
         console.error("No token found in session storage");
         return;
       }
-
       //Get list of all categories from backend
       fetch("http://localhost:8080/api/categories", {
         headers: {
@@ -113,60 +127,107 @@ const AdminCategories: React.FC = () => {
         .catch((error) => console.error("Error fetching categories:", error));
     }, [sessionStorage.getItem("token")]); // Ensure updates on token change
 
-    //Get information from backend about the current category using the slug which has been passed as a parameter to this page
-    /*
-          useEffect(() => {
-            console.log("Extracted slug:", catSlug);
-            if (catSlug) {
-              fetch(`http://localhost:8080/api/categories/${catSlug}`)
-                .then(response => response.json())
-                .then(data => setCategory(data))
-                .catch(error => console.error('Error fetching category:', error));
-            }
-          }, []); 
-          */
-
-          //get the company that this report is for
-          useEffect(() => {
+    useEffect(() => {
+      const token = sessionStorage.getItem("token");
+      console.log("Token being sent:", token);
+  
+      if (!token) {
+        console.error("No token found in session storage");
+        return;
+      }
             console.log("Extracted slug:", companyId);
             if (companyId) {
-              fetch(`http://localhost:8080/api/companies/${companyId}`)
+              fetch(`http://localhost:8080/api/companies/${companyId}`, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              })
                 .then(response => response.json())
                 .then(data => setCompany(data))
                 .catch(error => console.error('Error fetching company:', error));
-            }
-          }, []); 
+            }}, [sessionStorage.getItem("token")]); 
 
           //get the report that this is for
           useEffect(() => {
+            const token = sessionStorage.getItem("token");
+      console.log("Token being sent:", token);
+  
+      if (!token) {
+        console.error("No token found in session storage");
+        return;
+      }
             console.log("Extracted slug:", reportId);
             if (reportId) {
-              fetch(`http://localhost:8080/api/reports/${reportId}`)
+              fetch(`http://localhost:8080/api/companies/${reportId}`, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              })
                 .then(response => response.json())
                 .then(data => setReport(data))
                 .catch(error => console.error('Error fetching report:', error));
             }
           }, []); 
+
+          useEffect(() => {
+            const token = sessionStorage.getItem("token");
+      console.log("Token being sent:", token);
+  
+      if (!token) {
+        console.error("No token found in session storage");
+        return;
+      }
+            console.log("Extracted slug:", slugs[currentCategory]);
+            if (currentCategory) {
+              let slug = slugs[currentCategory]
+              fetch(`http://localhost:8080/api/categories/${slug}`, {
+                headers: {
+                  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+                },
+              })
+                .then(response => response.json())
+                .then(data => setCategory(data))
+                .catch(error => console.error('Error fetching report:', error));
+            }
+          }, []); 
           
+          /*
           //Gets the list of associated questions for this category
           useEffect(() => {
-            console.log("Extracted slug:", category?.id);
-            if (category?.id) {
+            console.log("Extracted slug:", currentCategory.slug;
+            if (currentCategory?.slug) {
               fetch(`http://localhost:8080/api/categories/${category?.id}/questions`)
                 .then(response => response.json())
                 .then(data => setQuestions(data))
                 .catch(error => console.error('Error fetching category:', error));
             }
           }, []); 
+          */
 
-          //Gets the list of scores for the current category  (should be in the same order as the questions above)
-          useEffect(() => {
-            console.log("Extracted slug:",);
-              fetch(`http://localhost:8080/api/${user?.id}/${company?.id}/${report?.id}/${category?.id}/scores`)
-                .then(response => response.json())
-                .then(data => setResults(data))
-                .catch(error => console.error('Error fetching category:', error));
-          }, []); 
+//Gets the list of scores for the current category  (should be in the same order as the questions above)
+useEffect(() => {
+  const token = sessionStorage.getItem("token");
+      console.log("Token being sent:", token);
+  
+      if (!token) {
+        console.error("No token found in session storage");
+        return;
+      }
+  console.log("Extracted slug:",);
+  fetch(`http://localhost:8080/api/${slugs[currentCategory]}/${companyId}/${reportId}/scores`, {
+  headers: {
+  Authorization: `Bearer ${token}`,
+                  "Content-Type": "application/json",
+  },
+    })
+      .then(response => response.json())
+      .then(data => setResults(data))
+      .catch(error => console.error('Error fetching report:', error));
+}, []); 
+
 
   //get the user
   useEffect(() => {
