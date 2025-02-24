@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController
-@RequestMapping("/api/companyreports")
+@RequestMapping("/api/point")
 @CrossOrigin(origins = "http://localhost:3000")
 public class PointController {
 
@@ -57,9 +57,10 @@ public class PointController {
         return questionList;
     }
 
-    @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/scores")
-    List<Integer> getScoresForCategory(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId) {
-        List<PointCategoryReport> points = pcrRepository.findByAdminIdAndCategoryIdAndCompanyIdAndReportId(adminId, catId, companyId, reportId);
+    @GetMapping("/{adminId}/{companyId}/{reportId}/{catSlug}/scores")
+    List<Integer> getScoresForCategory(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable String catSlug) {
+        Category cat = catRepository.findBySlug(catSlug);
+        List<PointCategoryReport> points = pcrRepository.findByAdminIdAndCategoryIdAndCompanyIdAndReportId(adminId, cat.getId(), companyId, reportId);
         List<Integer> results = new ArrayList<>();
         for (PointCategoryReport p:points){
             results.add(p.getResult());
@@ -93,8 +94,8 @@ public class PointController {
         pcrRepository.updateResult(key, result);
     }
 
-    @PostMapping("/{adminId}/{companyId}/{reportId}/{ratingSelections}")
-    public void updateScores(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @RequestBody Map<String, Map<String,String>> ratingSelections){
+    @PostMapping("/{adminId}/{companyId}/{reportId}/{catSlug}")
+    public void updateScores(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable String catSlug, @RequestBody Map<String, Map<String,String>> ratingSelections){
         Map<String,Integer> scoreConversion = new HashMap<>();
         scoreConversion.put("exceptional",5);
         scoreConversion.put("good",4);

@@ -32,7 +32,7 @@ public class CompanyController {
         return ResponseEntity.ok(company);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/find/{id}")
     public ResponseEntity<?> findCompanyById(@PathVariable Long id) {
         java.util.Optional company = companyRepository.findById(id);
         if (company == null) {

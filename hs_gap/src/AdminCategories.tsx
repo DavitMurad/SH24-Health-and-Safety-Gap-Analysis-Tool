@@ -87,7 +87,7 @@ const flippedRatingValues: { [key: number]: string } = {
 
 const AdminCategories: React.FC = () => {
   // User authentication state
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<{ id:number; username: string; role: string } | null>(null);
   const navigate = useNavigate();
   const [company, setCompany] = useState<Company | null>(null);
   const [report, setReport] = useState<Report | null>(null);
@@ -137,7 +137,7 @@ const AdminCategories: React.FC = () => {
       }
             console.log("Extracted slug:", companyId);
             if (companyId) {
-              fetch(`http://localhost:8080/api/companies/${companyId}`, {
+              fetch(`http://localhost:8080/api/companies/find/${companyId}`, {
                 headers: {
                   Authorization: `Bearer ${token}`,
                   "Content-Type": "application/json",
@@ -217,7 +217,7 @@ useEffect(() => {
         return;
       }
   console.log("Extracted slug:",);
-  fetch(`http://localhost:8080/api/categories/${slugs[currentCategory]}/${companyId}/${reportId}/scores`, {
+  fetch(`http://localhost:8080/api/point/1/${companyId}/${reportId}/${slugs[currentCategory]}/scores`, {
   headers: {
   Authorization: `Bearer ${token}`,
                   "Content-Type": "application/json",
@@ -251,6 +251,7 @@ useEffect(() => {
 
   //this uses the list of questions and scores to find out previous scores for each questions
   const loadScores = () =>{
+    console.log(results);
     let counter = 0;
     for (var question of questions){
       if (results != null){
@@ -264,13 +265,24 @@ useEffect(() => {
   //this function should execute when the submit button is pressed
   //the current selections for the buttons is sent as data
   const submitChanges = async () => {
-    const response = await fetch(`http://localhost:8080/api/${user?.id}/${companyId}/${reportId}/${slugs[currentCategory]}//${ratingSelections}`, {
+    console.log("Sending changes");
+    const token = sessionStorage.getItem("token");
+      console.log("Token being sent:", token);
+  
+      if (!token) {
+        console.error("No token found in session storage");
+        return;
+      }
+      console.log("ratingselections type");
+      console.log(typeof(ratingSelections));
+    const response = await fetch(`http://localhost:8080/api/point/1/${companyId}/${reportId}/${slugs[currentCategory]}`, {
       method: "POST",
       headers: {
+        "Authorization": `Bearer ${token}`,
           "Content-Type": "application/json",
       },
       
-      body: JSON.stringify({ ratingSelections }),
+      body: JSON.stringify(ratingSelections),
   });
   } 
 

@@ -48,16 +48,21 @@ public class CategoryController {
     public List<Integer> getScoresForCategpry(@PathVariable String slug, @PathVariable Long companyId, @PathVariable Long reportId) {
         Category category = categoryRepository.findBySlug(slug);
         if (category == null) {
+            System.out.println("here");
             List<Integer> fail = new ArrayList<>();
             fail.add(-1);
             return fail;
         }
         else{
+            System.out.println("worked");
             Long categoryId = category.getId();
             List<CategoryReport> crs = crRepository.findByCompanyIdAndReportIdAndCategoryId(companyId, reportId, categoryId);
+            //get list of questions in that category
+            //go through category and get each one
             List<Integer> scores = new ArrayList();
             for (CategoryReport cr : crs){
                 scores.add(cr.getScore());
+                System.out.println(cr.getScore());
             }
             return scores;
             
