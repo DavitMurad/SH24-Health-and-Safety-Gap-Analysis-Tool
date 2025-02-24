@@ -86,7 +86,11 @@ const ClientSummaryPage: React.FC = () => {
       </div>
       <div className="summary-container">
         <div className="summary-header">
-          <div className="back-arr" onClick={() => navigate("/DashboardPage")}>
+          <div
+            className="back-arr"
+            data-testid="back-button"
+            onClick={() => navigate("/DashboardPage")}
+          >
             <FaArrowLeft />
           </div>
           <h2>Summary</h2>

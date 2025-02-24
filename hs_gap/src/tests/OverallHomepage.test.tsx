@@ -103,4 +103,27 @@ describe("OverallHomepage", () => {
 
     expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
   });
+
+  test("renders homepage video with correct source", () => {
+    render(
+      <MemoryRouter>
+        <OverallHomepage />
+      </MemoryRouter>
+    );
+
+    const videoElement = screen.getAllByTestId("homepage-video")[0];
+
+    expect(videoElement).toBeInTheDocument();
+
+    expect(videoElement).toHaveAttribute("width", "690");
+    expect(videoElement).toHaveAttribute("controls");
+    expect(videoElement).toHaveAttribute("poster", "../image/cover.png");
+
+    const videoSource = videoElement.querySelector("source");
+    expect(videoSource).toHaveAttribute(
+      "src",
+      "../image/GAP_Analysis_Video.mp4"
+    );
+    expect(videoSource).toHaveAttribute("type", "video/mp4");
+  });
 });
