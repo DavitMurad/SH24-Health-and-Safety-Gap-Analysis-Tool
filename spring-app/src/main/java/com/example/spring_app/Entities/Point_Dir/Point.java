@@ -29,7 +29,7 @@ public class Point {
     @ManyToOne
     Category category;
 
-     @OneToMany(mappedBy = "point")
+    @OneToMany(mappedBy = "point")
     List<PointCategoryReport> scores;
 
     public Point() {

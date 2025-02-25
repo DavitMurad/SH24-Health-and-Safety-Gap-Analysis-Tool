@@ -1,5 +1,6 @@
 package com.example.spring_app;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -7,6 +8,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.CrudRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +27,8 @@ import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.example.spring_app.Entities.Point_Dir.Point;
+import com.example.spring_app.Entities.Point_Dir.PointRepository;
 import com.example.spring_app.Entities.Report_Dir.Report;
 import com.example.spring_app.Roles.Role;
 
@@ -59,6 +64,10 @@ public class SpringAppApplication {
     private CategoryRepository categoryRepository;
 
     @Autowired
+    private PointRepository pointRepository;
+
+
+    @Autowired
     private CompanyRepository companyRepository;
 
     @Autowired
@@ -70,6 +79,18 @@ public class SpringAppApplication {
 
     @PostConstruct
     public void init() {
+        categoryRepository.deleteById((long) 13);
+        categoryRepository.deleteById((long) 14);
+        categoryRepository.deleteById((long) 15);
+        categoryRepository.deleteById((long) 16);
+        categoryRepository.deleteById((long) 17);
+        categoryRepository.deleteById((long) 18);
+        categoryRepository.deleteById((long) 19);
+        categoryRepository.deleteById((long) 20);
+        categoryRepository.deleteById((long) 21);
+        categoryRepository.deleteById((long) 22);
+        categoryRepository.deleteById((long) 23);
+        categoryRepository.deleteById((long) 24);
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();

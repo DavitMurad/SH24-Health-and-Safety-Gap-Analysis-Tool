@@ -10,6 +10,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
@@ -75,4 +76,14 @@ public class Category {
     private String generateSlug(String name) {
         return name.toLowerCase().replaceAll("[^a-z0-9]+", "-");
     }
+
+    public List<Point> getQuestions() {
+        return questions;
+    }
+
+    public void setQuestions(List<Point> questions) {
+        this.questions = questions;
+    }
+
+    
 }
