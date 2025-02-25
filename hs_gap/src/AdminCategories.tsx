@@ -231,16 +231,16 @@ const AdminCategories: React.FC = () => {
 
   // Compute totals per rating type for the current category
   const ratingTotals: { [key: string]: number } = {
-    exceptional: 5,
-    good: 4,
-    basic: 3,
-    "needs-improvement": 2,
-    unsatisfactory: 1,
+    exceptional: 0,
+    good: 0,
+    basic: 0,
+    "needs-improvement": 0,
+    unsatisfactory: 0,
   };
   
 
   Object.values(currentRatings).forEach((rating) => {
-    ratingTotals[rating] += ratingValues[rating];
+    ratingTotals[rating] += 1;
   });
 
   const overallTotal = Object.values(currentRatings).reduce(

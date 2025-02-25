@@ -69,28 +69,13 @@ public class Client {
     private LocalDate addedDate;
 
     @Column(nullable = true)
-    private Boolean hasSummary = false;
+    private Boolean hasSummary;
 
-    public Role getRole() {
-        return role;
-    }
+    // NEW FIELD: rejectedAt to track when the client was rejected
+    @Column(nullable = true)
+    private Instant rejectedAt;
 
-    public void setRole(Role role) {
-        this.role = role;
-    }
-
-    public Client(String username, String password, String email, String phoneNumber, Company company) {
-        this.username = username;
-        this.password = password;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
-        this.company = company;
-    }
-
-    public Client() {
-        this.password = "";
-        this.hasSummary = false;
-    }
+    // Getters and Setters
 
     public Long getId() {
         return id;
@@ -115,7 +100,7 @@ public class Client {
     public String getEmail() {
         return email;
     }
-
+    
     public void setEmail(String email) {
         this.email = email;
     }
@@ -123,72 +108,110 @@ public class Client {
     public String getPhoneNumber() {
         return phoneNumber;
     }
-
+    
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
-
+    
     public Company getCompany() {
         return company;
     }
-
+    
     public void setCompany(Company company) {
         this.company = company;
     }
-
+    
     public String getPasswordSetupToken() {
         return passwordSetupToken;
     }
-
+    
     public void setPasswordSetupToken(String passwordSetupToken) {
         this.passwordSetupToken = passwordSetupToken;
     }
-
+    
     public Instant getTokenExpiration() {
         return tokenExpiration;
     }
-
+    
     public void setTokenExpiration(Instant tokenExpiration) {
         this.tokenExpiration = tokenExpiration;
     }
-
+    
     public String getResetToken() {
         return resetToken;
     }
-
+    
     public void setResetToken(String resetToken) {
         this.resetToken = resetToken;
     }
-
+    
     public boolean isVerified() {
         return verified;
     }
-
+    
     public void setVerified(boolean verified) {
         this.verified = verified;
     }
-
+    
     public String getVerificationToken() {
         return verificationToken;
     }
-
+    
     public void setVerificationToken(String verificationToken) {
         this.verificationToken = verificationToken;
     }
-
+    
     public boolean isApproved() {
         return approved;
     }
-
+    
     public void setApproved(boolean approved) {
         this.approved = approved;
     }
-
+    
     public LocalDate getAddedDate() {
         return addedDate;
     }
-
+    
     public void setAddedDate(LocalDate addedDate) {
         this.addedDate = addedDate;
+    }
+    
+    public Boolean getHasSummary() {
+        return hasSummary;
+    }
+    
+    public void setHasSummary(Boolean hasSummary) {
+        this.hasSummary = hasSummary;
+    }
+    
+    // Getter and Setter for rejectedAt
+    public Instant getRejectedAt() {
+        return rejectedAt;
+    }
+    
+    public void setRejectedAt(Instant rejectedAt) {
+        this.rejectedAt = rejectedAt;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+    
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public Client(String username, String password, String email, String phoneNumber, Company company) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.company = company;
+    }
+
+    public Client() {
+        this.password = "";
+        this.hasSummary = false;
     }
 }

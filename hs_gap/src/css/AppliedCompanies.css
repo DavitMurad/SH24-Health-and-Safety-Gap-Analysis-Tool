@@ -1,0 +1,188 @@
+/* Navbar Dropdown Styles */
+.dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  
+  .dropdown-btn {
+    background-color: #2aa9d7;
+    padding: 6px;
+    border: none;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    margin-right: 20px;
+    width: 200px; /* Adjusted width for username and icon */
+    border-radius: 25px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .user-icon-margin {
+    margin-right: 8px;
+  }
+  
+  .dropdown-btn:hover {
+    background-color: #2684b0;
+  }
+  
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: #f1f1f1;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+    border-radius: 25px;
+    left: 0;
+    top: 100%;
+  }
+  
+  .dropdown-content .dropdown-item {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    font-family: Montserrat, sans-serif;
+    background: none;
+    border: none;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+  }
+  
+  .dropdown-content .dropdown-item:hover {
+    background-color: #ddd;
+    border-radius: 25px;
+  }
+  
+  /* Show dropdown content on hover */
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  
+  /* Applied Companies Page Container */
+  .applied-companies-container {
+    padding: 20px 70px;
+    font-family: Montserrat, sans-serif;
+  }
+  
+  /* Company Card Styles */
+  .company-card {
+    border: 1px solid #ddd;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+    box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
+  }
+  
+  .company-card h3 {
+    margin-top: 0;
+    font-size: 24px;
+    color: #333;
+  }
+  
+  .company-card p {
+    margin: 5px 0;
+    color: #555;
+    font-size: 16px;
+  }
+  
+  /* Button styles for approve/reject actions */
+  .company-card button {
+    margin-right: 10px;
+    background-color: #2aa9d7;
+    color: #fff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    border: none;
+    border-radius: 25px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .company-card button:hover {
+    background-color: #2684b0;
+  }
+  
+  .company-card button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+  }
+  
+  /* Action Buttons Container */
+  .action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    justify-content: flex-end;  /* Align buttons to the right */
+  }
+  
+  /* Style for Rejected Applications Button */
+  .rejected-applications-btn {
+    background-color: #2aa9d7;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    transition: background-color 0.3s ease;
+  }
+  
+  .rejected-applications-btn:hover {
+    background-color: #2684b0;
+  }
+  
+  /* --- Popup Modal Styles --- */
+  
+  /* Overlay covering entire screen */
+  .popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+  }
+  
+  /* Popup content container */
+  .popup-content {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 20px 40px;
+    width: 60%;
+    max-width: 600px;
+    text-align: center;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .popup-content h3 {
+    margin-bottom: 20px;
+    font-family: Montserrat, sans-serif;
+  }
+  
+  /* Close button styling for popup */
+  .close-popup {
+    background-color: #2aa9d7;
+    color: #fff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    border-radius: 25px;
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .close-popup:hover {
+    background-color: #2684b0;
+  }
+  
