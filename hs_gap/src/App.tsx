@@ -23,6 +23,7 @@ import AppliedCompaniesPage from "./AppliedCompaniesPage";
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
+import ViewImprovementAction from "./ViewImprovementAction";
 
 
 
@@ -54,6 +55,7 @@ function AppComponent() {
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
         <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
         <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
+        <Route path="/view-improvement-action/:categoryName/:id" element={<ViewImprovementAction />} />
       </Routes>
     </Router>
   );
