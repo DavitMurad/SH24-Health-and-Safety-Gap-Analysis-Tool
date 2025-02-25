@@ -19,11 +19,12 @@ import SummaryPage from "./Component/SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import AppliedCompaniesPage from "./AppliedCompaniesPage";
-
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
 import ApplicationReject from "./ApplicationReject";
+import ViewImprovementAction from "./ViewImprovementAction";
+
 
 
 
@@ -56,6 +57,7 @@ function AppComponent() {
         <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
         <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
         <Route path = "/admin/rejected-applications" element = {<ApplicationReject/>}/>
+        <Route path="/view-improvement-action/:categoryName/:id" element={<ViewImprovementAction />} />
       </Routes>
     </Router>
   );
