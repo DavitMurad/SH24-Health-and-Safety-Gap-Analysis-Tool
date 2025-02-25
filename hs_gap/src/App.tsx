@@ -19,7 +19,6 @@ import SummaryPage from "./Component/SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import AppliedCompaniesPage from "./AppliedCompaniesPage";
-
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";

@@ -46,6 +46,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/client/approved").hasAuthority("ADMIN")
                         .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
+                        .requestMatchers("/api/evaluation/submit-evidence-by").hasAuthority("ADMIN")
+                        .requestMatchers("/api/evaluation/evidence**").hasAuthority("ADMIN")
 
 
                         .anyRequest().authenticated())

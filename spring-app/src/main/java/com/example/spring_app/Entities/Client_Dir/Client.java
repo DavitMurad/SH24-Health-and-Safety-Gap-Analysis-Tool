@@ -69,7 +69,7 @@ public class Client {
     private LocalDate addedDate;
 
     @Column(nullable = true)
-    private boolean hasSummary = false;
+    private Boolean hasSummary;
 
     public Role getRole() {
         return role;
@@ -89,6 +89,7 @@ public class Client {
 
     public Client() {
         this.password = "";
+        this.hasSummary = false;
     }
 
     public Long getId() {
