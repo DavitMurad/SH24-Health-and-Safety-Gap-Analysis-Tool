@@ -124,7 +124,9 @@ function CategoryPage() {
                 </Link>
               </div>
               <div className="client-rating-cell summary">
-                <button className="btn improvement-btn">View</button>
+              <Link to={`/view-improvement-action/${category?.slug}/${point.id}`} className="btn improvement-btn">
+                  View
+              </Link>
               </div>
             </div>
           ))}
