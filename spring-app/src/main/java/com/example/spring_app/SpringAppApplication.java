@@ -79,24 +79,80 @@ public class SpringAppApplication {
 
     @PostConstruct
     public void init() {
-        categoryRepository.deleteById((long) 13);
-        categoryRepository.deleteById((long) 14);
-        categoryRepository.deleteById((long) 15);
-        categoryRepository.deleteById((long) 16);
-        categoryRepository.deleteById((long) 17);
-        categoryRepository.deleteById((long) 18);
-        categoryRepository.deleteById((long) 19);
-        categoryRepository.deleteById((long) 20);
-        categoryRepository.deleteById((long) 21);
-        categoryRepository.deleteById((long) 22);
-        categoryRepository.deleteById((long) 23);
-        categoryRepository.deleteById((long) 24);
         if (categoryRepository.count() == 0) {
 
             Category Policy = new Category();
             Policy.setCategoryName("H&S Policy");
             Policy.setSlug("policy");
             categoryRepository.save(Policy);
+
+            if (pointRepository.count() == 0){
+                List<Point> policyPoints = new ArrayList<>();
+
+            Point p1 = new Point();
+            p1.setCategory(Policy);
+            p1.setTitle("1.1 The organisation has a valid written health and safety policy in place, signed within 12 months, and distributed to all employees.");
+            pointRepository.save(p1);
+            policyPoints.add(p1);
+            System.out.println("point saved");
+
+            Point p2 = new Point();
+            p2.setCategory(Policy);
+            p2.setTitle("1.2 The organisation understands its responsibilities for H&S towards employees, customers, visitors and members of the public.");
+            pointRepository.save(p2);
+            policyPoints.add(p2);
+
+            Point p3 = new Point();
+            p3.setCategory(Policy);
+            p3.setTitle("1.3 The organisation regards the health and safety of employees as an important business objective.");
+            pointRepository.save(p3);
+            policyPoints.add(p3);
+
+            Point p4 = new Point();
+            p4.setCategory(Policy);
+            p4.setTitle("1.4 The organisation is committed to continuous improvement in health and safety.");
+            pointRepository.save(p4);
+            policyPoints.add(p4);
+
+            Point p5 = new Point();
+            p5.setCategory(Policy);
+            p5.setTitle("1.5 A named Director or Senior Manager is given overall responsibility for implementing & reviewing the policy.");
+            pointRepository.save(p5);
+            policyPoints.add(p5);
+
+            Point p6 = new Point();
+            p6.setCategory(Policy);
+            p6.setTitle("1.6 The organisation commits to ensuring that all employees are competent to do their jobs safely.");
+            pointRepository.save(p6);
+            policyPoints.add(p6);
+
+            Point p7 = new Point();
+            p7.setCategory(Policy);
+            p7.setTitle("1.7 Employees and safety representatives are encouraged to be involved in the health and safety effort.");
+            pointRepository.save(p7);
+            policyPoints.add(p7);
+
+            Point p8 = new Point();
+            p8.setCategory(Policy);
+            p8.setTitle("1.8 Key persons responsible for health and safety are detailed in the policy documentation.");
+            pointRepository.save(p8);
+            policyPoints.add(p8);
+
+            Point p9 = new Point();
+            p9.setCategory(Policy);
+            p9.setTitle("1.9 The arrangements for managing health and safety in practice are documented in a management system.");
+            pointRepository.save(p9);
+            policyPoints.add(p9);
+
+            Point p10 = new Point();
+            p10.setCategory(Policy);
+            p10.setTitle("1.10 The organisation reviews its health and safety policy regularly and can demonstrate this.");
+            pointRepository.save(p10);
+            policyPoints.add(p10);
+
+            Policy.setQuestions(policyPoints);
+
+            }
 
             Category Management = new Category();
             Management.setCategoryName("H&S Management");
@@ -160,8 +216,11 @@ public class SpringAppApplication {
 
             CompanyReport cr = new CompanyReport(asda, 2025);
             cr.setReport(report);
-
         }
+
+        
+
+
     }
 
 

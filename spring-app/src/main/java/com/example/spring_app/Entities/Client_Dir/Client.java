@@ -85,7 +85,7 @@ public class Client {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.company = company;
-        this.hasSummary = false;
+        this.hasSummary = (Boolean) false;
     }
 
     public Client() {
@@ -196,7 +196,7 @@ public class Client {
         return hasSummary;
     }
 
-    public void setHasSummary(boolean hasSummary) {
+    public void setHasSummary(Boolean hasSummary) {
         this.hasSummary = hasSummary;
     }
 

@@ -133,10 +133,10 @@ public class PointController {
                 for (Point p: points){
                     System.out.println(p.getTitle());
                 }
-                //Point point = points.get(counter);
-                //System.out.println(point.getTitle());
-                //PointCategoryReportKey key = new PointCategoryReportKey(companyId, catId, reportId, point.getId(), adminId);
-                //pcrRepository.updateResult(key, resultInt);
+                Point point = points.get(counter);
+                System.out.println(point.getTitle());
+                PointCategoryReportKey key = new PointCategoryReportKey(companyId, catId, reportId, point.getId(), adminId);
+                pcrRepository.updateResult(key, resultInt);
             }
         }
         }
