@@ -3,32 +3,18 @@ package com.example.spring_app.Controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
+import org.springframework.web.bind.annotation.*;
 import com.example.spring_app.Email.EmailService;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
-
 import jakarta.mail.MessagingException;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
@@ -86,10 +72,6 @@ public class ClientController {
             return ResponseEntity.badRequest().body(Map.of("error", "Company name is required"));
         }
 
-        if (companyEmail == null || companyEmail.trim().isEmpty()) {
-            return ResponseEntity.badRequest().body(Map.of("error", "Company email is required"));
-        }
-
         Company company = companyRepository.findByName(companyName);
         if (company == null) {
             company = new Company();
@@ -124,7 +106,6 @@ public class ClientController {
             emailService.sendVerificationEmail(email, username, verificationToken);
         } catch (MessagingException e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send verification email");
-
         }
 
         return ResponseEntity.ok(Map.of(
@@ -169,32 +150,28 @@ public class ClientController {
                 .stream()
                 .filter(Client::isVerified)
                 .collect(Collectors.toList());
-
         return ResponseEntity.ok(appliedClients);
     }
 
     @PostMapping("/approve/{clientId}")
     public ResponseEntity<?> approveClient(@PathVariable Long clientId) {
-        Client client = clientRepository.findById(clientId).orElse(null);
-        if (client == null) {
+        Optional<Client> clientOpt = clientRepository.findById(clientId);
+        if (clientOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Client not found"));
         }
+        Client client = clientOpt.get();
 
         if (!client.isVerified()) {
             return ResponseEntity.badRequest().body(Map.of("error", "Client is not verified"));
         }
 
-        // if (client.getPassword() != "") {
-        // return ResponseEntity.badRequest().body(Map.of("error", "Client already has a
-        // password set"));
-        // }
-
         client.setApproved(true);
+        // Clear any rejection status if present
+        client.setRejectedAt(null);
 
         String token = UUID.randomUUID().toString();
         client.setPasswordSetupToken(token);
         client.setTokenExpiration(Instant.now().plus(Duration.ofHours(24)));
-
         clientRepository.save(client);
 
         try {
@@ -207,21 +184,22 @@ public class ClientController {
         return ResponseEntity.ok(Map.of("message", "Client approved and password setup email sent"));
     }
 
+    // UPDATED: Reject client by marking as rejected instead of deletion
     @PostMapping("/reject/{clientId}")
     public ResponseEntity<?> rejectClient(@PathVariable Long clientId) {
-        Optional<Client> clientOptional = clientRepository.findById(clientId);
-
-        if (clientOptional.isEmpty()) {
+        Optional<Client> clientOpt = clientRepository.findById(clientId);
+        if (clientOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
         }
+        Client client = clientOpt.get();
 
-        Client client = clientOptional.get();
+        // Instead of deleting, set the rejectedAt timestamp
+        client.setRejectedAt(Instant.now());
+        clientRepository.save(client);
 
         String clientEmail = client.getEmail();
         String clientName = client.getUsername();
         String companyName = client.getCompany().getName();
-
-        clientRepository.delete(client);
 
         try {
             emailService.sendRejectionEmail(clientEmail, clientName, companyName);
@@ -230,7 +208,34 @@ public class ClientController {
                     .body("Client rejected but failed to send rejection email.");
         }
 
-        return ResponseEntity.ok(Map.of("message", "Client rejected and removed successfully"));
+        return ResponseEntity.ok(Map.of("message", "Client rejected successfully"));
+    }
+
+    // NEW: Get all rejected clients (those with a non-null rejectedAt)
+    @GetMapping("/rejected")
+    public ResponseEntity<List<Client>> getRejectedClients() {
+        List<Client> rejectedClients = clientRepository.findAll()
+                .stream()
+                .filter(client -> client.getRejectedAt() != null)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(rejectedClients);
+    }
+
+    // NEW: Reinstate a rejected client (clear rejectedAt and reset approval status)
+    @PostMapping("/reinstate/{clientId}")
+    public ResponseEntity<?> reinstateClient(@PathVariable Long clientId) {
+        Optional<Client> clientOpt = clientRepository.findById(clientId);
+        if (clientOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
+        }
+        Client client = clientOpt.get();
+
+        client.setRejectedAt(null);
+        // Optionally reset approved flag so they appear in pending applications
+        client.setApproved(false);
+        clientRepository.save(client);
+
+        return ResponseEntity.ok(Map.of("message", "Client reinstated successfully"));
     }
 
     @GetMapping("/approved")
@@ -239,12 +244,10 @@ public class ClientController {
         List<Map<String, Object>> clientList = approvedClients.stream()
                 .map(client -> Map.of(
                         "id", client.getId(),
-                        "company", Map.of(
-                                "name", client.getCompany().getName()),
+                        "company", Map.of("name", client.getCompany().getName()),
                         "dateApproved", client.getAddedDate()))
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(clientList);
-
     }
 }

@@ -99,14 +99,15 @@ const AdminHomepage: React.FC = () => {
     navigate("/login", { replace: true });
   };
 
+  // Updated filtering: only return companies if query exactly matches the company name (case-insensitive)
   useEffect(() => {
     if (query.trim() === "") {
       setFilteredData([]);
       setListVisible(false);
       setAllCompaniesView(false);
     } else {
-      const results = companies.filter((company) =>
-        company.name.toLowerCase().includes(query.toLowerCase())
+      const results = companies.filter(
+        (company) => company.name.toLowerCase() === query.trim().toLowerCase()
       );
       setFilteredData(sortCompaniesByDate(results));
       setListVisible(true);
@@ -138,6 +139,7 @@ const AdminHomepage: React.FC = () => {
       setShowPopup(false);
     }
   };
+
   useEffect(() => {
     if (showPopup) {
       document.addEventListener("mousedown", handleOutsideClick);
@@ -178,7 +180,7 @@ const AdminHomepage: React.FC = () => {
           <input
             type="text"
             className="search-bar"
-            placeholder="Search company..."
+            placeholder="Search company by full name..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
