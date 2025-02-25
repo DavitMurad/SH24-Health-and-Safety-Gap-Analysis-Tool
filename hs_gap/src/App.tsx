@@ -53,6 +53,7 @@ function AppComponent() {
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
         <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
         <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
+        <Route path = "/Loader" element = {<UserGraphSummary/>}/>
       </Routes>
     </Router>
   );

@@ -1,0 +1,89 @@
+/* .loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    backdrop-filter: blur(5px); 
+  }
+  
+  .loader-logo {
+    width: 120px; 
+    height: 120px;
+    border-radius: 10px;
+    animation: spin 2s linear infinite; 
+
+  }
+  
+  .loading-text {
+    position: absolute;
+    bottom: 20px;
+    font-size: 1.5rem;
+    color: white;
+    font-weight: bold;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+
+  .loading-blur {
+    
+    pointer-events: none;
+  }
+   */
+   /* Full-screen transparent overlay */
+.loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: black;
+    opacity: 0.8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 999; /* Keep it above everything */
+    backdrop-filter: blur(5px); /* Add slight blur effect */
+  }
+  
+  /* Circular Spinner */
+  .spinner {
+    width: 50px;
+    height: 50px;
+    border: 5px solid rgba(255, 255, 255, 0.3); /* Light border */
+    border-top: 5px solid white; /* Highlighted top */
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  /* Loading Text */
+  .loading-text {
+    position: absolute;
+    bottom: 20px;
+    font-size: 1.5rem;
+    color: white;
+    font-weight: bold;
+  }
+  
+  /* Spinning animation */
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  /* Blur effect on page content when loading */
+  .loading-blur {
+    filter: blur(3px); /* Blur the content */
+    pointer-events: none; /* Prevent user interaction while loading */
+  }
+  
