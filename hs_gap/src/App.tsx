@@ -19,7 +19,6 @@ import SummaryPage from "./Component/SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import AppliedCompaniesPage from "./AppliedCompaniesPage";
-import AdminDecision from "./AdminDecisonPage";
 
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
@@ -42,7 +41,16 @@ function AppComponent() {
           path="/ImprovementDetailPage"
           element={<ImprovementDetailPage />}
         />
+        <Route path="/PieChart" element={<PieChart />} />
+        <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
+        <Route path="/NightingaleChart" element={<NightingaleChart />} />
+        <Route path="/password-setup" element={<PasswordSetup />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route
+          path="/admin/applied-companies"
+          element={<AppliedCompaniesPage />}
+        />
         <Route path="/PasswordSetup" element={<PasswordSetup />} />
         <Route path="/AdminCategories" element={<AdminCategories />} />
         <Route path="/SummaryPage/:year" element={<SummaryPage />} />
@@ -50,15 +58,7 @@ function AppComponent() {
           path="/view-evidence/:categoryName/:evaluationPointId"
           element={<ViewEvidence />}
         />
-        <Route
-          path="/ImprovementDetailPage"
-          element={<ImprovementDetailPage />}
-        />
-        <Route path="/PieChart" element={<PieChart />} />
-        <Route path="/DonutChart" element={<DonutChart />} />
-        <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
-        <Route path="/verify-email" element={<VerifyEmail />} />
         <Route
           path="/ClientSummaryPage/:categoryName"
           element={<CategoryImprovementDetail />}
