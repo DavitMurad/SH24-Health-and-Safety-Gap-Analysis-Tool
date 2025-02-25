@@ -16,7 +16,9 @@ const AdminHomepage: React.FC = () => {
   const [query, setQuery] = useState("");
   const [companies, setCompanies] = useState<Company[]>([]);
   const [filteredData, setFilteredData] = useState<Company[]>([]);
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   const [showPopup, setShowPopup] = useState(false);
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
@@ -24,7 +26,9 @@ const AdminHomepage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [listVisible, setListVisible] = useState(false);
   const navigate = useNavigate();
-  const [gapAnalysisCompanies, setGapAnalysisCompanies] = useState<Company[]>([]);
+  const [gapAnalysisCompanies, setGapAnalysisCompanies] = useState<Company[]>(
+    []
+  );
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,7 +42,9 @@ const AdminHomepage: React.FC = () => {
         const data: Company[] = await response.json();
         setCompanies(data);
         // Filter companies that do not have a summary
-        const companiesWithoutSummary = data.filter((company) => !company.hasSummary);
+        const companiesWithoutSummary = data.filter(
+          (company) => !company.hasSummary
+        );
         setGapAnalysisCompanies(companiesWithoutSummary);
       } catch (err) {
         setError((err as Error).message);
@@ -72,19 +78,6 @@ const AdminHomepage: React.FC = () => {
       sessionStorage.clear();
       navigate("/login", { replace: true });
     }
-
-    const fetchAppliedClientsCount = async () => {
-      try {
-        const response = await fetch("http://localhost:8080/api/client/applied");
-        if (!response.ok) throw new Error("Failed to fetch applied clients");
-        const data = await response.json();
-        setAppliedCount(data.length);
-      } catch (err) {
-        console.error("Failed to fetch applied clients count", err);
-      }
-    };
-
-    fetchAppliedClientsCount();
   }, [navigate]);
 
   const sortCompaniesByDate = (data: Company[]): Company[] => {
@@ -186,7 +179,10 @@ const AdminHomepage: React.FC = () => {
           />
         </div>
         <div style={{ position: "relative", display: "inline-block" }}>
-          <button className="btn new-summary" onClick={() => setShowPopup(true)}>
+          <button
+            className="btn new-summary"
+            onClick={() => setShowPopup(true)}
+          >
             New Summary +
           </button>
           {gapAnalysisCompanies.length > 0 && (
@@ -203,7 +199,9 @@ const AdminHomepage: React.FC = () => {
                 fontWeight: "bold",
               }}
             >
-              {gapAnalysisCompanies.length > 9 ? "9+" : gapAnalysisCompanies.length}
+              {gapAnalysisCompanies.length > 9
+                ? "9+"
+                : gapAnalysisCompanies.length}
             </span>
           )}
         </div>
@@ -261,7 +259,7 @@ const AdminHomepage: React.FC = () => {
           <p>Loading companies...</p>
         ) : error ? (
           <p>Error: {error}</p>
-        ) : (listVisible || allCompaniesView || filteredData.length > 0) ? (
+        ) : listVisible || allCompaniesView || filteredData.length > 0 ? (
           <>
             <ul className="company-list">
               {filteredData.map((company) => (
@@ -277,7 +275,9 @@ const AdminHomepage: React.FC = () => {
                 </li>
               ))}
             </ul>
-            {filteredData.length === 0 && query.trim() !== "" && <p>No results found.</p>}
+            {filteredData.length === 0 && query.trim() !== "" && (
+              <p>No results found.</p>
+            )}
           </>
         ) : null}
       </div>
@@ -306,7 +306,10 @@ const AdminHomepage: React.FC = () => {
             ) : (
               <p>No companies available for gap analysis.</p>
             )}
-            <button className="btn close-popup" onClick={() => setShowPopup(false)}>
+            <button
+              className="btn close-popup"
+              onClick={() => setShowPopup(false)}
+            >
               Close
             </button>
           </div>
