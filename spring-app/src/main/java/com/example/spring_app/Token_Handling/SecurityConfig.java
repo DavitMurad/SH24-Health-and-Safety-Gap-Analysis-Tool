@@ -18,40 +18,39 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter)
             throws Exception {
         http
-                .cors(cors -> cors.configurationSource(request -> {
-                    CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of("http://localhost:3000"));
-                    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-                    config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-                    config.setAllowCredentials(true);
-                    return config;
-                }))
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(
-                                "/api/auth/login",
-                                "/api/client/register",
-                                "/PastSummaries",
-                                "/client",
-                                "/admin",
-                                "/api/companies",
-                                "/api/auth/check-email",
-                                "/api/auth/setup-password",
-                                "/api/auth/generate-password-token",
-                                "/api/client/verify-email",
-                                "/api/client/applied",
-                                "/api/public/**")
-                        .permitAll()
-                        .requestMatchers("/api/categories/**").authenticated()
-                        .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
-                        .requestMatchers("/api/client/approved").hasAuthority("ADMIN")
-                        .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
-                        .requestMatchers("/api/evaluation/submit-evidence-by").hasAuthority("ADMIN")
-                        .requestMatchers("/api/evaluation/evidence**").hasAuthority("ADMIN")
-
-
-                        .anyRequest().authenticated())
-                .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
+            .cors(cors -> cors.configurationSource(request -> {
+                CorsConfiguration config = new CorsConfiguration();
+                config.setAllowedOrigins(List.of("http://localhost:3000"));
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+                config.setAllowCredentials(true);
+                return config;
+            }))
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers(
+                    "/api/auth/login",
+                    "/api/client/register",
+                    "/PastSummaries",
+                    "/client",
+                    "/admin",
+                    "/api/companies",
+                    "/api/auth/check-email",
+                    "/api/auth/setup-password",
+                    "/api/auth/generate-password-token",
+                    "/api/client/verify-email",
+                    "/api/client/applied",
+                    "/api/public/**"
+                ).permitAll()
+                .requestMatchers("/api/categories/**").authenticated()
+                .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
+                .requestMatchers("/api/client/approved").hasAuthority("ADMIN")
+                .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
+                // NEW: Only allow ADMIN to access rejected and reinstate endpoints.
+                .requestMatchers("/api/client/rejected", "/api/client/reinstate/**").hasAuthority("ADMIN")
+                .anyRequest().authenticated()
+            )
+            .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
