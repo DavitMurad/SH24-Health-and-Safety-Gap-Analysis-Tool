@@ -26,9 +26,7 @@ public class PointCategoryReportKey implements Serializable{
     Long adminId;
 
     public PointCategoryReportKey() {
-    }
-
-    
+    }    
 
     public PointCategoryReportKey(Long companyId, Long categoryId, Long reportId, Long pointId, Long adminId) {
         this.companyId = companyId;
@@ -88,8 +86,5 @@ public class PointCategoryReportKey implements Serializable{
             return false;
         return true;
     }
-    
-    
-
 
 }

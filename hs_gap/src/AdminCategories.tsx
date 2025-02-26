@@ -10,11 +10,6 @@ import EvaluationTable from "./Component/EvaluationTable";
 import { categories, evaluations } from "./data/evaluationData";
 import { List } from "echarts";
 
-interface User {
-  username: string;
-  email: string;
-  id: number;
-}
 
 interface Company {
   name: string,
@@ -34,6 +29,11 @@ export interface Category {
   categoryName: string;
   slug: string;
   questions: Array<Point>
+}
+export interface User {
+  username: string;
+  email: string;
+  id: number;
 }
 
 interface CompanyReport {
@@ -88,6 +88,15 @@ const AdminCategories: React.FC = () => {
   var  { userId, companySlug, reportId, catSlug } = useParams();
 
   useEffect(() => {
+    const storedUser = sessionStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
+      navigate("/login"); // Redirect to login if user is not found
+    }
+  }, [navigate]);
+
+  useEffect(() => {
       const token = sessionStorage.getItem("token");
       console.log("Token being sent:", token);
   
@@ -113,7 +122,6 @@ const AdminCategories: React.FC = () => {
         .catch((error) => console.error("Error fetching categories:", error));
     }, [sessionStorage.getItem("token")]); // Ensure updates on token change
 
-    //Get information from backend about the current category using the slug which has been passed as a parameter to this page
           useEffect(() => {
             console.log("Extracted slug:", catSlug);
             if (catSlug) {
@@ -124,7 +132,6 @@ const AdminCategories: React.FC = () => {
             }
           }, []); 
 
-          //get the company that this report is for
           useEffect(() => {
             console.log("Extracted slug:", companySlug);
             if (companySlug) {
@@ -278,15 +285,17 @@ const AdminCategories: React.FC = () => {
           currentCategory={currentCategory}
           onSelectCategory={setCurrentCategory}
         />
-        <EvaluationTable
-          currentCategory={currentCategory}
-          evaluationPoints={evaluationPoints}
-          ratingSelections={currentRatings}
-          onRatingChange={handleRatingChange}
-          ratingTotals={ratingTotals}
-          overallTotal={overallTotal}
-          submitChanges={submitChanges}
-        />
+      <EvaluationTable
+  currentCategory={currentCategory}
+  evaluationPoints={evaluationPoints}
+  ratingSelections={currentRatings}
+  onRatingChange={handleRatingChange}
+  ratingTotals={ratingTotals}
+  overallTotal={overallTotal}
+  submitChanges={submitChanges}
+  user={user} // Pass user
+  category={category} // Pass category
+/>
       </div>
     </>
   );

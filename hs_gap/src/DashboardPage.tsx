@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import Loader
 import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
@@ -18,6 +19,7 @@ function Dashboard() {
     null
   );
   const [cats, setCategories] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true); // ✅ Add loading state
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -54,6 +56,8 @@ function Dashboard() {
       return;
     }
 
+    setLoading(true); // ✅ Start loading
+
     fetch("http://localhost:8080/api/categories", {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -66,9 +70,15 @@ function Dashboard() {
         }
         return response.json();
       })
-      .then((data) => setCategories(data))
-      .catch((error) => console.error("Error fetching categories:", error));
-  }, [sessionStorage.getItem("token")]); // Ensure updates on token change
+      .then((data) => {
+        setCategories(data);
+        setLoading(false); // ✅ Stop loading
+      })
+      .catch((error) => {
+        console.error("Error fetching categories:", error);
+        setLoading(false);
+      });
+  }, []);
 
   // Slice categories into rows
   const row1 = cats.slice(0, 4);
@@ -83,83 +93,89 @@ function Dashboard() {
 
   return (
     <>
-      {/* Navbar */}
-      <div className="navbar">
-        <Navbar />
-        <div className="dropdown" style={{ marginLeft: "auto" }}>
-          <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
-            {user?.username || "Guest"}
-          </button>
-          <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
-            </Link>
-            <Link className="dropdown-item" to="/PastSummaries">
-              Past Summaries
-            </Link>
-            <button className="dropdown-item" onClick={handleLogout}>
-              Logout
+      {/* Show Loader while fetching */}
+      {loading && <Loader />}
+
+      {/* Add blur effect when loading */}
+      <div className={loading ? "loading-blur" : ""}>
+        {/* Navbar */}
+        <div className="navbar">
+          <Navbar />
+          <div className="dropdown" style={{ marginLeft: "auto" }}>
+            <button className="dropdown-btn">
+              <FaUserCircle size={20} className="user-icon-margin" />
+              {user?.username || "Guest"}
             </button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Welcome Message */}
-      <div className="welcome-heading">
-        Welcome to your dashboard, {user?.username || "Guest"}!
-      </div>
-      <div className="welcome-message">Click on a category to view results</div>
+        {/* Welcome Message */}
+        <div className="welcome-heading">
+          Welcome to your dashboard, {user?.username || "Guest"}!
+        </div>
+        <div className="welcome-message">Click on a category to view results</div>
 
-      {/* Category Buttons */}
-      {cats.length === 0 ? (
-        <p>No categories available</p>
-      ) : (
-        <>
-          <div className="row1">
-            {row1.map((cat, index) => (
-              <button
-                className="btn btn-primary"
-                key={index}
-                onClick={() => navigate(`/categories/${cat.slug}`)}
-              >
-                {cat.categoryName}
-              </button>
-            ))}
-          </div>
-          <div className="row2">
-            {row2.map((cat, index) => (
-              <button
-                className="btn btn-primary"
-                key={index}
-                onClick={() => navigate(`/categories/${cat.slug}`)}
-              >
-                {cat.categoryName}
-              </button>
-            ))}
-          </div>
-          <div className="row3">
-            {row3.map((cat, index) => (
-              <button
-                className="btn btn-primary"
-                key={index}
-                onClick={() => navigate(`/categories/${cat.slug}`)}
-              >
-                {cat.categoryName}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
+        {/* Category Buttons */}
+        {cats.length === 0 ? (
+          <p>No categories available</p>
+        ) : (
+          <>
+            <div className="row1">
+              {row1.map((cat, index) => (
+                <button
+                  className="btn btn-primary"
+                  key={index}
+                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                >
+                  {cat.categoryName}
+                </button>
+              ))}
+            </div>
+            <div className="row2">
+              {row2.map((cat, index) => (
+                <button
+                  className="btn btn-primary"
+                  key={index}
+                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                >
+                  {cat.categoryName}
+                </button>
+              ))}
+            </div>
+            <div className="row3">
+              {row3.map((cat, index) => (
+                <button
+                  className="btn btn-primary"
+                  key={index}
+                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                >
+                  {cat.categoryName}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
 
-      {/* Summary Options */}
-      <div className="summary-options">
-        <Link className="btn-summary" to="/ClientSummaryPage">
-          View Summary
-        </Link>
-        <Link className="btn-summary" to="#">
-          Download Summary
-        </Link>
+        {/* Summary Options */}
+        <div className="summary-options">
+          <Link className="btn-summary" to="/ClientSummaryPage">
+            View Summary
+          </Link>
+          <Link className="btn-summary" to="#">
+            Download Summary
+          </Link>
+        </div>
       </div>
     </>
   );

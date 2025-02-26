@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "./css/ApplicationPage.css";
 import Navbar from "./Component/Navbar";
 import { Link } from "react-router-dom";
+import Loader from "./Component/Loader";
 
 const ApplicationPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -9,6 +10,7 @@ const ApplicationPage: React.FC = () => {
   const [formErrors, setFormErrors] = useState<{ [key: string]: string }>({});
   const [duplicateEmailError, setDuplicateEmailError] = useState("");
   const [submittedData, setSubmittedData] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
 
   const industries = [
     "Technology (IT & Software)",
@@ -68,6 +70,7 @@ const ApplicationPage: React.FC = () => {
     event.preventDefault();
     setFormErrors({});
     setDuplicateEmailError("");
+    setLoading(true);
 
     const formData = {
       username: (document.getElementById("fullName") as HTMLInputElement)
@@ -148,6 +151,7 @@ const ApplicationPage: React.FC = () => {
 
   return (
     <>
+     {loading && <Loader />}
       <div className="navbar">
         <Navbar />
         <div className="d-flex">

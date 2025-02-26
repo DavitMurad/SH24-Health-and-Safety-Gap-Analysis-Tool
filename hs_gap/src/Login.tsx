@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./css/LoginPage.css";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // ✅ Import Loader
 import { Link, useNavigate } from "react-router-dom";
 
 const Login: React.FC = () => {
@@ -9,6 +10,7 @@ const Login: React.FC = () => {
     const [isModalOpen, setIsModalOpen] = useState(false); 
     const [errorMessage, setErrorMessage] = useState<string>(""); 
     const [username, setUsername] = useState<string>(""); 
+    const [loading, setLoading] = useState(false); // ✅ Add loading state
     const navigate = useNavigate();
     
     useEffect(() => {
@@ -19,29 +21,28 @@ const Login: React.FC = () => {
         }
     }, [navigate]); 
 
-
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-    
+        setLoading(true); // ✅ Start loading
+        setErrorMessage("");
+
         try {
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
-                
                 body: JSON.stringify({ email, password }),
             });
-    
+
             if (response.ok) {
                 const user = await response.json();
-                
                 sessionStorage.setItem("user", JSON.stringify(user));
                 sessionStorage.setItem("token", user.token);
 
                 setUsername(user.username);
                 setIsModalOpen(true);
-    
+
                 setTimeout(() => {
                     setIsModalOpen(false);
                     navigate(user.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
@@ -52,6 +53,8 @@ const Login: React.FC = () => {
         } catch (error) {
             console.error("Error during login:", error);
             setErrorMessage("Something went wrong. Please try again.");
+        } finally {
+            setLoading(false); // ✅ Stop loading
         }
     };
 
@@ -66,6 +69,8 @@ const Login: React.FC = () => {
 
     return (
         <>
+            {loading && <Loader />} {/* ✅ Show loader while logging in */}
+
             <div className="navbar">
                 <Navbar />
                 <div className="d-flex">
@@ -115,8 +120,8 @@ const Login: React.FC = () => {
                             </div>
 
                             <div className="login-text-center">
-                                <button type="submit" className="login-submit-button mt-4">
-                                    Login
+                                <button type="submit" className="login-submit-button mt-4" disabled={loading}>
+                                    {loading ? "Logging in..." : "Login"}
                                 </button>
                             </div>
                         </form>

@@ -75,7 +75,22 @@ public class Client {
     @Column(nullable = true)
     private Instant rejectedAt;
 
-    // Getters and Setters
+    public void setRole(Role role) {
+        this.role = role;
+    }
+
+    public Client(String username, String password, String email, String phoneNumber, Company company) {
+        this.username = username;
+        this.password = password;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
+        this.company = company;
+    }
+
+    public Client() {
+        this.password = "";
+        this.hasSummary = false;
+    }
 
     public Long getId() {
         return id;
