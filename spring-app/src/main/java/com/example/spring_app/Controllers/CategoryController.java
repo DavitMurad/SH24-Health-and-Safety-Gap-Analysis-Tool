@@ -84,6 +84,7 @@ public class CategoryController {
         return ResponseEntity.ok(categories);
     }
 
+    /* 
     @GetMapping("/{slug}")
     public ResponseEntity<?> findBySlug(@PathVariable String slug) {
         Category category = categoryRepository.findBySlug(slug);
@@ -91,6 +92,16 @@ public class CategoryController {
             return ResponseEntity.status(404).body("Category not found");
         }
         return ResponseEntity.ok(category);
+    }
+        */
+
+    @GetMapping("/{slug}")
+    public Category findBySlug(@PathVariable String slug) {
+        Category category = categoryRepository.findBySlug(slug);
+        if (category != null) {
+            return category;
+        }
+        return new Category();
     }
 
     @PostMapping("/add")

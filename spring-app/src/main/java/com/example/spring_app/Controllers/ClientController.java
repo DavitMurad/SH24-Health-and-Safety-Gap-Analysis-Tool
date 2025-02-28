@@ -151,6 +151,7 @@ public class ClientController {
 
         client.setVerified(true);
         client.setVerificationToken(token);
+        client.setHasSummary((Boolean) false);
         clientRepository.save(client);
 
         CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {

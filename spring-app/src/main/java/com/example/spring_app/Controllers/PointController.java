@@ -13,14 +13,21 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportRepository;
+import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
+import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
+import com.example.spring_app.Entities.Company_Dir.Company;
+import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
 
 import com.example.spring_app.Entities.Point_Dir.Point;
 import com.example.spring_app.Entities.Point_Dir.PointRepository;
+import com.example.spring_app.Entities.Report_Dir.ReportRepository;
+import com.example.spring_app.Entities.Report_Dir.Report;
+import com.example.spring_app.Controllers.CompanyController;
 
 import jakarta.annotation.PostConstruct;
 
@@ -45,6 +52,15 @@ public class PointController {
 
     @Autowired
     CategoryRepository catRepository;
+
+    @Autowired
+    AdminRepository adminRepository;
+
+    @Autowired 
+    CompanyRepository companyRepository;
+
+    @Autowired 
+    ReportRepository reportRepository;
 
     @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/{pointId}")
     int findScore(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable Long catId, @PathVariable Long pointId, @PathVariable int result){
@@ -97,7 +113,7 @@ public class PointController {
     }
 
     @PostMapping("/{adminId}/{companyId}/{reportId}/{catSlug}")
-    public void updateScores(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable String catSlug, @RequestBody Map<String, Map<String,String>> ratingSelections){
+    public void updateScores(@PathVariable Long adminId, @PathVariable Long companyId, @PathVariable Long reportId, @PathVariable String catSlug, @RequestBody Map<String, Map<String,String>> ratingSelections) throws Throwable{
         Map<String,Integer> scoreConversion = new HashMap<>();
         scoreConversion.put("exceptional",5);
         scoreConversion.put("good",4);
@@ -117,7 +133,6 @@ public class PointController {
         slugsMap.put("Risk Management Process", "riskmanagementprocess");
         slugsMap.put("H&S Audit & Inspection Process", "auditinspectionprocess");
         slugsMap.put("H&S Improvement Planning", "improvementprocess");
-        System.out.println(catRepository.count());
         for (Map.Entry<String,Map<String,String>> category: ratingSelections.entrySet()){
             Map<String,String> results = category.getValue();
             Category cat = catRepository.findBySlug(catSlug);
@@ -129,14 +144,34 @@ public class PointController {
             int counter = 0;
             for (Map.Entry<String,String> result: results.entrySet()){
                 Integer resultInt = scoreConversion.get(result.getValue());
-                //System.out.println(result.getKey());
-                for (Point p: points){
-                    System.out.println(p.getTitle());
-                }
                 Point point = points.get(counter);
                 System.out.println(point.getTitle());
+                System.out.println(resultInt);
                 PointCategoryReportKey key = new PointCategoryReportKey(companyId, catId, reportId, point.getId(), adminId);
+                System.out.println("created key");
+                if (pcrRepository.findById(key) == null){
+                    Company company = (Company) companyRepository.findById(companyId).orElseThrow(() -> new RuntimeException("Company not found"));
+                    Report report = (Report) reportRepository.findById(reportId).orElseThrow(() -> new RuntimeException("Report not found"));
+                    Admin admin = (Admin) adminRepository.findById(adminId).orElseThrow(() -> new RuntimeException("Admin not found"));
+                    System.out.println("here");
+                    PointCategoryReport pcr = new PointCategoryReport(company,report, cat, admin, point);
+                    System.out.println("created");
+                    pcr.setId(key);
+                    pcr.setAdmin(admin);
+                    pcr.setCategory(cat);
+                    pcr.setCompany(company);
+                    pcr.setReport(report);
+                    pcrRepository.save(pcr);
+                    System.out.println("Saved");
+                    pcrRepository.updateResult(key, resultInt);
+                    pcrRepository.save(pcr);
+                }
+                else{
+                System.out.println("else");
+                Optional obj = pcrRepository.findById(key);
                 pcrRepository.updateResult(key, resultInt);
+                pcrRepository.save((PointCategoryReport) obj.orElse(new PointCategoryReport()));
+            }
             }
         }
         }

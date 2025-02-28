@@ -192,8 +192,8 @@ public class Client {
         this.addedDate = addedDate;
     }
 
-    public boolean isHasSummary() {
-        return hasSummary;
+    public Boolean isHasSummary() {
+        return hasSummary != null ? hasSummary : false;
     }
 
     public void setHasSummary(Boolean hasSummary) {

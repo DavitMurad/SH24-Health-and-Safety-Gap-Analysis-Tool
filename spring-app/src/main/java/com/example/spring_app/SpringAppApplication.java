@@ -208,14 +208,6 @@ public class SpringAppApplication {
             Improvement.setCategoryName("H&S Improvement Plan");
             Improvement.setSlug("improvementplan");
             categoryRepository.save(Improvement);
-
-            Company asda = new Company("3 Halbeath Road", "asda","Asda", "Retail & E-commerce", "company@gmail.com");
-            companyRepository.save(asda);
-
-            Report report = new Report();
-
-            CompanyReport cr = new CompanyReport(asda, 2025);
-            cr.setReport(report);
         }
 
         

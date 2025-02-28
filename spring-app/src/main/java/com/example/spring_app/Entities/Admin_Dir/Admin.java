@@ -58,6 +58,59 @@ public class Admin {
         return role;
     }
 
+    
+
+
+
+
+    public List<Client> getClients() {
+        return clients;
+    }
+
+
+
+    public void setClients(List<Client> clients) {
+        this.clients = clients;
+    }
+
+
+
+
+
+
+    public List<CompanyReport> getMyReports() {
+        return myReports;
+    }
+
+
+
+
+
+
+    public void setMyReports(List<CompanyReport> myReports) {
+        this.myReports = myReports;
+    }
+
+
+
+
+
+
+    public List<PointCategoryReport> getScores() {
+        return scores;
+    }
+
+
+
+
+
+
+    public void setScores(List<PointCategoryReport> scores) {
+        this.scores = scores;
+    }
+
+
+
 
 
 
