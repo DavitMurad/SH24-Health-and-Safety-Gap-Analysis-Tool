@@ -15,13 +15,6 @@ const OverallHomepage: React.FC = () => {
     }
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    sessionStorage.clear();
-    navigate("/login", { replace: true });
-
-  };
-
   return (
     <>
       <div className="navbar">
@@ -45,12 +38,6 @@ const OverallHomepage: React.FC = () => {
           <Link className="btn apply-btn" to="/ApplicationPage" role="button">
             Apply
           </Link>
-          <button
-                className="btn btn-danger"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
         </div>
       </div>
       <div className="intro-company">
@@ -94,8 +81,13 @@ const OverallHomepage: React.FC = () => {
           </p>
         </span>
         <span className="gap-analysis-video">
-          <video width="550" controls>
-            <source src="#" type="#" />
+          <video
+            width="690"
+            controls
+            poster="../image/cover.png"
+            data-testid="homepage-video"
+          >
+            <source src="../image/GAP_Analysis_Video.mp4" type="video/mp4" />
             Your browser does not support the video tag.
           </video>
         </span>

@@ -86,12 +86,21 @@ const ClientSummaryPage: React.FC = () => {
       </div>
       <div className="summary-container">
         <div className="summary-header">
-          <div className="back-arr" onClick={() => navigate("/DashboardPage")}>
+          <div
+            className="back-arr"
+            data-testid="back-button"
+            onClick={() => navigate("/DashboardPage")}
+          >
             <FaArrowLeft />
           </div>
           <h2>Summary</h2>
           <button className="download-summary">Download Summary</button>
-          <button className="view-graph">View Graph</button>
+          <button
+            className="view-graph"
+            onClick={() => navigate("/UserGraphSummary")}
+          >
+            View Graph
+          </button>
         </div>
 
         {/* Table Format */}

@@ -19,12 +19,11 @@ import SummaryPage from "./Component/SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import AppliedCompaniesPage from "./AppliedCompaniesPage";
-
 import UserGraphSummary from "./UserGraphSummary";
 import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
-
-
+import ApplicationReject from "./ApplicationReject";
+import ViewImprovementAction from "./ViewImprovementAction";
 
 function AppComponent() {
   return (
@@ -39,21 +38,35 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
-        <Route path="/ImprovementDetailPage"element={<ImprovementDetailPage />}/>
+        <Route
+          path="/ImprovementDetailPage"
+          element={<ImprovementDetailPage />}
+        />
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/password-setup" element={<PasswordSetup />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route path="/admin/applied-companies" element={<AppliedCompaniesPage />} />
-        <Route path="/PasswordSetup" element = {<PasswordSetup/>} />
-        <Route path = "/AdminCategories" element = {<AdminCategories/>} />
-        <Route path = "/SummaryPage/:year" element = {<SummaryPage/>} />
-        <Route path="/view-evidence/:categoryName/:evaluationPointId" element={<ViewEvidence />} />
+        <Route
+          path="/admin/applied-companies"
+          element={<AppliedCompaniesPage />}
+        />
+        <Route path="/PasswordSetup" element={<PasswordSetup />} />
+        <Route path="/AdminCategories" element={<AdminCategories />} />
+        <Route path="/SummaryPage/:year" element={<SummaryPage />} />
+        <Route
+          path="/view-evidence/:categoryName/:evaluationPointId"
+          element={<ViewEvidence />}
+        />
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
         <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
         <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
+
+        <Route path = "/Loader" element = {<UserGraphSummary/>}/>
+
+        <Route path = "/admin/rejected-applications" element = {<ApplicationReject/>}/>
+        <Route path="/view-improvement-action/:categoryName/:id" element={<ViewImprovementAction />} />
       </Routes>
     </Router>
   );

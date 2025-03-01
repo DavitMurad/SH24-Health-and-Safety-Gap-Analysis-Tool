@@ -238,7 +238,7 @@ const AdminSummaryPage: React.FC = () => {
         <>
           <h3 className="graph-title">Scores Breakdown</h3>
           <div className="chart-container">
-          <PieChart width={1000} height={400} data={complianceLevelData} />
+          {/* <PieChart width={1000} height={400} data={complianceLevelData} /> */}
           </div>
         </>
       );

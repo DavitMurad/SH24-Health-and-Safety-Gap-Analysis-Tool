@@ -61,14 +61,20 @@ public class CompanyReportController {
         return ResponseEntity.ok(report);
     }
 
-    /* 
-    @PostMapping("/newReport/{companyId}")
-    public void newReport(@RequestBody Long companyId){
+    @PostMapping("{adminId}/newReport")
+    public ResponseEntity<?> createNewReport(@RequestBody Long companyId, @PathVariable Long adminId){
         java.util.Optional company = companyRepository.findById(companyId);
-        //reportRepository.save(report);
-        //@SuppressWarnings("unchecked")
-        CompanyReport cr = new CompanyReport((Company) company.orElse(new Company()), Year.now().getValue());
-        companyReportRepository.save(cr);
+        if (companyReportRepository.findByCompanyIdAndYear(companyId, (Integer) Year.now().getValue()) == null){
+            Report report = new Report();
+            reportRepository.save(report);
+            CompanyReport cr = new CompanyReport((Company) company.orElse(new Company()), Year.now().getValue());
+            CompanyReport savedCr = companyReportRepository.save(cr);
+            return ResponseEntity.status(HttpStatus.CREATED).body(savedCr);
+        }
+        else{
+            CompanyReport cr = companyReportRepository.findByCompanyIdAndYear(companyId, (Integer) Year.now().getValue());
+            return ResponseEntity.status(HttpStatus.CREATED).body(cr);
+        }
     }
     */
 

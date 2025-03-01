@@ -10,11 +10,6 @@ import EvaluationTable from "./Component/EvaluationTable";
 import { categories, evaluations } from "./data/evaluationData";
 import { List } from "echarts";
 
-interface User {
-  username: string;
-  email: string;
-  id: number;
-}
 
 interface Company {
   name: string,
@@ -34,6 +29,11 @@ export interface Category {
   categoryName: string;
   slug: string;
   questions: Array<Point>
+}
+export interface User {
+  username: string;
+  email: string;
+  id: number;
 }
 
 interface CompanyReport {
@@ -104,6 +104,16 @@ const AdminCategories: React.FC = () => {
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
+    const storedUser = sessionStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
+      navigate("/login"); // Redirect to login if user is not found
+    }
+  }, [navigate]);
+
+  useEffect(() => {
+      const token = sessionStorage.getItem("token");
       console.log("Token being sent:", token);
   
       if (!token) {
@@ -143,6 +153,20 @@ const AdminCategories: React.FC = () => {
                   "Content-Type": "application/json",
                 },
               })
+          useEffect(() => {
+            console.log("Extracted slug:", catSlug);
+            if (catSlug) {
+              fetch(`http://localhost:8080/api/categories/${catSlug}`)
+                .then(response => response.json())
+                .then(data => setCategory(data))
+                .catch(error => console.error('Error fetching category:', error));
+            }
+          }, []); 
+
+          useEffect(() => {
+            console.log("Extracted slug:", companySlug);
+            if (companySlug) {
+              fetch(`http://localhost:8080/api/companies/${companySlug}`)
                 .then(response => response.json())
                 .then(data => setCompany(data))
                 .catch(error => console.error('Error fetching company:', error));
@@ -306,16 +330,16 @@ useEffect(() => {
 
   // Compute totals per rating type for the current category
   const ratingTotals: { [key: string]: number } = {
-    exceptional: 5,
-    good: 4,
-    basic: 3,
-    "needs-improvement": 2,
-    unsatisfactory: 1,
+    exceptional: 0,
+    good: 0,
+    basic: 0,
+    "needs-improvement": 0,
+    unsatisfactory: 0,
   };
   
 
   Object.values(currentRatings).forEach((rating) => {
-    ratingTotals[rating] += ratingValues[rating];
+    ratingTotals[rating] += 1;
   });
 
   const overallTotal = Object.values(currentRatings).reduce(
@@ -353,15 +377,17 @@ useEffect(() => {
           currentCategory={currentCategory}
           onSelectCategory={setCurrentCategory}
         />
-        <EvaluationTable
-          currentCategory={currentCategory}
-          evaluationPoints={evaluationPoints}
-          ratingSelections={currentRatings}
-          onRatingChange={handleRatingChange}
-          ratingTotals={ratingTotals}
-          overallTotal={overallTotal}
-          submitChanges={submitChanges}
-        />
+      <EvaluationTable
+  currentCategory={currentCategory}
+  evaluationPoints={evaluationPoints}
+  ratingSelections={currentRatings}
+  onRatingChange={handleRatingChange}
+  ratingTotals={ratingTotals}
+  overallTotal={overallTotal}
+  submitChanges={submitChanges}
+  user={user} // Pass user
+  category={category} // Pass category
+/>
       </div>
     </>
   );

@@ -3,15 +3,18 @@ import React from "react";
 import { EvaluationPoint } from "../data/evaluationData";
 import "../css/AdminCategories.css";
 import { Link } from "react-router-dom";
+import { Category, User } from "../AdminCategories";
 
 interface EvaluationTableProps {
-  currentCategory: string;  
-  evaluationPoints: EvaluationPoint[];  
-  ratingSelections: { [rowId: string]: string };  
-  onRatingChange: (rowId: string, rating: string) => void;  
-  ratingTotals: { [key: string]: number };  
+  currentCategory: string;
+  evaluationPoints: EvaluationPoint[];
+  ratingSelections: { [rowId: string]: string };
+  onRatingChange: (rowId: string, rating: string) => void;
+  ratingTotals: { [key: string]: number };
   overallTotal: number;
   submitChanges: () => void;
+  user: User | null;  // Add user prop
+  category: Category | null;  // Add category prop
 }
 
 const EvaluationTable: React.FC<EvaluationTableProps> = ({
@@ -21,7 +24,9 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   onRatingChange,
   ratingTotals,
   overallTotal,
-  submitChanges
+  submitChanges,
+  user,  // Now available
+  category  // Now available
 }) => {
   return (
     <div className="admin-categories-right">
@@ -105,17 +110,19 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
 
           {/* Update: Use Link to navigate to /submitEvidence with state */}
           <div className="rating-cell evidence">
-            <Link
-              to="/submitEvidence"
-              state={{
-                categoryName: currentCategory,
-                evaluationPointIndex: row.id,
-              }}
-              className="evidence-link"
-            >
-              Submit Evidence
-            </Link>
-          </div>
+  <Link
+    to="/submitEvidence"
+    state={{
+      clientId: user?.id,
+      categoryId: category?.id,
+      pointId: row.id,
+      categoryName: category?.categoryName
+    }}
+    className="evidence-link"
+  >
+    Submit Evidence
+  </Link>
+</div>
 
           <div className="rating-cell summary">
             <Link

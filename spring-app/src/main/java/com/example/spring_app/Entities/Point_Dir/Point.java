@@ -32,7 +32,13 @@ public class Point {
     @OneToMany(mappedBy = "point")
     List<PointCategoryReport> scores;
 
+    
+
     public Point() {
+    }
+
+    public Point(Long id) {
+        this.id = id;
     }
 
     public Long getId() {
@@ -50,8 +56,6 @@ public class Point {
     public void setScores(List<PointCategoryReport> scores) {
         this.scores = scores;
     }
-
-    
 
     public Category getCategory() {
         return category;
@@ -74,7 +78,4 @@ public class Point {
     public void setTitle(String title) {
         this.title = title;
     }
-
-    
-    
 }
