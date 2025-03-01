@@ -96,6 +96,7 @@ public class ClientController {
         client.setVerificationToken(verificationToken);
         client.setVerified(false);
         client.setAddedDate(LocalDate.now());
+        client.setHasSummary(false);
         clientRepository.save(client);
 
         System.out.println("➡️ Client Email: " + email);
@@ -131,6 +132,7 @@ public class ClientController {
 
         client.setVerified(true);
         client.setVerificationToken(token);
+        client.setHasSummary((Boolean) false);
         clientRepository.save(client);
 
         CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {

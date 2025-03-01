@@ -11,3 +11,4 @@ public interface CompanyReportRepository extends JpaRepository<CompanyReport, Co
 
     CompanyReport findByCompanyIdAndYear(Long companyId, int year);
 }
+
