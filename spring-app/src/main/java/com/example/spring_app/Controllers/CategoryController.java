@@ -10,12 +10,15 @@ import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
+import com.example.spring_app.Entities.Point_Dir.Point;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -112,13 +115,32 @@ public class CategoryController {
         Category savedCategory = categoryRepository.save(category);
         return ResponseEntity.ok(savedCategory);
     }
-    // @DeleteMapping("/{id}")
-    // public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
-    //     if (!categoryRepository.existsById(id)) {
-    //         return ResponseEntity.status(404).body("Category not found");
-    //     }
-    //     categoryRepository.deleteById(id);
-    //     return ResponseEntity.ok("Category deleted successfully");
-    // }
+
+    @GetMapping("/all")
+public ResponseEntity<?> getAllCategoriesWithPoints() {
+    List<Category> categories = categoryRepository.findAll();
+    
+    if (categories.isEmpty()) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No categories found.");
+    }
+
+    Map<String, List<Map<String, Object>>> categoryMap = new HashMap<>();
+
+    for (Category category : categories) {
+        Hibernate.initialize(category.getQuestions()); // ✅ Ensure lazy-loaded questions are initialized
+
+        List<Map<String, Object>> pointsList = new ArrayList<>();
+        for (Point point : category.getQuestions()) {
+            pointsList.add(Map.of(
+                "id", point.getId(),
+                "title", point.getTitle()
+            ));
+        }
+
+        categoryMap.put(category.getCategoryName(), pointsList);
+    }
+
+    return ResponseEntity.ok(categoryMap);
+}
 
 }

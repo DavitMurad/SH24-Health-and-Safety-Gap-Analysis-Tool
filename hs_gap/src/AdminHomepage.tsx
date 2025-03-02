@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminHomepage.css";
 import { StringLiteral } from "typescript";
@@ -31,9 +31,9 @@ const AdminHomepage: React.FC = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [filteredData, setFilteredData] = useState<Company[]>([]);
   const [user, setUser] = useState<{ id:number; username: string; role: string } | null>(null);
-  const [user, setUser] = useState<{ username: string; role: string } | null>(
-    null
-  );
+  // const [user, setUser] = useState<{ username: string; role: string } | null>(
+  //   null
+  // );
   const [showPopup, setShowPopup] = useState(false);
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
@@ -47,6 +47,12 @@ const AdminHomepage: React.FC = () => {
   const popupRef = useRef<HTMLDivElement>(null);
   const [companyReport, setCompanyReport] = useState<CompanyReport | null>(null);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null); 
+
+const { companyName } = useParams();
+const location = useLocation();
+const { companyId, reportId } = location.state || {};
+
+
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -139,60 +145,70 @@ const AdminHomepage: React.FC = () => {
     setListVisible(false);
   };
 
-  //helper function to send data to create a report
-  const createOrFetchCompanyReport = async (company: Company) => {
+  const createOrFetchCompanyReport = async (company: Company): Promise<CompanyReport | null> => {
     const token = sessionStorage.getItem("token");
-    console.log("Token being sent:", token);
-
+  
     if (!token) {
-      console.error("No token found in session storage");
-      return;
+      console.error("❌ No token found in session storage");
+      return null;
     }
-    try{
-    let companyId = company.id;
-    console.log(companyId);
-    console.log(typeof(companyId));
-    const response = fetch("http://localhost:8080/api/companyreports/newReport", {
-      method: "POST",
-      headers: {
+  
+    try {
+      let companyId = company.id;
+  
+      console.log(`📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`);
+  
+      const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
+        method: "POST",
+        headers: {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
-      },
-      
-      body: JSON.stringify( {"cid":companyId, "user": user?.id}),
-    
-  });
-  if ((await response).ok){
-    console.log(response);
-    let companyReport = (await response).json();
-    return companyReport as unknown as CompanyReport;
-  }
-  else{
-    console.log("Error creating companyreport")
-  }
-
-  }
-
-  catch{
-    alert("Something went wrong. Please try again.");
-    return null
-  }
-  }
-
-  //this takes you to the relevant admin categories page or creates a new report
-  const handleCompanySelect = async (company: Company) =>{
-    setShowPopup(false);
-    const cr = createOrFetchCompanyReport(company);
-    if(cr != null){
-      console.log(cr);
-        let companyId = (await cr)?.company.id;
-        let reportId = (await cr)?.report.id;
-        navigate("/AdminCategories", { state: { companyId, reportId } });
-    }
-    else{
-      alert("Something went wrong")
+        },
+        body: JSON.stringify({ cid: companyId, user: user?.id }),
+      });
+  
+      console.log("🔄 API Response Status:", response.status);
+  
+      if (!response.ok) {
+        const errorText = await response.text(); // Read response error message
+        console.error(`❌ Failed to create report: ${response.status} - ${errorText}`);
+        alert(`Failed to create report: ${errorText}`);
+        return null;
+      }
+  
+      const companyReport = await response.json();
+      console.log("✅ Successfully created report:", companyReport);
+      return companyReport;
+    } catch (error) {
+      console.error("❌ Error creating company report:", error);
+      alert("Something went wrong. Please try again.");
+      return null;
     }
   };
+  
+
+  const handleCompanySelect = async (company: Company) => {
+    setShowPopup(false);
+    
+    try {
+      const cr = await createOrFetchCompanyReport(company); 
+  
+      if (cr) {
+        console.log("Company Report Data:", cr);
+        let companyId = cr.company.id;
+        let reportId = cr.report.id;
+        
+        const encodedCompanyName = encodeURIComponent(company.name);
+        navigate(`/AdminCategories/company/${encodedCompanyName}`, { state: { companyId: company.id, reportId } });
+      } else {
+        alert("Something went wrong while fetching the report.");
+      }
+    } catch (error) {
+      console.error("Error selecting company:", error);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+  
 
   const handleOutsideClick = (e: MouseEvent) => {
     if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
@@ -208,6 +224,8 @@ const AdminHomepage: React.FC = () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, [showPopup]);
+
+
 
   return (
     <>

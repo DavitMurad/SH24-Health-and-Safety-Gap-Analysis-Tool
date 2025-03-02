@@ -1,12 +1,17 @@
 package com.example.spring_app.Entities.Category_Dir;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.Point_Dir.Point;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -14,6 +19,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL) 
 public class Category {
 
     @Id
@@ -24,10 +31,12 @@ public class Category {
     private String slug;
 
     @OneToMany(mappedBy = "category")
+
     List<CategoryReport> scores;
 
-    @OneToMany(mappedBy = "category")
-    List<Point> questions;
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties("category")
+    private List<Point> questions = new ArrayList<>();
 
     @OneToMany(mappedBy = "category")
     List<PointCategoryReport> questionsScores;

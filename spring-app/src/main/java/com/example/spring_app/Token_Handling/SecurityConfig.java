@@ -40,18 +40,30 @@ public class SecurityConfig {
                     "/api/auth/generate-password-token",
                     "/api/client/verify-email",
                     "/api/client/applied",
-                    "/api/public/**"
+                    "/api/public/**",
+                    "/api/companies/find/**",
+                    "/api/categories/**",
+                    "api/point/{companyId}/scores"
+                   
                 ).permitAll()
-                .requestMatchers("/api/categories/**").authenticated()
-                .requestMatchers("/api/client/approve/**").hasAuthority("ADMIN")
-                .requestMatchers("/api/client/approved").hasAuthority("ADMIN")
-                .requestMatchers("/api/client/reject/**").hasAuthority("ADMIN")
-                // NEW: Only allow ADMIN to access rejected and reinstate endpoints.
-                .requestMatchers("/api/client/rejected", "/api/client/reinstate/**").hasAuthority("ADMIN")
+    
+                .requestMatchers(
+                    "/api/client/approve/**",
+                    "/api/client/approved",
+                    "/api/client/reject/**",
+                    "/api/client/rejected",
+                    "/api/client/reinstate/**"
+                ).hasAuthority("ADMIN")
+    
+                .requestMatchers("/api/point/{adminId}/{companyId}/{reportId}/{categoryId}/submit").hasAuthority("ADMIN")
+                // .requestMatchers("/api/point/**").hasAuthority("ADMIN")
+                
+    
+                // ALL OTHER ROUTES REQUIRE AUTHENTICATION
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
-
+    
         return http.build();
     }
 

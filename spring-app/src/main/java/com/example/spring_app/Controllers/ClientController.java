@@ -9,6 +9,8 @@ import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import jakarta.mail.MessagingException;
 
 import java.time.Duration;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/client")
 @CrossOrigin(origins = "http://localhost:3000")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ClientController {
 
     @Autowired
@@ -83,6 +86,9 @@ public class ClientController {
             company.setIndustry(companyIndustry);
             companyRepository.save(company);
         }
+
+        System.out.println("✅ Registered Company ID: " + company.getId());
+
 
         String setupToken = UUID.randomUUID().toString();
         String verificationToken = UUID.randomUUID().toString();
