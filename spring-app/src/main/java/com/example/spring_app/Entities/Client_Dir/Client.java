@@ -69,7 +69,7 @@ public class Client {
     private LocalDate addedDate;
 
     @Column(nullable = true)
-    private Boolean hasSummary;
+    private Boolean hasSummary = false;
 
     // NEW FIELD: rejectedAt to track when the client was rejected
     @Column(nullable = true)
@@ -85,6 +85,7 @@ public class Client {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.company = company;
+        this.hasSummary = (Boolean) false;
     }
 
     public Client() {
@@ -213,20 +214,4 @@ public class Client {
         return role;
     }
     
-    public void setRole(Role role) {
-        this.role = role;
-    }
-
-    public Client(String username, String password, String email, String phoneNumber, Company company) {
-        this.username = username;
-        this.password = password;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
-        this.company = company;
-    }
-
-    public Client() {
-        this.password = "";
-        this.hasSummary = false;
-    }
 }

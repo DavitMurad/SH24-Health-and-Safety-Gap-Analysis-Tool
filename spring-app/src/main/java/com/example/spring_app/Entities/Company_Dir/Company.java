@@ -10,11 +10,16 @@ import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -23,6 +28,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "employees", "pastReports", "scores"}) // Prevent infinite recursion
 public class Company {
 
     @Id
@@ -33,14 +39,10 @@ public class Company {
     private String name;
     @Column(nullable = false)
     private String address;
-   
     private String website;
     private String slug;
-
     @Column(nullable = false)
     private String industry;
-
-
     @Column(nullable = false, unique = true)
     private String companyEmail;
 
@@ -48,15 +50,17 @@ public class Company {
     @JsonIgnoreProperties("company")
     private List<Client> employees = new ArrayList<>();
 
-    //This is a list of previous report the compnay has received
     @OneToMany(mappedBy = "company")
-    List<CompanyReport> pastReports;
+    @JsonIgnoreProperties("company")
+    private List<CompanyReport> pastReports;
 
     @OneToMany(mappedBy = "company")
-    List<CategoryReport> scores;
+    @JsonIgnoreProperties("company")
+    private List<CategoryReport> scores;
 
-    @OneToMany(mappedBy = "company")
-    List<PointCategoryReport> questionsScores;
+    @OneToMany(mappedBy = "company", fetch = FetchType.LAZY)
+    @JsonIgnore // Prevent JSON serialization issue
+    private List<PointCategoryReport> questionsScores;
 
     public Company() {
     }
@@ -110,6 +114,7 @@ public class Company {
         this.employees = employees;
     }
 
+     @JsonProperty("id")
     public Long getId() {
         return companyId;
     }

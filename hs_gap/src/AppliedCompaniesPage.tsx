@@ -11,6 +11,7 @@ interface Client {
   email: string;
   phoneNumber: string;
   approved: boolean;
+  hasSummary: boolean;
   company: {
     name: string;
     address: string;
