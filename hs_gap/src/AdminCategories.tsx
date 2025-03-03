@@ -10,25 +10,22 @@ import EvaluationTable from "./Component/EvaluationTable";
 import { categories, evaluations } from "./data/evaluationData";
 import { List } from "echarts";
 
-
 interface Company {
-  name: string,
-  slug: string,
-  id: number,
-
+  name: string;
+  slug: string;
+  id: number;
 }
 
 interface Report {
-  title: string,
-  id: number,
-
+  title: string;
+  id: number;
 }
 
 export interface Category {
   id: number;
   categoryName: string;
   slug: string;
-  questions: Array<Point>
+  questions: Array<Point>;
 }
 export interface User {
   username: string;
@@ -37,21 +34,21 @@ export interface User {
 }
 
 interface CompanyReport {
-  company: Company,
-  report: Report,
-  slug: string,
-};
-
-interface CategoryReport {
-  company: Company,
-  report: Report,
-  category: Category,
-  score: number,
+  company: Company;
+  report: Report;
+  slug: string;
 }
 
-export interface Point{
-  title: string,
-  id: number
+interface CategoryReport {
+  company: Company;
+  report: Report;
+  category: Category;
+  score: number;
+}
+
+export interface Point {
+  title: string;
+  id: number;
 }
 
 const ratingValues: { [key: string]: number } = {
@@ -77,7 +74,9 @@ const AdminCategories: React.FC = () => {
   const [company, setCompany] = useState<Company | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [point, setPoint] = useState<Point | null>(null);
-  const [categoryReport, setCategoryReport] = useState<CategoryReport | null>(null);
+  const [categoryReport, setCategoryReport] = useState<CategoryReport | null>(
+    null
+  );
   const [cats, setCategories] = useState<Category[]>([]);
   const [questions, setQuestions] = useState<Point[]>([]);
   const [score, setScore] = useState<number>(0);
@@ -85,7 +84,7 @@ const AdminCategories: React.FC = () => {
   const [category, setCategory] = useState<Category | null>(null);
   const [currentCategory, setCurrentCategory] = useState<string>("H&S Policy");
 
-  var  { userId, companySlug, reportId, catSlug } = useParams();
+  var { userId, companySlug, reportId, catSlug } = useParams();
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
@@ -97,81 +96,83 @@ const AdminCategories: React.FC = () => {
   }, [navigate]);
 
   useEffect(() => {
-      const token = sessionStorage.getItem("token");
-      console.log("Token being sent:", token);
-  
-      if (!token) {
-        console.error("No token found in session storage");
-        return;
-      }
+    const token = sessionStorage.getItem("token");
+    console.log("Token being sent:", token);
 
-      //Get list of all categories from backend
-      fetch("http://localhost:8080/api/categories", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+    if (!token) {
+      console.error("No token found in session storage");
+      return;
+    }
+
+    //Get list of all categories from backend
+    fetch("http://localhost:8080/api/categories", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        return response.json();
       })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
-          return response.json();
-        })
-        .then((data) => setCategories(data))
-        .catch((error) => console.error("Error fetching categories:", error));
-    }, [sessionStorage.getItem("token")]); // Ensure updates on token change
+      .then((data) => setCategories(data))
+      .catch((error) => console.error("Error fetching categories:", error));
+  }, [sessionStorage.getItem("token")]); // Ensure updates on token change
 
-          useEffect(() => {
-            console.log("Extracted slug:", catSlug);
-            if (catSlug) {
-              fetch(`http://localhost:8080/api/categories/${catSlug}`)
-                .then(response => response.json())
-                .then(data => setCategory(data))
-                .catch(error => console.error('Error fetching category:', error));
-            }
-          }, []); 
+  useEffect(() => {
+    console.log("Extracted slug:", catSlug);
+    if (catSlug) {
+      fetch(`http://localhost:8080/api/categories/${catSlug}`)
+        .then((response) => response.json())
+        .then((data) => setCategory(data))
+        .catch((error) => console.error("Error fetching category:", error));
+    }
+  }, []);
 
-          useEffect(() => {
-            console.log("Extracted slug:", companySlug);
-            if (companySlug) {
-              fetch(`http://localhost:8080/api/companies/${companySlug}`)
-                .then(response => response.json())
-                .then(data => setCompany(data))
-                .catch(error => console.error('Error fetching company:', error));
-            }
-          }, []); 
+  useEffect(() => {
+    console.log("Extracted slug:", companySlug);
+    if (companySlug) {
+      fetch(`http://localhost:8080/api/companies/${companySlug}`)
+        .then((response) => response.json())
+        .then((data) => setCompany(data))
+        .catch((error) => console.error("Error fetching company:", error));
+    }
+  }, []);
 
-          //get the report that this is for
-          useEffect(() => {
-            console.log("Extracted slug:", reportId);
-            if (reportId) {
-              fetch(`http://localhost:8080/api/reports/${reportId}`)
-                .then(response => response.json())
-                .then(data => setReport(data))
-                .catch(error => console.error('Error fetching report:', error));
-            }
-          }, []); 
-          
-          //Gets the list of associated questions for this category
-          useEffect(() => {
-            console.log("Extracted slug:", category?.id);
-            if (category?.id) {
-              fetch(`http://localhost:8080/api/categories/${category?.id}/questions`)
-                .then(response => response.json())
-                .then(data => setQuestions(data))
-                .catch(error => console.error('Error fetching category:', error));
-            }
-          }, []); 
+  //get the report that this is for
+  useEffect(() => {
+    console.log("Extracted slug:", reportId);
+    if (reportId) {
+      fetch(`http://localhost:8080/api/reports/${reportId}`)
+        .then((response) => response.json())
+        .then((data) => setReport(data))
+        .catch((error) => console.error("Error fetching report:", error));
+    }
+  }, []);
 
-          //Gets the list of scores for the current category  (should be in the same order as the questions above)
-          useEffect(() => {
-            console.log("Extracted slug:",);
-              fetch(`http://localhost:8080/api/${user?.id}/${company?.id}/${report?.id}/${category?.id}/scores`)
-                .then(response => response.json())
-                .then(data => setResults(data))
-                .catch(error => console.error('Error fetching category:', error));
-          }, []); 
+  //Gets the list of associated questions for this category
+  useEffect(() => {
+    console.log("Extracted slug:", category?.id);
+    if (category?.id) {
+      fetch(`http://localhost:8080/api/categories/${category?.id}/questions`)
+        .then((response) => response.json())
+        .then((data) => setQuestions(data))
+        .catch((error) => console.error("Error fetching category:", error));
+    }
+  }, []);
+
+  //Gets the list of scores for the current category  (should be in the same order as the questions above)
+  useEffect(() => {
+    console.log("Extracted slug:");
+    fetch(
+      `http://localhost:8080/api/${user?.id}/${company?.id}/${report?.id}/${category?.id}/scores`
+    )
+      .then((response) => response.json())
+      .then((data) => setResults(data))
+      .catch((error) => console.error("Error fetching category:", error));
+  }, []);
 
   //get the user
   useEffect(() => {
@@ -189,38 +190,42 @@ const AdminCategories: React.FC = () => {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
     navigate("/login");
   };
 
   //this uses the list of questions and scores to find out previous scores for each questions
-  const loadScores = () =>{
+  const loadScores = () => {
     let counter = 0;
-    for (var question of questions){
-      if (results != null){
-        handleRatingChange(question.title, flippedRatingValues[results[counter]]);
+    for (var question of questions) {
+      if (results != null) {
+        handleRatingChange(
+          question.title,
+          flippedRatingValues[results[counter]]
+        );
       }
-        counter ++;
+      counter++;
     }
   };
-
 
   //this function should execute when the submit button is pressed
   //the current selections for the buttons is sent as data
   const submitChanges = async () => {
-    const response = await fetch("http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${ratingSelections}", {
-      method: "POST",
-      headers: {
+    const response = await fetch(
+      "http://localhost:8080/api/${user.id}/${company.id}/${report.id}/${currentCategory.id}/${point.id}/${ratingSelections}",
+      {
+        method: "POST",
+        headers: {
           "Content-Type": "application/json",
-      },
-      
-      body: JSON.stringify({ ratingSelections }),
-  });
-  } 
+        },
+
+        body: JSON.stringify({ ratingSelections }),
+      }
+    );
+  };
 
   // Rating selections state (per category: rowId -> rating string)
   const [ratingSelections, setRatingSelections] = useState<{
-    
     [category: string]: { [rowId: string]: string };
   }>({});
 
@@ -228,7 +233,10 @@ const AdminCategories: React.FC = () => {
   const handleRatingChange = async (rowId: string, rating: string) => {
     setRatingSelections((prev) => {
       const categoryRatings = prev[currentCategory] || {};
-      return { ...prev, [currentCategory]: { ...categoryRatings, [rowId]: rating } };
+      return {
+        ...prev,
+        [currentCategory]: { ...categoryRatings, [rowId]: rating },
+      };
     });
   };
 
@@ -244,7 +252,6 @@ const AdminCategories: React.FC = () => {
     "needs-improvement": 0,
     unsatisfactory: 0,
   };
-  
 
   Object.values(currentRatings).forEach((rating) => {
     ratingTotals[rating] += 1;
@@ -285,21 +292,20 @@ const AdminCategories: React.FC = () => {
           currentCategory={currentCategory}
           onSelectCategory={setCurrentCategory}
         />
-      <EvaluationTable
-  currentCategory={currentCategory}
-  evaluationPoints={evaluationPoints}
-  ratingSelections={currentRatings}
-  onRatingChange={handleRatingChange}
-  ratingTotals={ratingTotals}
-  overallTotal={overallTotal}
-  submitChanges={submitChanges}
-  user={user} // Pass user
-  category={category} // Pass category
-/>
+        <EvaluationTable
+          currentCategory={currentCategory}
+          evaluationPoints={evaluationPoints}
+          ratingSelections={currentRatings}
+          onRatingChange={handleRatingChange}
+          ratingTotals={ratingTotals}
+          overallTotal={overallTotal}
+          submitChanges={submitChanges}
+          user={user} // Pass user
+          category={category} // Pass category
+        />
       </div>
     </>
   );
 };
 
 export default AdminCategories;
-

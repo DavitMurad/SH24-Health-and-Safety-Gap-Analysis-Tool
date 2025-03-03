@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import { FaUserCircle } from "react-icons/fa";
-import "./css/ApplicationReject.css"; 
+import "./css/ApplicationReject.css";
 
 // Define the Client interface with an optional rejectedAt field for the 30-day grace period
 interface Client {
@@ -23,7 +23,9 @@ interface Client {
 
 const ApplicationReject: React.FC = () => {
   // State for user profile from sessionStorage
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   // State for storing rejected clients
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,13 +58,16 @@ const ApplicationReject: React.FC = () => {
     const fetchRejectedClients = async () => {
       try {
         const token = sessionStorage.getItem("token");
-        const response = await fetch("http://localhost:8080/api/client/rejected", {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          "http://localhost:8080/api/client/rejected",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
         if (!response.ok) throw new Error("Failed to fetch rejected clients");
         const data = await response.json();
         setClients(data);
@@ -83,36 +88,37 @@ const ApplicationReject: React.FC = () => {
 
   // Reinstate a rejected client by sending a POST to the reinstate endpoint
   const handleReinstate = async (clientId: number) => {
+    console.log("DEBUG: Reinstating client ID:", clientId);
+
     const token = sessionStorage.getItem("token");
     if (!token) {
       console.error("No authentication token found");
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/client/reinstate/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-      const contentType = response.headers.get("content-type");
-      let data;
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        data = { message: "Operation completed" };
-      }
+      const response = await fetch(
+        `http://localhost:8080/api/client/reinstate/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("DEBUG: API Response Status:", response.status);
+
       if (!response.ok) {
-        throw new Error(data.error || "Failed to reinstate client");
+        throw new Error("Failed to reinstate client");
       }
-      // Remove the reinstated client from the rejected list in local state
+
       setClients((prevClients) => prevClients.filter((c) => c.id !== clientId));
       setPopupMessage("Client reinstated successfully.");
       setShowPopup(true);
+      console.log("DEBUG: showPopup state is now:", showPopup);
     } catch (err) {
       console.error("Error reinstating client:", err);
-      alert(err.message || "Failed to reinstate client");
     }
   };
 
@@ -121,7 +127,9 @@ const ApplicationReject: React.FC = () => {
     if (!rejectedAt) return "-";
     const now = new Date();
     const rejectedDate = new Date(rejectedAt);
-    const diffDays = Math.floor((now.getTime() - rejectedDate.getTime()) / (1000 * 3600 * 24));
+    const diffDays = Math.floor(
+      (now.getTime() - rejectedDate.getTime()) / (1000 * 3600 * 24)
+    );
     const daysRemaining = 30 - diffDays;
     return daysRemaining > 0 ? daysRemaining : 0;
   };
@@ -150,7 +158,7 @@ const ApplicationReject: React.FC = () => {
               Profile
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
-              Settings
+              Past Summaries
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
@@ -176,7 +184,8 @@ const ApplicationReject: React.FC = () => {
             <div key={client.id} className="company-card">
               <h3>{client.company.name}</h3>
               <p>
-                Contact: {client.username} | {client.email} | {client.phoneNumber}
+                Contact: {client.username} | {client.email} |{" "}
+                {client.phoneNumber}
               </p>
               <p>Company Email: {client.company.companyEmail}</p>
               <p>Address: {client.company.address}</p>
@@ -184,9 +193,13 @@ const ApplicationReject: React.FC = () => {
               <p>Website: {client.company.website || "N/A"}</p>
               <p>
                 {/* Make the "Days Remaining:" text stand out */}
-                <span className="days-remaining">Days Remaining:</span> {computeDaysRemaining(client.rejectedAt)}
+                <span className="days-remaining">Days Remaining:</span>{" "}
+                {computeDaysRemaining(client.rejectedAt)}
               </p>
-              <button className="reinstate-btn" onClick={() => handleReinstate(client.id)}>
+              <button
+                className="reinstate-btn"
+                onClick={() => handleReinstate(client.id)}
+              >
                 Reinstate
               </button>
             </div>

@@ -284,7 +284,7 @@ const AdminHomepage: React.FC = () => {
 
       {/* Popup Modal for Gap Analysis Companies */}
       {showPopup && (
-        <div className="popup-overlay">
+        <div className="popup-overlay" data-testid="popup-overlay">
           <div
             className="popup-content"
             ref={popupRef}

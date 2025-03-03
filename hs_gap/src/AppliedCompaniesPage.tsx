@@ -22,7 +22,9 @@ interface Client {
 
 const AppliedCompaniesPage: React.FC = () => {
   // State for user profile from sessionStorage
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   // State for storing applied clients
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,7 +57,9 @@ const AppliedCompaniesPage: React.FC = () => {
   useEffect(() => {
     const fetchAppliedClients = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/client/applied");
+        const response = await fetch(
+          "http://localhost:8080/api/client/applied"
+        );
         if (!response.ok) throw new Error("Failed to fetch applied clients");
         const data = await response.json();
         setClients(data);
@@ -76,41 +80,41 @@ const AppliedCompaniesPage: React.FC = () => {
 
   // Approve a client and show confirmation popup
   const handleApprove = async (clientId: number) => {
+    console.log("DEBUG: Approving client ID:", clientId);
+
     const token = sessionStorage.getItem("token");
     if (!token) {
       console.error("No authentication token found");
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/client/approve/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-      // Check if the response contains JSON
-      const contentType = response.headers.get("content-type");
-      let data;
-      if (contentType && contentType.includes("application/json")) {
-        data = await response.json();
-      } else {
-        data = { message: "Operation completed" };
-      }
+      const response = await fetch(
+        `http://localhost:8080/api/client/approve/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      console.log("DEBUG: API Response Status:", response.status);
+
       if (!response.ok) {
-        throw new Error(data.error || "Failed to approve client");
+        throw new Error("Failed to approve client");
       }
-      // Update client status in the state
+
       setClients((prevClients) =>
         prevClients.map((client) =>
           client.id === clientId ? { ...client, approved: true } : client
         )
       );
+
       setPopupMessage("Client approved successfully.");
       setShowPopup(true);
     } catch (err) {
       console.error("Error approving client:", err);
-      alert(err.message || "Failed to approve client");
     }
   };
 
@@ -122,13 +126,16 @@ const AppliedCompaniesPage: React.FC = () => {
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/client/reject/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/client/reject/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       if (!response.ok) throw new Error("Failed to reject client");
       // Remove rejected client from state
       setClients((prevClients) =>
@@ -188,7 +195,10 @@ const AppliedCompaniesPage: React.FC = () => {
         <div className="action-buttons">
           {/* Existing New Summary button (if applicable) can be here */}
           {/* Rejected Applications Button */}
-          <Link className="btn rejected-applications-btn" to="/admin/rejected-applications">
+          <Link
+            className="btn rejected-applications-btn"
+            to="/admin/rejected-applications"
+          >
             Rejected Applications
           </Link>
         </div>
@@ -199,13 +209,17 @@ const AppliedCompaniesPage: React.FC = () => {
             <div key={client.id} className="company-card">
               <h3>{client.company.name}</h3>
               <p>
-                Contact: {client.username} | {client.email} | {client.phoneNumber}
+                Contact: {client.username} | {client.email} |{" "}
+                {client.phoneNumber}
               </p>
               <p>Company Email: {client.company.companyEmail}</p>
               <p>Address: {client.company.address}</p>
               <p>Industry: {client.company.industry}</p>
               <p>Website: {client.company.website || "N/A"}</p>
-              <button onClick={() => handleApprove(client.id)} disabled={client.approved}>
+              <button
+                onClick={() => handleApprove(client.id)}
+                disabled={client.approved}
+              >
                 {client.approved ? "Approved" : "Approve"}
               </button>
               <button onClick={() => handleReject(client.id)}>Reject</button>
@@ -217,7 +231,7 @@ const AppliedCompaniesPage: React.FC = () => {
       {/* Popup Modal */}
       {showPopup && (
         <div className="popup-overlay">
-          <div className="popup-content">
+          <div className="popup-content" data-testid="popup-overlay">
             <h3>{popupMessage}</h3>
             <button className="close-popup" onClick={closePopup}>
               Close
