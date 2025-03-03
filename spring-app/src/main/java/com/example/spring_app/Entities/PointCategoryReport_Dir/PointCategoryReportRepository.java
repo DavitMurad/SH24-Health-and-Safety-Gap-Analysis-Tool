@@ -11,25 +11,40 @@ import org.springframework.data.repository.query.Param;
 import jakarta.transaction.Transactional;
 
 
-public interface PointCategoryReportRepository extends JpaRepository<PointCategoryReport, PointCategoryReportKey>{
-    List<PointCategoryReport> findByAdminId(Long id);
+public interface PointCategoryReportRepository extends JpaRepository<PointCategoryReport, PointCategoryReportKey> {
 
-    List<PointCategoryReport> findByCompanyId(Long id);
+    /**
+     * ✅ Fetch all reports by admin ID
+     */
+    List<PointCategoryReport> findByAdminId(Long adminId);
 
-    List<PointCategoryReport> findByCategoryId(Long id);
+    /**
+     * ✅ Fetch all reports by company ID
+     */
+    List<PointCategoryReport> findByCompanyId(Long companyId);
 
-    //This gets a list of points that correspond to the given company report and category
-    List<PointCategoryReport> findByAdminIdAndCategoryIdAndCompanyIdAndReportId(Long adminId, Long categoryId, Long companyId, Long reportId);
+    /**
+     * ✅ Fetch all reports by category ID
+     */
+    List<PointCategoryReport> findByCategoryId(Long categoryId);
 
-    Optional findById(PointCategoryReportKey id);
+    /**
+     * ✅ Fetch a list of points that correspond to the given admin, company, report, and category
+     */
+    List<PointCategoryReport> findByAdminIdAndCategoryIdAndCompanyIdAndReportId(
+        Long adminId, Long categoryId, Long companyId, Long reportId
+    );
 
+    /**
+     * ✅ Retrieve a specific record by composite key
+     */
+    Optional<PointCategoryReport> findById(PointCategoryReportKey id);
+
+    /**
+     * ✅ Update result/score for a given point report
+     */
     @Transactional
     @Modifying
-    @Query("UPDATE PointCategoryReport p SET p.result = :result WHERE p.id = :id")
-    void updateResult(@Param("id") PointCategoryReportKey id, @Param("result") int result);
-
-    
-
-
+    @Query("UPDATE PointCategoryReport p SET p.score = :score WHERE p.id = :id")
+    void updateScore(@Param("id") PointCategoryReportKey id, @Param("score") int score);
 }
-

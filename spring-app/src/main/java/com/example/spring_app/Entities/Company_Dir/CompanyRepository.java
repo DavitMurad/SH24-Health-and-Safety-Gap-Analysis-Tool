@@ -7,6 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface CompanyRepository extends JpaRepository<Company, Long>{
     Company findBySlug(String slug);
     Company findByName(String slug);
-    Optional findById(Long id);
+    Company findByCompanyId(Long id);
     
 }

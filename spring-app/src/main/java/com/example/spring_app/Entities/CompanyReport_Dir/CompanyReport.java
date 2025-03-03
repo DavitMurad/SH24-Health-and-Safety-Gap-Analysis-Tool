@@ -46,6 +46,25 @@ public class CompanyReport{
         this.year = year;
         this.report = new Report();
         this.slug = this.company.getSlug();
+        this.admin = new Admin();
+        
+    }
+
+    public CompanyReport(Company company, int year, Admin admin) {
+        this.company = company;
+        this.year = year;
+        this.report = new Report();
+        this.slug = this.company.getSlug();
+        this.admin = admin;
+        
+    }
+
+    public CompanyReport(Company company, int year, Admin admin, Report report) {
+        this.company = company;
+        this.year = year;
+        this.report = report;
+        this.slug = this.company.getSlug();
+        this.admin = admin;
         
     }
 
@@ -97,5 +116,12 @@ public class CompanyReport{
         this.admin = admin;
     }
 
+    public CompanyReportKey getId() {
+        return id;
+    }
+
+    public void setId(CompanyReportKey id) {
+        this.id = id;
+    }
     
 }

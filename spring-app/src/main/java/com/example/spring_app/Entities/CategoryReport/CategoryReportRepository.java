@@ -1,4 +1,5 @@
 package com.example.spring_app.Entities.CategoryReport;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +12,7 @@ import jakarta.transaction.Transactional;
 public interface CategoryReportRepository extends JpaRepository<CategoryReport, CategoryReportKey> {
     CategoryReport findBySlug(String slug);
     Optional findById(CategoryReportKey id);
+    List<CategoryReport> findByCompanyIdAndReportIdAndCategoryId(Long companyId, Long reportId, Long categoryId);
 
     @Transactional
     @Modifying
