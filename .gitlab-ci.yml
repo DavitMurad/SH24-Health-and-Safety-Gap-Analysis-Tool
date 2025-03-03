@@ -1,16 +1,41 @@
-stages:
-  - build
-  - test
+stages:  
+- build  
+- test 
+- deploy
 
-job_build:
-  stage: build
-  script:
-    - echo "Building the project"
+react-build:  
+  image: node:22  
+  stage: build  
+  before_script:    
+  - cd hs_gap  
+  script:    
+  - npm install    
+  - npm run build  
 
-job_test:
-  stage: test
-  script:
-    - echo "Running tests"
+react-test:  
+  image: node:22  
+  stage: test  
+  before_script:    
+  - cd hs_gap  
+  script:    
+  - npm test
 
-#code sampled from the offical gitlab tutorial 
-#https://docs.gitlab.com/ee/ci/quick_start/
+spring-build:  
+  image: maven:3.8.7-openjdk-17 
+  stage: build  
+  before_script:    
+  - cd spring-app  
+  script:    
+  - mvn clean install -DskipTests
+  artifacts:    
+    paths:      
+    - spring-app/target/*.jar 
+
+spring-test:  
+  image: maven:3.8.7-openjdk-17
+  stage: test  
+  before_script:    
+  - cd spring-app
+  script:    
+  - mvn test
+ 
