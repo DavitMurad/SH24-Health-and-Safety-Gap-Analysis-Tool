@@ -9,6 +9,8 @@ import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 import jakarta.mail.MessagingException;
 
 import java.time.Duration;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/client")
 @CrossOrigin(origins = "http://localhost:3000")
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ClientController {
 
     @Autowired
@@ -84,6 +87,9 @@ public class ClientController {
             companyRepository.save(company);
         }
 
+        System.out.println("✅ Registered Company ID: " + company.getId());
+
+
         String setupToken = UUID.randomUUID().toString();
         String verificationToken = UUID.randomUUID().toString();
 
@@ -96,6 +102,7 @@ public class ClientController {
         client.setVerificationToken(verificationToken);
         client.setVerified(false);
         client.setAddedDate(LocalDate.now());
+        client.setHasSummary(false);
         clientRepository.save(client);
 
         System.out.println("➡️ Client Email: " + email);
@@ -131,6 +138,7 @@ public class ClientController {
 
         client.setVerified(true);
         client.setVerificationToken(token);
+        client.setHasSummary((Boolean) false);
         clientRepository.save(client);
 
         CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {
