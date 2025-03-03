@@ -1,4 +1,4 @@
-FROM maven:3.8.7-openjdk-17  AS build
+FROM eclipse-temurin:11-jdk  AS build
 # Set the working directory in the container
 WORKDIR /app
 # Copy the pom.xml and the project files to the container
