@@ -38,10 +38,7 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
-        <Route
-          path="/ImprovementDetailPage"
-          element={<ImprovementDetailPage />}
-        />
+        <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />

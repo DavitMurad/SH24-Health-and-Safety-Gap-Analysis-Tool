@@ -1,8 +1,15 @@
 package com.example.spring_app.Controllers;
 
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -31,57 +38,97 @@ import com.example.spring_app.Entities.Point_Dir.PointRepository;
 @RequestMapping("/api/evidence")
 public class EvaluationController {
 
-    @Autowired
-    private EvidenceByRepository evidenceByRepository;
+    private final EvidenceByRepository evidenceByRepository;
+    private final ClientRepository clientRepository;
+    private final CategoryRepository categoryRepository;
+    private final PointRepository pointRepository;
 
     @Autowired
-    private ClientRepository clientRepository;
+    public EvaluationController(EvidenceByRepository evidenceByRepository, ClientRepository clientRepository,
+                                CategoryRepository categoryRepository, PointRepository pointRepository) {
+        this.evidenceByRepository = evidenceByRepository;
+        this.clientRepository = clientRepository;
+        this.categoryRepository = categoryRepository;
+        this.pointRepository = pointRepository;
+    }
 
-    @Autowired
-    private CategoryRepository categoryRepository;
-
-    @Autowired
-    private PointRepository pointRepository;
-
-    // Submit EvidenceBy
+    // 🔹 Submit Evidence (Client uploads file)
     @PostMapping("/submit")
     public ResponseEntity<?> submitEvidence(
-        @RequestParam Long clientId,
-        @RequestParam Long categoryId,
-        @RequestParam Long pointId,
-        @RequestParam String adminComment,
-        @RequestParam(required = false) MultipartFile file) {
-        
-        Optional<Client> client = clientRepository.findById(clientId);
-        Optional<Category> category = categoryRepository.findById(categoryId);
-        Optional<Point> point = pointRepository.findById(pointId);
+            @RequestParam Long clientId,
+            @RequestParam Long categoryId,
+            @RequestParam Long pointId,
+            @RequestParam(required = false) String adminComment,
+            @RequestParam(value = "file", required = false) MultipartFile file) {
 
-        if (client.isEmpty() || category.isEmpty() || point.isEmpty()) {
-            return ResponseEntity.badRequest().body("Invalid client, category, or point ID.");
+        try {
+            Optional<Client> client = clientRepository.findById(clientId);
+            Optional<Category> category = categoryRepository.findById(categoryId);
+            Optional<Point> point = pointRepository.findById(pointId);
+
+            if (client.isEmpty() || category.isEmpty() || point.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid IDs provided");
+            }
+
+            String filePath = null;
+            if (file != null && !file.isEmpty()) {
+                // Create uploads directory if it doesn't exist
+                String uploadDir = "uploads";
+                Path uploadPath = Paths.get(uploadDir);
+                if (!Files.exists(uploadPath)) {
+                    Files.createDirectories(uploadPath);
+                }
+
+                // Generate a unique filename
+                String filename = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
+                Path fileLocation = uploadPath.resolve(filename);
+
+                // Save the file
+                Files.copy(file.getInputStream(), fileLocation, StandardCopyOption.REPLACE_EXISTING);
+
+                // Save the relative path
+                filePath = uploadDir + "/" + filename;
+            }
+
+            EvidenceBy evidence = new EvidenceBy(client.get(), category.get(), point.get(), adminComment, filePath);
+            evidenceByRepository.save(evidence);
+
+            return ResponseEntity.status(HttpStatus.CREATED).body("Evidence submitted successfully!");
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error saving evidence: " + e.getMessage());
         }
-
-        String fileUrl = null;
-
-        if (file != null && !file.isEmpty()) {
-            // Handle file upload logic (store file and generate URL)
-            fileUrl = "uploads/" + file.getOriginalFilename(); // Simplified
-        }
-
-        EvidenceBy evidence = new EvidenceBy(client.get(), category.get(), point.get(), adminComment, fileUrl);
-        evidenceByRepository.save(evidence);
-
-        return ResponseEntity.ok(evidence);
     }
 
-    // Retrieve EvidenceBy
-    @GetMapping("/{clientId}/{categoryId}/{pointId}")
-    public ResponseEntity<List<EvidenceBy>> getEvidence(
-        @PathVariable Long clientId,
-        @PathVariable Long categoryId,
-        @PathVariable Long pointId) {
-
-        List<EvidenceBy> evidenceList = evidenceByRepository.findByClientIdAndCategoryIdAndEvaluationPointId(clientId, categoryId, pointId);
-        
-        return ResponseEntity.ok(evidenceList);
+    @GetMapping("/client/{clientId}")
+    public ResponseEntity<List<EvidenceBy>> getEvidenceByClient(@PathVariable Long clientId) {
+        return ResponseEntity.ok(evidenceByRepository.findByClientId(clientId));
     }
+
+    @GetMapping("/point/{pointId}")
+    public ResponseEntity<EvidenceBy> getLatestEvidenceByPoint(@PathVariable Long pointId) {
+        Optional<EvidenceBy> latestEvidence = evidenceByRepository.findTopByEvaluationPointIdOrderBySubmittedAtDesc(pointId);
+        
+        return latestEvidence.map(ResponseEntity::ok)
+                             .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).body(null));
+    }
+
+//     @GetMapping("/point/{pointId}")
+// public ResponseEntity<List<EvidenceBy>> getAllEvidenceByPoint(@PathVariable Long pointId) {
+//     List<EvidenceBy> evidenceList = evidenceByRepository.findByEvaluationPointId(pointId);
+    
+//     if (evidenceList.isEmpty()) {
+//         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.emptyList());
+//     }
+
+//     return ResponseEntity.ok(evidenceList);
+// }
+
+
+
+
+
+
+
+
 }

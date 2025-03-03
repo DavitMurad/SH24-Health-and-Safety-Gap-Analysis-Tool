@@ -52,12 +52,19 @@ public class SecurityConfig {
                     "/api/client/approved",
                     "/api/client/reject/**",
                     "/api/client/rejected",
-                    "/api/client/reinstate/**"
+                    "/api/client/reinstate/**",
+                    "api/evidence/submit",
+                    "api/evidence/point/{pointId}",
+                    "api/evidence/client/{clientId}",
+                    "api/improvement/submit",
+                    "api/improvement/point/{pointId}"
                 ).hasAuthority("ADMIN")
     
                 .requestMatchers("/api/point/{adminId}/{companyId}/{reportId}/{categoryId}/submit").hasAuthority("ADMIN")
                 // .requestMatchers("/api/point/**").hasAuthority("ADMIN")
-                
+                .requestMatchers("/api/evidence/**").hasAuthority("ADMIN") 
+                .requestMatchers("/api/improvement/**").hasAuthority("ADMIN")
+
     
                 // ALL OTHER ROUTES REQUIRE AUTHENTICATION
                 .anyRequest().authenticated()

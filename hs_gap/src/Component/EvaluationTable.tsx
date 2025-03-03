@@ -92,13 +92,19 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
 
           {/* Improvement Action Link */}
           <div className="rating-cell summary">
-            <Link
-              to="/ImprovementDetailPage"
-              state={{ ruleId: point.id }}
-              className="summary-link"
-            >
-              Write a Summary
-            </Link>
+          <Link
+  to="/ImprovementDetailPage"
+  state={{ 
+    ruleId: point.id, 
+    categoryId: category?.id || 0,
+    clientId: user?.id || 0,     
+    categoryName: currentCategory 
+  }}
+  className="summary-link"
+>
+  Write a Summary
+</Link>
+
           </div>
         </div>
       ))}
