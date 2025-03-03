@@ -4,10 +4,10 @@ FROM node:22
 WORKDIR /app
  
 # Copy the package.json file.
-COPY package.json .
+COPY package*.json ./
  
 # Install application dependencies.
-RUN npm install
+RUN npm install --force
  
 # Copy the rest of the application files.
 COPY . .
@@ -16,4 +16,4 @@ COPY . .
 EXPOSE 3000
  
 # Run the application.
-CMD [“npm”, “start”]
+CMD ["npm", "start"]
