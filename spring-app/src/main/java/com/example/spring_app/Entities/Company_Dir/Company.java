@@ -48,7 +48,7 @@ public class Company {
     @JsonIgnoreProperties("company")
     private List<Client> employees = new ArrayList<>();
 
-    //This is a list of previous report the compnay has received
+    //This is a list of previous report the company has received
     @OneToMany(mappedBy = "company")
     List<CompanyReport> pastReports;
 
@@ -60,6 +60,11 @@ public class Company {
 
     public Company() {
     }
+
+    public Company(String name) {
+        this.name = name;
+    }
+
 
     public Company(String address, String slug, String name, String industry, String companyEmail) {
         this.address = address;

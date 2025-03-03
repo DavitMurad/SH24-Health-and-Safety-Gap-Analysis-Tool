@@ -213,20 +213,4 @@ public class Client {
         return role;
     }
     
-    public void setRole(Role role) {
-        this.role = role;
-    }
-
-    public Client(String username, String password, String email, String phoneNumber, Company company) {
-        this.username = username;
-        this.password = password;
-        this.email = email;
-        this.phoneNumber = phoneNumber;
-        this.company = company;
-    }
-
-    public Client() {
-        this.password = "";
-        this.hasSummary = false;
-    }
 }
