@@ -212,19 +212,6 @@ public class Admin {
 
     @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
     private List<Client> clients = new ArrayList<>();
-
-    @OneToMany(mappedBy = "admin")
-    List<CompanyReport> myReports;
-
-     @OneToMany(mappedBy = "admin")
-    List<PointCategoryReport> scores;
-
-    @Enumerated(EnumType.STRING)
-    private Role role = Role.ADMIN;
-
-
-    public Role getRole() {
-        return role;
         
     public Long getId() {
         return id;

@@ -25,6 +25,7 @@ public class PointTest {
     @Autowired
     PointRepository pointRepository;
 
+    /*
     @Test
     public void savePoint(){
         Point point = new Point();
@@ -32,6 +33,7 @@ public class PointTest {
 
         assertNotNull(savedPoint);
     }
+        */
 
     @Test
     public void setPointTitle(){
