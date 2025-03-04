@@ -89,7 +89,6 @@ public class ClientController {
 
         System.out.println("✅ Registered Company ID: " + company.getId());
 
-
         String setupToken = UUID.randomUUID().toString();
         String verificationToken = UUID.randomUUID().toString();
 
@@ -154,9 +153,13 @@ public class ClientController {
 
     @GetMapping("/applied")
     public ResponseEntity<List<Client>> getAppliedClients() {
-        List<Client> appliedClients = clientRepository.findByApprovedFalse()
+        // Retrieve all clients, then filter for:
+        // - Not approved (pending)
+        // - Verified
+        // - Not rejected (rejectedAt is null)
+        List<Client> appliedClients = clientRepository.findAll()
                 .stream()
-                .filter(Client::isVerified)
+                .filter(client -> !client.isApproved() && client.isVerified() && client.getRejectedAt() == null)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(appliedClients);
     }
@@ -244,6 +247,18 @@ public class ClientController {
         clientRepository.save(client);
 
         return ResponseEntity.ok(Map.of("message", "Client reinstated successfully"));
+    }
+
+    // NEW: Permanently reject (delete) a client
+    @DeleteMapping("/permanent-reject/{clientId}")
+    public ResponseEntity<?> permanentRejectClient(@PathVariable Long clientId) {
+        Optional<Client> clientOpt = clientRepository.findById(clientId);
+        if (clientOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
+        }
+        Client client = clientOpt.get();
+        clientRepository.delete(client);
+        return ResponseEntity.ok(Map.of("message", "Client permanently rejected and removed"));
     }
 
     @GetMapping("/approved")
