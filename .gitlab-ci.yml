@@ -8,8 +8,8 @@ react-build:
   stage: build  
   before_script:    
   - cd hs_gap  
-  script:    
-  - npm install --force
+  script:   
+  - npm install
   - npm start 
 
 react-test:  
