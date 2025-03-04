@@ -11,7 +11,8 @@ react-build:
   script:   
   - npm install --save-dev @types/react @types/react-dom
   - npm install jest@^29.0.0 ts-jest@^29.2.6 --save-dev
-  - npm install
+  - npm install react-icons@latest
+  - npm install --verbose
   - npm start 
 
 react-test:  
