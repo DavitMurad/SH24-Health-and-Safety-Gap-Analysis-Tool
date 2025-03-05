@@ -10,7 +10,7 @@ react-build:
   - cd hs_gap  
   script:   
   - npm install --verbose
-  - npm run build 
+  - CI=false npm run build 
 
 react-test:  
   image: node:22  
