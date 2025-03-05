@@ -19,6 +19,8 @@ react-test:
   - cd hs_gap  
   script:    
   - npm test
+  dependencies:
+  - react-build
 
 spring-build:  
   image: maven:3.8.7-eclipse-temurin-17
@@ -38,4 +40,6 @@ spring-test:
   - cd spring-app
   script:    
   - mvn test
+  dependencies:
+  - spring-build
  
