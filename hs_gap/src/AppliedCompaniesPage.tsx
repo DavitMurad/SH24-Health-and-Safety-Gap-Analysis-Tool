@@ -22,22 +22,18 @@ interface Client {
 }
 
 const AppliedCompaniesPage: React.FC = () => {
-  // State for user profile from sessionStorage
   const [user, setUser] = useState<{ username: string; role: string } | null>(
     null
   );
-  // State for storing applied clients
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
-
-  // State for popup modal
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
   const navigate = useNavigate();
 
-  // Retrieve user data from sessionStorage
+  // Retrieve user data
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
@@ -45,8 +41,7 @@ const AppliedCompaniesPage: React.FC = () => {
       return;
     }
     try {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
+      setUser(JSON.parse(storedUser));
     } catch (error) {
       console.error("Error parsing user data:", error);
       sessionStorage.clear();
@@ -54,12 +49,19 @@ const AppliedCompaniesPage: React.FC = () => {
     }
   }, [navigate]);
 
-  // Fetch applied clients on component mount
+  // Fetch applied clients (will exclude rejected ones based on backend filtering)
   useEffect(() => {
     const fetchAppliedClients = async () => {
       try {
+        const token = sessionStorage.getItem("token");
         const response = await fetch(
-          "http://localhost:8080/api/client/applied"
+          "http://localhost:8080/api/client/applied",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
         );
         if (!response.ok) throw new Error("Failed to fetch applied clients");
         const data = await response.json();
@@ -70,24 +72,19 @@ const AppliedCompaniesPage: React.FC = () => {
         setLoading(false);
       }
     };
-
     fetchAppliedClients();
   }, []);
 
-  // Function to close the popup modal
   const closePopup = () => {
     setShowPopup(false);
   };
 
-  // Approve a client and show confirmation popup
+  // Approve a client
   const handleApprove = async (clientId: number) => {
     console.log("DEBUG: Approving client ID:", clientId);
 
     const token = sessionStorage.getItem("token");
-    if (!token) {
-      console.error("No authentication token found");
-      return;
-    }
+    if (!token) return;
     try {
       const response = await fetch(
         `http://localhost:8080/api/client/approve/${clientId}`,
@@ -99,33 +96,31 @@ const AppliedCompaniesPage: React.FC = () => {
           },
         }
       );
-
-      console.log("DEBUG: API Response Status:", response.status);
-
-      if (!response.ok) {
-        throw new Error("Failed to approve client");
+      const contentType = response.headers.get("content-type");
+      let data;
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        data = { message: "Operation completed" };
       }
-
-      setClients((prevClients) =>
-        prevClients.map((client) =>
+      if (!response.ok)
+        throw new Error(data.error || "Failed to approve client");
+      setClients((prev) =>
+        prev.map((client) =>
           client.id === clientId ? { ...client, approved: true } : client
         )
       );
-
       setPopupMessage("Client approved successfully.");
       setShowPopup(true);
     } catch (err) {
-      console.error("Error approving client:", err);
+      alert((err as Error).message || "Failed to approve client");
     }
   };
 
-  // Reject a client and show confirmation popup
+  // Reject a client
   const handleReject = async (clientId: number) => {
     const token = sessionStorage.getItem("token");
-    if (!token) {
-      console.error("No authentication token found");
-      return;
-    }
+    if (!token) return;
     try {
       const response = await fetch(
         `http://localhost:8080/api/client/reject/${clientId}`,
@@ -138,19 +133,14 @@ const AppliedCompaniesPage: React.FC = () => {
         }
       );
       if (!response.ok) throw new Error("Failed to reject client");
-      // Remove rejected client from state
-      setClients((prevClients) =>
-        prevClients.filter((client) => client.id !== clientId)
-      );
+      setClients((prev) => prev.filter((client) => client.id !== clientId));
       setPopupMessage("Client rejected and removed successfully.");
       setShowPopup(true);
     } catch (err) {
-      console.error("Error rejecting client:", err);
       alert("Failed to reject client.");
     }
   };
 
-  // Logout function clears session and redirects to login
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
@@ -194,8 +184,6 @@ const AppliedCompaniesPage: React.FC = () => {
       <div className="applied-companies-container">
         <h2>Applied Companies - Pending Approval</h2>
         <div className="action-buttons">
-          {/* Existing New Summary button (if applicable) can be here */}
-          {/* Rejected Applications Button */}
           <Link
             className="btn rejected-applications-btn"
             to="/admin/rejected-applications"
