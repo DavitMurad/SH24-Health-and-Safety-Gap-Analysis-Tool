@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
-import Navbar from "../Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
+import Navbar from "./Component/Navbar";
+import { FaUserCircle } from 'react-icons/fa';
 import { Link } from "react-router-dom";
-import "../css/SummaryPage.css";
+import "./css/SummaryPage.css";
 
 // Define the SummaryData type
 type SummaryData = {
@@ -65,7 +65,7 @@ const yearData: YearData = {
   ]
 };
 
-function SummaryPage() {
+const SummaryPage: React.FC = () => {
   const { year } = useParams<{ year: string }>(); // Retrieve year from URL
   const [user, setUser] = useState<{ username: string; email: string } | null>(null);
   const navigate = useNavigate();
@@ -86,15 +86,15 @@ function SummaryPage() {
 
   const summaryData = year ? yearData[year] : [];
 
+
   return (
     <>
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
-          <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
-            {user?.username || "Guest"}
+        <button className="dropdown-btn">
+            {user?.username || "Client"}
           </button>
           <div className="dropdown-content">
             <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
