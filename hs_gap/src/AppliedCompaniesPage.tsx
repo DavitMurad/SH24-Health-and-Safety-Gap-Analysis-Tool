@@ -164,7 +164,7 @@ const AppliedCompaniesPage: React.FC = () => {
               Profile
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
-              Settings
+              Past Summaries
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
