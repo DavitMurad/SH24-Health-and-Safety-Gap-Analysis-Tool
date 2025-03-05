@@ -1,13 +1,16 @@
 package com.example.spring_app.Controllers;
 
+import com.example.spring_app.Entities.Admin_Dir.Admin;
+import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportKey;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 import com.example.spring_app.Entities.Report_Dir.Report;
 import com.example.spring_app.Entities.Report_Dir.ReportRepository;
 
-import org.apache.el.stream.Optional;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,11 +18,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.Year;
 import java.util.List;
+import java.util.Map;
 
 
 @RestController
 @RequestMapping("/api/companyreports")
-@CrossOrigin(origins = "http://localhost:3000/AdminHomePage")
+@CrossOrigin(origins = "http://localhost:3000")
 public class CompanyReportController {
 
     @Autowired
@@ -31,39 +35,90 @@ public class CompanyReportController {
     @Autowired
     private ReportRepository reportRepository;
 
+    @Autowired
+    private AdminRepository adminRepository;
+
     @GetMapping
     public ResponseEntity<List<CompanyReport>> getAllCompanies() {
         return ResponseEntity.ok(companyReportRepository.findAll());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> findCompanyBySlug(@PathVariable Long id) {
+    public ResponseEntity<?> findCompanyByAdminId(@PathVariable Long id) {
         List<CompanyReport> companyReports = companyReportRepository.findByAdminId(id);
-        if (companyReports == null) {
-            return ResponseEntity.status(404).body("Company not found");
+        if (companyReports == null || companyReports.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
         }
         return ResponseEntity.ok(companyReports);
     }
 
-    @GetMapping("/updatestatus") //this can be used to update the status of the Report
-    public String getMethodName(@RequestParam String param) {
-        return new String();
-    }
-
-    @PostMapping("{adminId}/newReport")
-    public ResponseEntity<?> createNewReport(@RequestBody Long companyId, @PathVariable Long adminId){
-        java.util.Optional company = companyRepository.findById(companyId);
-        if (companyReportRepository.findByCompanyIdAndYear(companyId, (Integer) Year.now().getValue()) == null){
-            Report report = new Report();
-            reportRepository.save(report);
-            CompanyReport cr = new CompanyReport((Company) company.orElse(new Company()), Year.now().getValue());
-            CompanyReport savedCr = companyReportRepository.save(cr);
-            return ResponseEntity.status(HttpStatus.CREATED).body(savedCr);
-        }
-        else{
-            CompanyReport cr = companyReportRepository.findByCompanyIdAndYear(companyId, (Integer) Year.now().getValue());
-            return ResponseEntity.status(HttpStatus.CREATED).body(cr);
+    @GetMapping("/reports/{id}")
+    public ResponseEntity<?> findReportById(@PathVariable Long id) {
+        Optional<Report> report = reportRepository.findById(id);
+        if (report.isPresent()) {
+            return ResponseEntity.ok(report.get());
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Report not found");
         }
     }
     
+
+    @PostMapping("/{adminId}/newReport")
+    public ResponseEntity<?> createNewReport(@RequestBody Long companyId, @PathVariable Long adminId) {
+        Optional<Company> company = companyRepository.findById(companyId);
+        if (company.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
+        }
+
+        Optional<Admin> admin = adminRepository.findById(adminId);
+        if (admin.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
+        }
+
+        CompanyReport existingReport = companyReportRepository.findByCompanyIdAndYear(companyId, Year.now().getValue());
+        if (existingReport != null) {
+            return ResponseEntity.status(HttpStatus.OK).body(existingReport);
+        }
+
+        Report report = new Report();
+        reportRepository.save(report);
+
+        CompanyReport newReport = new CompanyReport(company.get(), Year.now().getValue(), admin.get(), report);
+        companyReportRepository.save(newReport);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(newReport);
+    }
+
+    @PostMapping("/newReport")
+    public ResponseEntity<?> createNewReport(@RequestBody Map<String, Long> request) {
+        Long companyId = request.get("cid");
+        Long adminId = request.get("user");
+
+        if (companyId == null || adminId == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing required fields: 'cid' and 'user'");
+        }
+
+        Optional<Company> company = companyRepository.findById(companyId);
+        if (company.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
+        }
+
+        Optional<Admin> admin = adminRepository.findById(adminId);
+        if (admin.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
+        }
+
+        CompanyReport existingReport = companyReportRepository.findByCompanyIdAndYear(companyId, Year.now().getValue());
+        if (existingReport != null) {
+            return ResponseEntity.status(HttpStatus.OK).body(existingReport);
+        }
+
+        Report report = new Report();
+        reportRepository.save(report);
+
+        CompanyReport newReport = new CompanyReport(company.get(), Year.now().getValue(), admin.get(), report);
+        companyReportRepository.save(newReport);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(newReport);
+    }
 }

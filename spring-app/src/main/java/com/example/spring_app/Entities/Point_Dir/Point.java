@@ -8,31 +8,41 @@ import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.ManyToOne;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Point {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    String title;
+    @Column(nullable = false, length = 500)
+    private String title;
 
-    @ManyToOne
-    Category category;
+    private String pointNum;
 
-     @OneToMany(mappedBy = "point")
-    List<PointCategoryReport> scores;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "category_id")
+    @JsonIgnoreProperties({"questions", "scores", "questionsScores"}) 
+    private Category category;
 
-    
+    @OneToMany(mappedBy = "point", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnoreProperties({"point"}) // Prevent infinite recursion
+    private List<PointCategoryReport> scores = new ArrayList<>();
 
     public Point() {
     }
@@ -40,6 +50,17 @@ public class Point {
     public Point(Long id) {
         this.id = id;
     }
+
+    public Point(String pointTitle, Category category) {
+        this.title = pointTitle;
+        this.category = category;
+    }
+
+    public Point(String pointNum, String pointTitle) {
+        this.title = pointTitle;
+        this.pointNum = pointNum;
+    }
+
 
     public Long getId() {
         return id;

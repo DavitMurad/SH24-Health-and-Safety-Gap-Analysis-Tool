@@ -53,19 +53,20 @@ function AppComponent() {
           element={<AppliedCompaniesPage />}
         />
         <Route path="/PasswordSetup" element={<PasswordSetup />} />
-        <Route path="/AdminCategories" element={<AdminCategories />} />
+        {/* <Route path="/AdminCategories" element={<AdminCategories />} /> */}
+        <Route path="/AdminCategories/company/:companyName" element={<AdminCategories />} />
         <Route path="/SummaryPage/:year" element={<SummaryPage />} />
         <Route
           path="/view-evidence/:categoryName/:evaluationPointId"
           element={<ViewEvidence />}
         />
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
-        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />}/>
-        <Route path = "/UserGraphSummary" element = {<UserGraphSummary/>}/>
+        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />} />
+        <Route path="/UserGraphSummary" element={<UserGraphSummary />} />
 
-        <Route path = "/Loader" element = {<UserGraphSummary/>}/>
+        <Route path="/Loader" element={<UserGraphSummary />} />
 
-        <Route path = "/admin/rejected-applications" element = {<ApplicationReject/>}/>
+        <Route path="/admin/rejected-applications" element={<ApplicationReject />} />
         <Route path="/view-improvement-action/:categoryName/:id" element={<ViewImprovementAction />} />
       </Routes>
     </Router>

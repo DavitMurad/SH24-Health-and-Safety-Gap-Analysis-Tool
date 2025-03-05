@@ -44,6 +44,7 @@ public class LoginController {
         if (client != null && passwordEncoder.matches(password, client.getPassword())) {
             String token = jwtUtil.generateToken(client.getEmail(), "CLIENT");
             return ResponseEntity.ok(Map.of(
+                    "id", client.getId(),
                     "username", client.getUsername(),
                     "role", "CLIENT",
                     "token", token));
@@ -54,6 +55,7 @@ public class LoginController {
         if (admin != null && passwordEncoder.matches(password, admin.getPassword())) {
             String token = jwtUtil.generateToken(admin.getEmail(), "ADMIN");
             return ResponseEntity.ok(Map.of(
+                    "id", admin.getId(),
                     "username", admin.getUsername(),
                     "role", "ADMIN",
                     "token", token));
