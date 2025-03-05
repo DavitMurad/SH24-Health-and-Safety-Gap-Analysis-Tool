@@ -186,8 +186,8 @@ describe("ApplicationReject", () => {
       JSON.stringify({ username: "Admin", role: "ADMIN" })
     );
 
-    const today = new Date("2025-03-02");
-    const rejectedDate = new Date("2025-03-02T15:45:15.125034Z");
+    const today = new Date();
+    const rejectedDate = new Date();
 
     const mockClients = [
       {
@@ -224,10 +224,8 @@ describe("ApplicationReject", () => {
       expect(screen.getByText("test789")).toBeInTheDocument()
     );
 
-    // ✅ Find "Days Remaining:" first
     const label = screen.getByText(/Days Remaining:/i);
 
-    // ✅ Then find the actual number by searching within the same parent
     expect(label.closest("p")).toHaveTextContent("Days Remaining: 30");
   });
 
