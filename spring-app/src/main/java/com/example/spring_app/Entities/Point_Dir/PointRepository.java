@@ -8,5 +8,6 @@ public interface PointRepository extends JpaRepository<Point,Long>{
     List<Point> findByCategoryId(Long categoryId);
     Point findByTitle(String title);
     Point findByid(Long id);
+
     
 }

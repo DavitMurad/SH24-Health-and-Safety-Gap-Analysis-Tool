@@ -14,6 +14,9 @@ const ViewImprovementAction: React.FC = () => {
   const location = useLocation();
   const { categoryName, id } = useParams(); // Access both categoryName and id
   const formattedCategoryName = categoryName?.replace(/-/g, " "); // Convert back to spaces
+  const [improvementActions, setImprovementActions] = useState<{ id: number; action: string }[]>([]);
+  const [newImprovementAction, setNewImprovementAction] = useState<string>("");
+
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");

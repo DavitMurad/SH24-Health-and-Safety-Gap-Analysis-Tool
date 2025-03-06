@@ -30,10 +30,16 @@ public class Point {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    private String uiId;
+
     @Column(nullable = false, length = 500)
     private String title;
 
     private String pointNum;
+
+    public String getPointNum() {
+        return pointNum;
+    }
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "category_id")
@@ -86,7 +92,7 @@ public class Point {
         this.category = category;
     }
 
-    
+
 
     public Point(String title) {
         this.title = title;
@@ -98,5 +104,13 @@ public class Point {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getUiId() {
+        return uiId;
+    }
+
+    public void setUiId(String uiId) {
+        this.uiId = uiId;
     }
 }

@@ -47,4 +47,13 @@ public interface PointCategoryReportRepository extends JpaRepository<PointCatego
     @Modifying
     @Query("UPDATE PointCategoryReport p SET p.score = :score WHERE p.id = :id")
     void updateScore(@Param("id") PointCategoryReportKey id, @Param("score") int score);
+
+
+
+    @Query("SELECT pcr.score FROM PointCategoryReport pcr WHERE pcr.point.id = :pointId")
+    List<Integer> findScoresByPointId(@Param("pointId") Long pointId);
+
+
+    @Query("SELECT pcr.score FROM PointCategoryReport pcr WHERE pcr.point.id = :pointId AND pcr.company.id = :companyId")
+    List<Integer> findScoresByPointIdAndCompanyId(@Param("pointId") Long pointId, @Param("companyId") Long companyId);
 }
