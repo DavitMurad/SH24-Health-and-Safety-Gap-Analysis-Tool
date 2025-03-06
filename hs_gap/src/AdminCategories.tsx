@@ -59,6 +59,9 @@ const AdminCategories: React.FC = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [category, setCategory] = useState<Category | null>(null);
   const [adminScores, setAdminScores] = useState<{ [pointId: number]: string }>({});
+  const [showSuccessPopup, setShowSuccessPopup] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const location = useLocation();
   const { companyId, reportId } = location.state || {};
@@ -89,6 +92,7 @@ const AdminCategories: React.FC = () => {
     const token = sessionStorage.getItem("token");
     if (!token) return;
 
+    setIsLoading(true);
     fetch("http://localhost:8080/api/categories", {
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
     })
@@ -96,8 +100,12 @@ const AdminCategories: React.FC = () => {
       .then(data => {
         setCategories(data);
         setCategory(data.length > 0 ? data[0] : null); // Set first category by default
+        setIsLoading(false);
       })
-      .catch(error => console.error("Error fetching categories:", error));
+      .catch(error => {
+        console.error("Error fetching categories:", error);
+        setIsLoading(false);
+      });
   }, []);
 
   // Fetch scores for selected category
@@ -105,6 +113,7 @@ const AdminCategories: React.FC = () => {
     const token = sessionStorage.getItem("token");
     if (!token || !category?.id || !user?.id) return;
 
+    setIsLoading(true);
     const url = `http://localhost:8080/api/point/${user.id}/${companyId}/${reportId}/${category.id}/scores`;
 
     console.log("🔹 Fetching scores from:", url);
@@ -138,10 +147,12 @@ const AdminCategories: React.FC = () => {
 
         console.log("✅ Mapped Scores for UI:", mappedScores);
         setAdminScores(mappedScores);
+        setIsLoading(false);
     })
     .catch(error => {
         console.error("❌ Error fetching scores:", error.message);
         setAdminScores({});
+        setIsLoading(false);
     });
   }, [user?.id, companyId, reportId, category?.id, category?.questions]);
 
@@ -167,6 +178,9 @@ const AdminCategories: React.FC = () => {
         console.error("❌ Category ID is undefined.");
         return;
     }
+
+    // Set submitting state to true to show loading animation
+    setIsSubmitting(true);
 
     // 🔹 Convert rating strings to numbers, set missing scores as 0
     const convertedScores: { [pointId: number]: number } = {};
@@ -194,14 +208,23 @@ const AdminCategories: React.FC = () => {
             body: JSON.stringify(convertedScores),
         });
 
+        // Set submitting state to false when request completes
+        setIsSubmitting(false);
+
         if (!response.ok) {
             const errorText = await response.text();
             console.error(`❌ Failed to submit scores: ${response.status} - ${errorText}`);
         } else {
             console.log("✅ Scores submitted successfully!");
+            // Show success popup
+            setShowSuccessPopup(true);
+            // Popup now only closes when user clicks the close button
+            // Auto-hide removed
         }
     } catch (error) {
         console.error("❌ Error storing scores:", error);
+        // Set submitting state to false on error
+        setIsSubmitting(false);
     }
   };
 
@@ -259,33 +282,79 @@ const AdminCategories: React.FC = () => {
           </div>
         </div>
       </div>
+      
+      {/* Back Button */}
+      <div className="back-button-container">
+        <Link to="/AdminHomepage" className="back-button">
+          ← Back to Admin Homepage
+        </Link>
+      </div>
 
       <h2 className="evaluation-title">
         Evaluation: {category?.categoryName || "Select a Category"} for {decodedCompanyName}
       </h2>
 
-      <div className="admin-categories-container">
-        <CategoryList
-          categories={categories.map(cat => cat.categoryName)}
-          currentCategory={category?.categoryName || ""}
-          onSelectCategory={(selected) => {
-            const selectedCategory = categories.find(cat => cat.categoryName === selected);
-            setCategory(selectedCategory || null);
-          }}
-        />
+      {isLoading ? (
+        <div className="loading-container">
+          <div className="loading-spinner"></div>
+          <p className="loading-text">Loading data...</p>
+        </div>
+      ) : (
+        <div className="admin-categories-container">
+          <CategoryList
+            categories={categories.map(cat => cat.categoryName)}
+            currentCategory={category?.categoryName || ""}
+            onSelectCategory={(selected) => {
+              const selectedCategory = categories.find(cat => cat.categoryName === selected);
+              setCategory(selectedCategory || null);
+            }}
+          />
 
-        <EvaluationTable
-          currentCategory={category?.categoryName || ""}
-          evaluationPoints={category?.questions || []}
-          adminScores={adminScores}
-          onScoreChange={handleRatingChange}
-          onSubmit={submitChanges}
-          user={user}
-          category={category}
-          ratingTotals={ratingTotals}
-          overallTotal={overallTotal}
-        />
-      </div>
+          <EvaluationTable
+            currentCategory={category?.categoryName || ""}
+            evaluationPoints={category?.questions || []}
+            adminScores={adminScores}
+            onScoreChange={handleRatingChange}
+            onSubmit={submitChanges}
+            user={user}
+            category={category}
+            ratingTotals={ratingTotals}
+            overallTotal={overallTotal}
+          />
+        </div>
+      )}
+      
+      {/* Success Popup */}
+      {showSuccessPopup && (
+        <div className="popup-overlay">
+          <div className="success-popup">
+            <div className="popup-content">
+              <div className="popup-icon">✓</div>
+              <h3>Success!</h3>
+              <p>
+                You have successfully submitted the "{category?.categoryName || ""}" 
+                category of the Gap Analysis.
+              </p>
+              <button 
+                className="popup-close-btn"
+                onClick={() => setShowSuccessPopup(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Submitting Overlay */}
+      {isSubmitting && (
+        <div className="popup-overlay">
+          <div className="submitting-container">
+            <div className="loading-spinner"></div>
+            <p className="submitting-text">Submitting data...</p>
+          </div>
+        </div>
+      )}
     </>
   );
 };
