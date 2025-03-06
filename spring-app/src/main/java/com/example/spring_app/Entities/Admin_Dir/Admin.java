@@ -203,6 +203,16 @@ public class Admin {
         this.username = username;
         this.password = password;
     }
+
+    public Admin(String email, String username, String password) {
+        this.email = email;
+        this.username = username;
+        this.password = password;
+    }
+
+    @OneToMany(mappedBy = "admin", cascade = CascadeType.ALL)
+    private List<Client> clients = new ArrayList<>();
+        
     public Long getId() {
         return id;
     }

@@ -65,6 +65,11 @@ public class Company {
     public Company() {
     }
 
+    public Company(String name) {
+        this.name = name;
+    }
+
+
     public Company(String address, String slug, String name, String industry, String companyEmail) {
         this.address = address;
         this.slug = slug;

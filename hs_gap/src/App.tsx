@@ -15,7 +15,7 @@ import ImprovementDetailPage from "./ImprovementDetailPage";
 import AdminCategories from "./AdminCategories";
 import SubmitEvidence from "./SubmitEvidence";
 import PasswordSetup from "./PasswordSetup";
-import SummaryPage from "./Component/SummaryPage";
+import SummaryPage from "./SummaryPage";
 import ViewEvidence from "./ViewEvidence";
 import VerifyEmail from "./VerifyEmail";
 import AppliedCompaniesPage from "./AppliedCompaniesPage";

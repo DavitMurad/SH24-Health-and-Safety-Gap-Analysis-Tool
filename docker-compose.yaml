@@ -1,17 +1,20 @@
 services:
-  build:
-    backend:
+  spring-app:
+    build:
       context: ./spring-app
       dockerfile: Dockerfile
-      ports:
-        - "8080:8080"
+    ports:
+      - "8080:8080"
 
-    frontend:
+  hs_gap:
+    build:
       context: ./hs_gap
       dockerfile: Dockerfile
-      ports:      
-        - "3000:3000"
-      depends_on:
-        - backend
-      volumes: node_modules
+    ports:      
+      - "3000:3000"
+    depends_on:
+      - spring-app
+    volumes: 
+       - .:/hs_gap
+       - ./node_modules:/hs_gap/node_modules
         
