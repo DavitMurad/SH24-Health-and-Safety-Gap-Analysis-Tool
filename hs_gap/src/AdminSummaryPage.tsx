@@ -28,6 +28,8 @@ const AdminSummaryPage: React.FC = () => {
 
       if (parsedUser.role !== "ADMIN") {
         navigate("/dashboard");
+      } else {
+        setUser(parsedUser);
       }
     } catch (error) {
       sessionStorage.clear();
@@ -238,7 +240,7 @@ const AdminSummaryPage: React.FC = () => {
         <>
           <h3 className="graph-title">Scores Breakdown</h3>
           <div className="chart-container">
-          {/* <PieChart width={1000} height={400} data={complianceLevelData} /> */}
+            {/* <PieChart width={1000} height={400} data={complianceLevelData} /> */}
           </div>
         </>
       );
@@ -270,7 +272,11 @@ const AdminSummaryPage: React.FC = () => {
         </div>
       </div>
       <div className="header">
-        <div className="back-arrow" onClick={handleBackNavigation}>
+        <div
+          className="back-arrow"
+          onClick={handleBackNavigation}
+          data-testid="back"
+        >
           <FaArrowLeft />
         </div>
         <h2 className="name">{companyName}</h2>
