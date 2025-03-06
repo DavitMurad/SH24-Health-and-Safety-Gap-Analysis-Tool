@@ -6,11 +6,13 @@ import { Category, Point, User } from "../AdminCategories";
 interface EvaluationTableProps {
   currentCategory: string;
   evaluationPoints: Point[];
-  adminScores: { [pointId: number]: string }; // Updated to match AdminCategories
-  onScoreChange: (pointId: number, rating: string) => void; // Updated to use rating string
+  adminScores: { [pointId: number]: string };
+  onScoreChange: (pointId: number, rating: string) => void;
   onSubmit: () => void;
   user: User | null;
   category: Category | null;
+  ratingTotals: { [key: string]: number };
+  overallTotal: number;
 }
 
 const EvaluationTable: React.FC<EvaluationTableProps> = ({
@@ -21,6 +23,8 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   onSubmit,
   user,
   category,
+  ratingTotals,
+  overallTotal,
 }) => {
   // Rating labels based on scoring system
   const ratingLabels: { [key: string]: string } = {
@@ -31,14 +35,18 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
     unsatisfactory: "Unsatisfactory (Score 1)",
   };
 
-  console.log("🧐 UI Point IDs:", evaluationPoints.map(p => p.id));
-  console.log("✅ Admin Scores Object:", adminScores);
+  // Calculate max possible score (5 points per question)
+  const maxPossibleScore = evaluationPoints.length * 5;
+  
+  // Calculate percentage score if we have evaluation points
+  const percentageScore = evaluationPoints.length > 0
+    ? Math.round((overallTotal / maxPossibleScore) * 100)
+    : 0;
 
   return (
-    
     <div className="admin-categories-right">
       <h2 className="category-right-header">Evaluation: {currentCategory}</h2>
-
+      
       {/* Table Header */}
       <div className="rating-header">
         <span className="rating-label">Evaluation Point</span>
@@ -50,15 +58,15 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
         <span className="rating-label">Evidence By</span>
         <span className="rating-label">Improvement Action</span>
       </div>
-
+      
       {/* Evaluation Rows */}
       {evaluationPoints.map((point) => (
         <div className="rating-row" key={point.id}>
           <div className="rating-description">{point.title}</div>
-
+          
           {/* Radio buttons for grading */}
           {Object.keys(ratingLabels).map((rating) => (
-            <div key={rating} className={`rating-cell rating-${rating}`}>
+            <div key={rating} className={`rating-cell ${rating}`}>
               <label>
                 <input
                   type="radio"
@@ -73,7 +81,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
               </label>
             </div>
           ))}
-
+          
           {/* Submit Evidence Link */}
           <div className="rating-cell evidence">
             <Link
@@ -89,7 +97,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
               Submit Evidence
             </Link>
           </div>
-
+          
           {/* Improvement Action Link */}
           <div className="rating-cell summary">
             <Link
@@ -102,7 +110,33 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
           </div>
         </div>
       ))}
-
+      
+      {/* Summary Row */}
+      <div className="rating-row summary-row">
+        <div className="rating-description">Summary</div>
+        {Object.keys(ratingLabels).map(rating => (
+          <div key={rating} className={`rating-cell ${rating}`}>
+            {ratingTotals[rating] || 0}
+          </div>
+        ))}
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+      </div>
+      
+      {/* Total Score Row */}
+      <div className="rating-row total-score-row">
+        <div className="rating-description">
+          Total Score: {overallTotal} / {maxPossibleScore} ({percentageScore}%)
+        </div>
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+        <div className="rating-cell"></div>
+      </div>
+      
       {/* Submit Button */}
       <div className="submit-container">
         <button className="submit-btn" onClick={onSubmit}>
