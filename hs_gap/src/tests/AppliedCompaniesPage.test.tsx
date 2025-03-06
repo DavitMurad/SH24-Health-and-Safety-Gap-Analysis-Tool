@@ -141,12 +141,35 @@ describe("AppliedCompaniesPage", () => {
       },
     ];
 
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce({ ok: true, json: async () => mockClients }) // Fetch clients
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ message: "Client approved successfully." }),
-      }); // Approve request
+    jest.spyOn(global, "fetch").mockImplementation((input) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+          ? input.toString()
+          : input.url;
+
+      if (url.includes("/api/client/applied")) {
+        return Promise.resolve(
+          new Response(JSON.stringify(mockClients), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      } else if (url.includes("/api/client/approve")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ message: "Client approved successfully." }),
+            {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            }
+          )
+        );
+      }
+
+      return Promise.reject(new Error(`Unmocked API request: ${url}`));
+    });
 
     render(
       <MemoryRouter>

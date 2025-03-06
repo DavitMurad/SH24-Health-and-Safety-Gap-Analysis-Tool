@@ -118,7 +118,7 @@ const ApplicationReject: React.FC = () => {
       }
       // Remove the reinstated client from the rejected list
       setClients((prevClients) => prevClients.filter((c) => c.id !== clientId));
-      setPopupMessage("Client permanently rejected.");
+      setPopupMessage("Client successfully reinstated.");
       setShowPopup(true);
     } catch (err) {
       console.error("Error reinstating client:", err);

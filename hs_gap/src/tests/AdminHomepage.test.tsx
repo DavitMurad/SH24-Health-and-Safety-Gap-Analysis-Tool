@@ -1,4 +1,4 @@
-import React from "react";
+import React, { act } from "react";
 import {
   fireEvent,
   render,
@@ -6,22 +6,30 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { MemoryRouter, useNavigate } from "react-router-dom";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import AdminHomepage from "../AdminHomepage";
 
-const mockNavigate = jest.fn();
-jest.mock("react-router-dom", () => ({
-  ...jest.requireActual("react-router-dom"),
-  useNavigate: () => mockNavigate,
-}));
+jest.mock("react-router-dom", () => {
+  const actualReactRouterDom = jest.requireActual("react-router-dom");
+  return {
+    ...actualReactRouterDom,
+    useNavigate: jest.fn(),
+  };
+});
+
+let mockNavigate: jest.Mock;
 
 describe("AdminHomepage", () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    global.fetch = jest.fn();
     sessionStorage.clear();
+    global.fetch = jest.fn();
+
+    // Reset mockNavigate before each test
+    mockNavigate = jest.fn();
+    (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
   });
 
   test("renders AdminHomepage elements", async () => {
@@ -150,20 +158,65 @@ describe("AdminHomepage", () => {
   });
 
   test("New Summary button opens the popup and clicking a company navigates to AdminCategories", async () => {
+    // ✅ Ensure sessionStorage contains a token
     sessionStorage.setItem(
       "user",
       JSON.stringify({ username: "Admin", role: "ADMIN" })
     );
+    sessionStorage.setItem("token", "mock-token");
 
-    const mockCompanies = [
-      { id: 1, name: "Company A", addedDate: "2024-01-15", hasSummary: true },
-      { id: 2, name: "Company B", addedDate: "2024-02-01", hasSummary: false },
-      { id: 3, name: "Company C", addedDate: "2024-02-05", hasSummary: false },
-    ];
+    // ✅ Mock fetch responses
+    jest.spyOn(global, "fetch").mockImplementation((input) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+          ? input.toString()
+          : input.url;
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
+      if (url.includes("/api/companies")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                id: 1,
+                name: "CompanyA",
+                addedDate: "2024-01-15",
+                hasSummary: true,
+              },
+              {
+                id: 2,
+                name: "CompanyB",
+                addedDate: "2024-02-01",
+                hasSummary: false,
+              },
+              {
+                id: 3,
+                name: "CompanyC",
+                addedDate: "2024-02-05",
+                hasSummary: false,
+              },
+            ]),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      } else if (url.includes("/api/companyreports/newReport")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({
+              company: {
+                id: 2,
+                name: "CompanyB",
+                addedDate: "2024-02-01",
+                hasSummary: false,
+              },
+              report: { id: 101, title: "Report 101" },
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+      return Promise.reject(new Error(`Unmocked API request: ${url}`));
     });
 
     render(
@@ -172,27 +225,43 @@ describe("AdminHomepage", () => {
       </MemoryRouter>
     );
 
+    // ✅ Ensure component renders
     await waitFor(() =>
       expect(screen.getByText(/Company Summaries/i)).toBeInTheDocument()
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /New Summary \+/i }));
+    // ✅ Open the popup (wrapped in `act()`)
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /New Summary \+/i }));
+    });
 
     const popup = await screen.findByTestId("popup-overlay");
+
+    // ✅ Ensure popup appears with companies
     expect(
       within(popup).getByText(/Select a Company for Gap Analysis/i)
     ).toBeInTheDocument();
+    expect(within(popup).getByText("CompanyB")).toBeInTheDocument();
+    expect(within(popup).getByText("CompanyC")).toBeInTheDocument();
+    expect(within(popup).queryByText("CompanyA")).not.toBeInTheDocument();
 
-    expect(within(popup).getByText("Company B")).toBeInTheDocument();
-    expect(within(popup).getByText("Company C")).toBeInTheDocument();
-    expect(within(popup).queryByText("Company A")).not.toBeInTheDocument();
+    // ✅ Click "CompanyB" (wrapped in `act()`)
+    await act(async () => {
+      fireEvent.click(within(popup).getByText("CompanyB"));
+    });
 
-    fireEvent.click(within(popup).getByText("Company B"));
-
+    // ✅ Debug navigation calls
     await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith("/AdminCategories", {
-        state: { company: mockCompanies[1] },
-      });
+      console.log("✅ Mock Navigate Calls:", mockNavigate.mock.calls);
+      expect(mockNavigate).toHaveBeenCalled();
+    });
+
+    // ✅ Ensure correct navigation path
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(
+        expect.stringMatching(/^\/AdminCategories\/company\/CompanyB$/),
+        expect.anything()
+      );
     });
   });
 

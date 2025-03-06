@@ -3,9 +3,10 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom";
 import EvaluationTable from "../Component/EvaluationTable";
+import { Point } from "../AdminCategories";
 
-const mockOnRatingChange = jest.fn();
-const mockSubmitChanges = jest.fn();
+const mockOnScoreChange = jest.fn();
+const mockOnSubmit = jest.fn();
 
 const mockUser = { id: 1, username: "TestUser", email: "test@example.com" };
 const mockCategory = {
@@ -15,25 +16,15 @@ const mockCategory = {
   questions: [],
 };
 
-const mockEvaluationPoints = [
-  { id: "1.1", title: "Evaluation 1" },
-  { id: "1.2", title: "Evaluation 2" },
+const mockEvaluationPoints: Point[] = [
+  { id: 1.1, title: "Evaluation 1" },
+  { id: 1.2, title: "Evaluation 2" },
 ];
 
-const mockRatings = {
-  1.1: "good",
-  1.2: "basic",
+const mockAdminScores = {
+  "1.1": "good",
+  "1.2": "basic",
 };
-
-const mockRatingTotals = {
-  exceptional: 1,
-  good: 2,
-  basic: 3,
-  "needs-improvement": 1,
-  unsatisfactory: 0,
-};
-
-const mockOverallTotal = 10;
 
 describe("EvaluationTable Component", () => {
   beforeEach(() => {
@@ -46,11 +37,9 @@ describe("EvaluationTable Component", () => {
         <EvaluationTable
           currentCategory="H&S Policy"
           evaluationPoints={mockEvaluationPoints}
-          ratingSelections={mockRatings}
-          onRatingChange={mockOnRatingChange}
-          ratingTotals={mockRatingTotals}
-          overallTotal={mockOverallTotal}
-          submitChanges={mockSubmitChanges}
+          adminScores={mockAdminScores}
+          onScoreChange={mockOnScoreChange}
+          onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
         />
@@ -62,49 +51,26 @@ describe("EvaluationTable Component", () => {
     expect(screen.getByText("Evaluation 2")).toBeInTheDocument();
   });
 
-  test("allows selecting a rating and calls onRatingChange", () => {
+  test("allows selecting a rating and calls onScoreChange", () => {
     render(
       <MemoryRouter>
         <EvaluationTable
           currentCategory="H&S Policy"
           evaluationPoints={mockEvaluationPoints}
-          ratingSelections={mockRatings}
-          onRatingChange={mockOnRatingChange}
-          ratingTotals={mockRatingTotals}
-          overallTotal={mockOverallTotal}
-          submitChanges={mockSubmitChanges}
+          adminScores={mockAdminScores}
+          onScoreChange={mockOnScoreChange}
+          onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
         />
       </MemoryRouter>
     );
 
-    const exceptionalRadio = screen.getAllByRole("radio")[0];
+    // Select a radio button for "Evaluation 1" changing its rating
+    const radioButtons = screen.getAllByRole("radio");
+    fireEvent.click(radioButtons[0]); // Select first radio button
 
-    fireEvent.click(exceptionalRadio);
-
-    expect(mockOnRatingChange).toHaveBeenCalled();
-  });
-
-  test("renders total scores correctly", () => {
-    render(
-      <MemoryRouter>
-        <EvaluationTable
-          currentCategory="H&S Policy"
-          evaluationPoints={mockEvaluationPoints}
-          ratingSelections={mockRatings}
-          onRatingChange={mockOnRatingChange}
-          ratingTotals={mockRatingTotals}
-          overallTotal={mockOverallTotal}
-          submitChanges={mockSubmitChanges}
-          user={mockUser}
-          category={mockCategory}
-        />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText("Total Score")).toBeInTheDocument();
-    expect(screen.getByText(mockOverallTotal.toString())).toBeInTheDocument();
+    expect(mockOnScoreChange).toHaveBeenCalled();
   });
 
   test("navigates correctly when clicking 'Submit Evidence'", () => {
@@ -113,11 +79,9 @@ describe("EvaluationTable Component", () => {
         <EvaluationTable
           currentCategory="H&S Policy"
           evaluationPoints={mockEvaluationPoints}
-          ratingSelections={mockRatings}
-          onRatingChange={mockOnRatingChange}
-          ratingTotals={mockRatingTotals}
-          overallTotal={mockOverallTotal}
-          submitChanges={mockSubmitChanges}
+          adminScores={mockAdminScores}
+          onScoreChange={mockOnScoreChange}
+          onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
         />
@@ -138,11 +102,9 @@ describe("EvaluationTable Component", () => {
         <EvaluationTable
           currentCategory="H&S Policy"
           evaluationPoints={mockEvaluationPoints}
-          ratingSelections={mockRatings}
-          onRatingChange={mockOnRatingChange}
-          ratingTotals={mockRatingTotals}
-          overallTotal={mockOverallTotal}
-          submitChanges={mockSubmitChanges}
+          adminScores={mockAdminScores}
+          onScoreChange={mockOnScoreChange}
+          onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
         />
@@ -160,17 +122,15 @@ describe("EvaluationTable Component", () => {
     );
   });
 
-  test("triggers submitChanges when clicking the submit button", () => {
+  test("triggers onSubmit when clicking the submit button", () => {
     render(
       <MemoryRouter>
         <EvaluationTable
           currentCategory="H&S Policy"
           evaluationPoints={mockEvaluationPoints}
-          ratingSelections={mockRatings}
-          onRatingChange={mockOnRatingChange}
-          ratingTotals={mockRatingTotals}
-          overallTotal={mockOverallTotal}
-          submitChanges={mockSubmitChanges}
+          adminScores={mockAdminScores}
+          onScoreChange={mockOnScoreChange}
+          onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
         />
@@ -180,6 +140,6 @@ describe("EvaluationTable Component", () => {
     const submitButton = screen.getByRole("button", { name: "Submit" });
     fireEvent.click(submitButton);
 
-    expect(mockSubmitChanges).toHaveBeenCalled();
+    expect(mockOnSubmit).toHaveBeenCalled();
   });
 });

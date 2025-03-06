@@ -153,12 +153,35 @@ describe("ApplicationReject", () => {
       },
     ];
 
-    (global.fetch as jest.Mock)
-      .mockResolvedValueOnce({ ok: true, json: async () => mockClients })
-      .mockResolvedValueOnce({
-        ok: true,
-        json: async () => ({ message: "Client reinstated successfully." }),
-      });
+    jest.spyOn(global, "fetch").mockImplementation((input) => {
+      const url =
+        typeof input === "string"
+          ? input
+          : input instanceof URL
+          ? input.toString()
+          : input.url;
+
+      if (url.includes("/api/client/rejected")) {
+        return Promise.resolve(
+          new Response(JSON.stringify(mockClients), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      } else if (url.includes("/api/client/reinstate")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ message: "Client reinstated successfully." }),
+            {
+              status: 200,
+              headers: { "Content-Type": "application/json" },
+            }
+          )
+        );
+      }
+
+      return Promise.reject(new Error(`Unmocked API request: ${url}`));
+    });
 
     render(
       <MemoryRouter>
@@ -170,12 +193,17 @@ describe("ApplicationReject", () => {
       expect(screen.getByText("Company A")).toBeInTheDocument()
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Reinstate/i }));
+    const reinstateButton = screen.getByRole("button", { name: /Reinstate/i });
+
+    fireEvent.click(reinstateButton);
 
     await waitFor(() => {
       expect(
-        screen.getByText(/Client reinstated successfully./i)
+        screen.getByText(/Client successfully reinstated./i)
       ).toBeInTheDocument();
+    });
+
+    await waitFor(() => {
       expect(screen.queryByText("Company A")).not.toBeInTheDocument();
     });
   });
