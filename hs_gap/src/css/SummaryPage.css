@@ -26,7 +26,15 @@ h2 {
     margin-top: 10px;
 }
 
-.download-summary {
+.summary-back-button {
+    text-decoration: none;
+    color: black;
+    font-family: Montserrat, sans-serif;
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.summary-download-summary {
     background-color: #2aa9d7;
     border: none;
     padding: 8px 16px;

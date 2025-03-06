@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom";
-import SummaryPage from "../Component/SummaryPage";
+import SummaryPage from "../SummaryPage";
 
 const mockNavigate = jest.fn();
 jest.mock("react-router-dom", () => ({
@@ -45,7 +45,7 @@ describe("SummaryPage Component", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("2023 Summary")).toBeInTheDocument();
+    expect(screen.getByText("← 2023 Summary")).toBeInTheDocument();
     expect(screen.getByText("Download Summary")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /Download Summary/i })
@@ -93,7 +93,7 @@ describe("SummaryPage Component", () => {
 
     // Wait for the summary table to render
     await waitFor(() => {
-      expect(screen.getByText("2023 Summary")).toBeInTheDocument();
+      expect(screen.getByText("← 2023 Summary")).toBeInTheDocument();
     });
 
     // Ensure the table contains valid data
