@@ -43,8 +43,9 @@ public class SecurityConfig {
                     "/api/public/**",
                     "/api/companies/find/**",
                     "/api/categories/**",
-                    "api/point/{companyId}/scores"
-                   
+                    "api/point/{companyId}/scores",
+                    "api/evidence/download/{fileName:.+}",
+                    "/api/unified/categories-with-details/{companyId}"
                 ).permitAll()
     
                 .requestMatchers(
@@ -54,10 +55,11 @@ public class SecurityConfig {
                     "/api/client/rejected",
                     "/api/client/reinstate/**",
                     "api/evidence/submit",
-                    "api/evidence/point/{pointId}",
+                    "api/evidence/point/${companyId}/${pointId}",
                     "api/evidence/client/{clientId}",
                     "api/improvement/submit",
-                    "api/improvement/point/{pointId}"
+                    "api/improvement/point/{pointId}",
+                    "/api/companyreports/newReport"
                 ).hasAuthority("ADMIN")
     
                 .requestMatchers("/api/point/{adminId}/{companyId}/{reportId}/{categoryId}/submit").hasAuthority("ADMIN")

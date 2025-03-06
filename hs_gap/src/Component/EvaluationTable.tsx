@@ -11,6 +11,8 @@ interface EvaluationTableProps {
   onSubmit: () => void;
   user: User | null;
   category: Category | null;
+  companyId: number;
+
 }
 
 const EvaluationTable: React.FC<EvaluationTableProps> = ({
@@ -21,6 +23,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   onSubmit,
   user,
   category,
+  companyId
 }) => {
   // Rating labels based on scoring system
   const ratingLabels: { [key: string]: string } = {
@@ -34,8 +37,12 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   console.log("🧐 UI Point IDs:", evaluationPoints.map(p => p.id));
   console.log("✅ Admin Scores Object:", adminScores);
 
+console.log("🔍 EvaluationTable Debug - Company ID:", companyId);
+console.log("🔍 EvaluationTable Debug - Category ID:", category?.id);
+console.log("🔍 EvaluationTable Debug - Point ID:", evaluationPoints.map(p => p.id));
+
   return (
-    
+
     <div className="admin-categories-right">
       <h2 className="category-right-header">Evaluation: {currentCategory}</h2>
 
@@ -79,7 +86,7 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
             <Link
               to="/submitEvidence"
               state={{
-                clientId: user?.id || 0,
+                companyId: companyId || 0,
                 categoryId: category?.id || 0,
                 pointId: point.id,
                 categoryName: category?.categoryName || "Unknown",
@@ -92,18 +99,18 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
 
           {/* Improvement Action Link */}
           <div className="rating-cell summary">
-          <Link
-  to="/ImprovementDetailPage"
-  state={{ 
-    ruleId: point.id, 
-    categoryId: category?.id || 0,
-    clientId: user?.id || 0,     
-    categoryName: currentCategory 
-  }}
-  className="summary-link"
->
-  Write a Summary
-</Link>
+            <Link
+              to="/ImprovementDetailPage"
+              state={{
+                ruleId: point.id,
+                categoryId: category?.id || 0,
+                companyId: companyId || 0,
+                categoryName: currentCategory,
+              }}
+              className="summary-link"
+            >
+              Write a Summary
+            </Link>
 
           </div>
         </div>

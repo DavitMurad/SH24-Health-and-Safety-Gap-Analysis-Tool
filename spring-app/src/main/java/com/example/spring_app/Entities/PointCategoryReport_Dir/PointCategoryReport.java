@@ -168,7 +168,7 @@ public class PointCategoryReport {
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("pointId")
     @JoinColumn(name = "point_id")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "category"}) // Prevent Hibernate proxy serialization
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "category"})
     private Point point;
 
     private int result;

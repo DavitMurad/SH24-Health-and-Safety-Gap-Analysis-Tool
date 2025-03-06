@@ -24,27 +24,28 @@ public class EvidenceBy {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY) 
-    @JoinColumn(name = "client_id", nullable = false) // ✅ Ensures DB consistency
-    private Client client;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+   
+
+    @ManyToOne(fetch = FetchType.EAGER) 
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "point_id", nullable = false) // ✅ Ensures evidence is linked to a specific point
-    private Point evaluationPoint;
+    @JoinColumn(name = "point_id", nullable = false) 
+    private Point point; 
 
-    @Column(columnDefinition = "TEXT") // ✅ Allows longer admin comments
+    @Column(columnDefinition = "TEXT")
     private String adminComment;
 
-    private String evidenceFileUrl = ""; // ✅ Stores file path/URL
+    private String evidenceFileUrl = "";
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime submittedAt;
 
-    // 🔹 Auto-set timestamp when creating evidence
     @PrePersist
     protected void onCreate() {
         this.submittedAt = LocalDateTime.now();
@@ -55,30 +56,25 @@ public class EvidenceBy {
         evidenceFileUrl = "";
     }
 
-    public EvidenceBy(Client client, Category category, Point evaluationPoint, String adminComment, String evidenceFileUrl) {
-        this.client = client;
+    public EvidenceBy(Category category, Company company, Point point, String adminComment, String evidenceFileUrl) {
         this.category = category;
-        this.evaluationPoint = evaluationPoint;
+        this.point = point;
         this.adminComment = adminComment;
         this.evidenceFileUrl = evidenceFileUrl;
         this.submittedAt = LocalDateTime.now();
+        this.company = company;
     }
 
-    // ✅ Getters and Setters
     public Long getId() {
         return id;
-    }
-
-    public Client getClient() {
-        return client;
     }
 
     public Category getCategory() {
         return category;
     }
 
-    public Point getEvaluationPoint() {
-        return evaluationPoint;
+    public Point getPoint() {
+        return point;
     }
 
     public String getAdminComment() {
@@ -99,5 +95,8 @@ public class EvidenceBy {
 
     public void setEvidenceFileUrl(String evidenceFileUrl) {
         this.evidenceFileUrl = evidenceFileUrl;
+    }
+    public Company getCompany() {
+        return company;
     }
 }

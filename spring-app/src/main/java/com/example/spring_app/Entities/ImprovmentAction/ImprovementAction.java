@@ -1,9 +1,11 @@
 package com.example.spring_app.Entities.ImprovmentAction;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Client_Dir.Client;
+import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Point_Dir.Point;
 
 import jakarta.persistence.Column;
@@ -11,6 +13,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
@@ -21,15 +24,22 @@ public class ImprovementAction {
     private Long id;
 
     @ManyToOne
+    @JoinColumn(name = "client_id", nullable = false)
     private Client client;
 
     @ManyToOne
+    @JoinColumn(name = "company_id", nullable = false)
+    private Company company;
+
+    @ManyToOne
+    @JoinColumn(name = "category_id", nullable = false)
     private Category category;
 
     @ManyToOne
-    private Point evaluationPoint;
+    @JoinColumn(name = "point_id", nullable = false)
+    private Point point;
 
-    @Column(columnDefinition = "TEXT") // To allow long text entries
+    @Column(columnDefinition = "TEXT")
     private String actionDescription;
 
     private LocalDateTime submittedAt;
@@ -58,12 +68,12 @@ public class ImprovementAction {
         this.category = category;
     }
 
-    public Point getEvaluationPoint() {
-        return evaluationPoint;
+    public Point getPoint() {
+        return point;
     }
 
     public void setEvaluationPoint(Point evaluationPoint) {
-        this.evaluationPoint = evaluationPoint;
+        this.point = evaluationPoint;
     }
 
     public String getActionDescription() {
@@ -84,11 +94,11 @@ public class ImprovementAction {
 
     public ImprovementAction() {}
 
-    public ImprovementAction(Client client, Category category, Point evaluationPoint, String actionDescription) {
-        this.client = client;
+    public ImprovementAction(Company company, Category category, Point point, String actionDescription) {
         this.category = category;
-        this.evaluationPoint = evaluationPoint;
+        this.point = point;
         this.actionDescription = actionDescription;
         this.submittedAt = LocalDateTime.now();
+        this.company = company;
     }
 }

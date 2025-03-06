@@ -14,6 +14,9 @@ const ImprovementDetailPage: React.FC = () => {
 
   // Retrieve selected evaluation point ID
   const selectedPointId: string | null = location.state?.ruleId || null;
+  const categoryId = location.state?.categoryId || null;
+  const clientId = location.state?.clientId || null;
+  const companyId = location.state?.companyId || null; // ✅ ADD THIS!
 
   // States for improvement actions
   const [improvementActions, setImprovementActions] = useState<{ id: number; action: string }[]>([]);
@@ -35,13 +38,21 @@ const ImprovementDetailPage: React.FC = () => {
   useEffect(() => {
     const fetchImprovementActions = async () => {
       const token = sessionStorage.getItem("token");
-      if (!token || !selectedPointId) {
-        console.log("⚠️ Missing required data for fetching improvement actions");
+      if (!token || !companyId || !selectedPointId) {  // ✅ Ensure companyId is present
+        console.warn("⚠️ Missing required data for fetching improvement actions");
         return;
       }
 
-      const url = `http://localhost:8080/api/improvement/point/${selectedPointId}`;
-      console.log(`🔹 Fetching improvement actions from: ${url}`);
+      console.log("🔍 Extracted State Data:");
+      console.log("   - Company ID:", location.state?.companyId);
+      console.log("   - Client ID:", location.state?.clientId);
+      console.log("   - Category ID:", location.state?.categoryId);
+      console.log("   - Point ID:", location.state?.ruleId);
+
+
+
+      const url = `http://localhost:8080/api/improvement/point/${companyId}/${selectedPointId}`;
+      console.log(`📡 Fetching improvement actions from: ${url}`);
 
       try {
         const response = await fetch(url, {
@@ -60,14 +71,14 @@ const ImprovementDetailPage: React.FC = () => {
         const data = await response.json();
         console.log("✅ Previously submitted improvement actions:", data);
 
-        if (data.length > 0) {
+        if (Array.isArray(data) && data.length > 0) {
           setImprovementActions(data.map((item: any) => ({
             id: item.id,
             action: item.actionDescription,
           })));
-
-          // ✅ Ensure the category name is fetched and displayed correctly
           setFetchedCategory(data[0].categoryName || formattedCategoryName);
+        } else {
+          console.warn("⚠️ No previous improvement actions found.");
         }
       } catch (error) {
         console.error("❌ Error fetching improvement actions:", error.message);
@@ -75,48 +86,44 @@ const ImprovementDetailPage: React.FC = () => {
     };
 
     fetchImprovementActions();
-  }, [selectedPointId]);
+  }, [companyId, selectedPointId]);
 
   // Handle Improvement Action Submission
   const handleSave = async () => {
-    
-    if (!selectedPointId || !newImprovementAction.trim()) {
+    if (!companyId || !selectedPointId || !newImprovementAction.trim()) {  // ✅ Ensure companyId is passed!
         alert("❌ Please enter an improvement action before saving.");
         return;
     }
-
+  
     const token = sessionStorage.getItem("token");
     if (!token) {
         alert("❌ No authentication token found. Please log in.");
         return;
     }
-
-    // 🔹 Ensure categoryId and clientId are properly set
-    const categoryId = location.state?.categoryId || null;
-    const clientId = location.state?.clientId || null;
-
+  
     console.log("🔹 Submitting Improvement Action with:", {
-        clientId, categoryId, selectedPointId, newImprovementAction
+        clientId, categoryId, companyId, selectedPointId, newImprovementAction
     });
-
+  
     const formData = new FormData();
-    formData.append("clientId", clientId);
+    // formData.append("clientId", clientId);
     formData.append("categoryId", categoryId);
+    formData.append("companyId", companyId);  // ✅ Add Company ID
     formData.append("pointId", selectedPointId);
     formData.append("actionDescription", newImprovementAction);
-
+  
     try {
         const response = await fetch("http://localhost:8080/api/improvement/submit", {
             method: "POST",
-            headers: { Authorization: `Bearer ${token}` }, // ✅ Include token
-          body: formData,
+            headers: { Authorization: `Bearer ${token}`,  "Accept": "application/json" }, 
+            body: formData,
         });
-
+  
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`HTTP error! Status: ${response.status} - ${errorText}`);
       }
-
+  
       console.log("✅ Improvement Action submission result:", await response.text());
       alert("✅ Improvement Action submitted successfully!");
       setNewImprovementAction(""); // Clear input field
@@ -125,11 +132,6 @@ const ImprovementDetailPage: React.FC = () => {
       console.error("❌ Error submitting improvement action:", error);
       alert(`Failed to submit improvement action. ${error.message}`);
     }
-    console.log("🔹 Submitting Improvement Action with:");
-    console.log("   - clientId:", clientId);
-    console.log("   - categoryId:", categoryId);
-    console.log("   - pointId:", selectedPointId);
-    console.log("   - actionDescription:", newImprovementAction);
   };
 
 
