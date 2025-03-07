@@ -214,7 +214,6 @@ describe("ApplicationReject", () => {
       JSON.stringify({ username: "Admin", role: "ADMIN" })
     );
 
-    const today = new Date();
     const rejectedDate = new Date();
 
     const mockClients = [

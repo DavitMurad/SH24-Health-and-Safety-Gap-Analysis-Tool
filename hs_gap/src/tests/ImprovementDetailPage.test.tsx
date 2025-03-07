@@ -16,26 +16,62 @@ jest.mock("react-router-dom", () => ({
   useParams: jest.fn(),
 }));
 
-describe("ImprovementDetailPage Component", () => {
+describe("ImprovementDetailPage", () => {
   const mockNavigate = jest.fn();
+  let mockSessionStorage: Record<string, string> = {};
 
   beforeEach(() => {
+    // Clear mocks and storage
     jest.clearAllMocks();
-    (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
-    (useParams as jest.Mock).mockReturnValue({ categoryName: "Test Category" });
-    (useLocation as jest.Mock).mockReturnValue({
-      state: { ruleId: "1.1" },
+    mockSessionStorage = {
+      user: JSON.stringify({ username: "AdminUser" }),
+      token: "valid-token-123",
+    };
+
+    // Mock sessionStorage methods
+    Storage.prototype.getItem = jest.fn(
+      (key: string) => mockSessionStorage[key]
+    );
+    Storage.prototype.removeItem = jest.fn((key: string) => {
+      delete mockSessionStorage[key];
     });
 
-    sessionStorage.setItem(
-      "user",
-      JSON.stringify({ username: "AdminUser", email: "admin@example.com" })
-    );
+    // Mock router hooks
+    (useNavigate as jest.Mock).mockReturnValue(mockNavigate);
+    (useParams as jest.Mock).mockReturnValue({ categoryName: "test-category" });
+    (useLocation as jest.Mock).mockReturnValue({
+      state: {
+        ruleId: "1.1",
+        companyId: "100",
+        clientId: "200",
+        categoryId: "300",
+      },
+    });
 
-    sessionStorage.setItem(
-      "improvementActions",
-      JSON.stringify({ "1.1": "Existing Improvement Action" })
-    );
+    // Mock API responses
+    global.fetch = jest
+      .fn()
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve([{ id: 1, actionDescription: "Existing Action" }]),
+        })
+      )
+      .mockImplementationOnce((url: string) => {
+        // Verify token for navigation back
+        if (url.includes("/submit")) {
+          const token = mockSessionStorage.token;
+          if (!token || token !== "valid-token-123") {
+            return Promise.reject(new Error("Invalid token"));
+          }
+          return Promise.resolve({
+            ok: true,
+            text: () => Promise.resolve("Success"),
+          });
+        }
+        return Promise.reject(new Error("Invalid API call"));
+      });
   });
 
   test("renders user name and improvement actions", async () => {
@@ -45,13 +81,13 @@ describe("ImprovementDetailPage Component", () => {
       </MemoryRouter>
     );
 
+    // Verify user name
     expect(screen.getByText("AdminUser")).toBeInTheDocument();
 
-    await waitFor(() =>
-      expect(screen.getByText("Improvement Actions")).toBeInTheDocument()
-    );
-
-    expect(screen.getByText("Existing Improvement Action")).toBeInTheDocument();
+    // Wait for API data to load
+    await waitFor(() => {
+      expect(screen.getByText("Existing Action")).toBeInTheDocument();
+    });
   });
 
   test("allows editing improvement action", async () => {
@@ -63,7 +99,6 @@ describe("ImprovementDetailPage Component", () => {
 
     const textArea = await screen.findByRole("textbox");
     fireEvent.change(textArea, { target: { value: "Updated Action" } });
-
     expect(textArea).toHaveValue("Updated Action");
   });
 
@@ -74,19 +109,29 @@ describe("ImprovementDetailPage Component", () => {
       </MemoryRouter>
     );
 
-    const textArea = await screen.findByRole("textbox");
-    fireEvent.change(textArea, {
-      target: { value: "Updated Improvement Action" },
+    // 1. Fill and submit form
+    fireEvent.change(await screen.findByRole("textbox"), {
+      target: { value: "New Action" },
     });
-
     fireEvent.click(screen.getByRole("button", { name: /Save/i }));
 
-    const savedActions = JSON.parse(
-      sessionStorage.getItem("improvementActions") || "{}"
-    );
-    expect(savedActions["1.1"]).toBe("Updated Improvement Action");
+    // 2. Verify API call with valid token
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledWith(
+        "http://localhost:8080/api/improvement/submit",
+        expect.objectContaining({
+          headers: expect.objectContaining({
+            Authorization: "Bearer valid-token-123",
+          }),
+        })
+      );
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith(-1);
+    // 3. Verify navigation back with token persistence
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith(-1);
+      expect(sessionStorage.getItem("token")).toBe("valid-token-123");
+    });
   });
 
   test("navigates back when clicking back button", () => {
@@ -97,21 +142,32 @@ describe("ImprovementDetailPage Component", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Back/i }));
-
     expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 
-  test("logs out and navigates to login page", () => {
+  test("logs out and navigates to login page", async () => {
+    const sessionStorageSpy = jest.spyOn(Storage.prototype, "removeItem");
+
     render(
       <MemoryRouter>
         <ImprovementDetailPage />
       </MemoryRouter>
     );
 
+    fireEvent.click(screen.getByRole("button", { name: /AdminUser/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Logout/i })).toBeVisible();
+    });
+
     fireEvent.click(screen.getByRole("button", { name: /Logout/i }));
 
-    expect(sessionStorage.getItem("user")).toBeNull();
+    await waitFor(() => {
+      expect(sessionStorageSpy).toHaveBeenCalledWith("user");
+    });
 
-    expect(mockNavigate).toHaveBeenCalledWith("/login");
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/login");
+    });
   });
 });
