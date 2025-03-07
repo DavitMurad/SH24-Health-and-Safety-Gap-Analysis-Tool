@@ -191,23 +191,30 @@ const { companyId, reportId } = location.state || {};
     setShowPopup(false);
     
     try {
-      const cr = await createOrFetchCompanyReport(company); 
-  
-      if (cr) {
-        console.log("Company Report Data:", cr);
-        let companyId = cr.company.id;
-        let reportId = cr.report.id;
-        
-        const encodedCompanyName = encodeURIComponent(company.name);
-        navigate(`/AdminCategories/company/${encodedCompanyName}`, { state: { companyId: company.id, reportId } });
-      } else {
-        alert("Something went wrong while fetching the report.");
-      }
+        const cr = await createOrFetchCompanyReport(company); 
+
+        if (cr) {
+            console.log("✅ Company Report Data:", cr);
+            let companyId = cr.company.id;
+            let reportId = cr.report.id;
+
+            if (!companyId || companyId <= 0) {
+                console.error("❌ Invalid Company ID received:", companyId);
+                return;
+            }
+
+            const encodedCompanyName = encodeURIComponent(company.name);
+            navigate(`/AdminCategories/company/${encodedCompanyName}`, { 
+                state: { companyId, reportId } 
+            });
+        } else {
+            alert("Something went wrong while fetching the report.");
+        }
     } catch (error) {
-      console.error("Error selecting company:", error);
-      alert("Something went wrong. Please try again.");
+        console.error("Error selecting company:", error);
+        alert("Something went wrong. Please try again.");
     }
-  };
+};
   
 
   const handleOutsideClick = (e: MouseEvent) => {

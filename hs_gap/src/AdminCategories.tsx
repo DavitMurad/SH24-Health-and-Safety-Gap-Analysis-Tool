@@ -458,6 +458,7 @@ const AdminCategories: React.FC = () => {
   const { companyName } = useParams();
   const decodedCompanyName = decodeURIComponent(companyName || "");
   const evaluationPoints = category?.questions || [];
+  
 
   // Fetch user data
   useEffect(() => {
@@ -635,7 +636,8 @@ const AdminCategories: React.FC = () => {
           onScoreChange={handleRatingChange}
           onSubmit={submitChanges}
           user={user}
-          category={category}
+          category={category} 
+          companyId={companyId || -1}
         />
       </div>
     </>
