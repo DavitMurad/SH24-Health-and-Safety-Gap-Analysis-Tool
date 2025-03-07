@@ -68,6 +68,7 @@ const AdminCategories: React.FC = () => {
   const { companyName } = useParams();
   const decodedCompanyName = decodeURIComponent(companyName || "");
   const evaluationPoints = category?.questions || [];
+  
 
   // Fetch user data
   useEffect(() => {
