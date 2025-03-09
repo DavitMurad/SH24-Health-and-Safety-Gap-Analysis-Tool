@@ -45,7 +45,9 @@ public class SecurityConfig {
                     "/api/categories/**",
                     "api/point/{companyId}/scores",
                     "api/evidence/download/{fileName:.+}",
-                    "/api/unified/categories-with-details/{companyId}"
+                    "/api/unified/categories-with-details/{companyId}",
+                    "api/categories/details/{companyId}",
+                    "/api/client/{companyId}/scores"
                 ).permitAll()
     
                 .requestMatchers(
@@ -60,13 +62,15 @@ public class SecurityConfig {
                     "api/improvement/submit",
                     "api/improvement/point/{pointId}",
                     "/api/companyreports/newReport"
+                 
+
                 ).hasAuthority("ADMIN")
     
                 .requestMatchers("/api/point/{adminId}/{companyId}/{reportId}/{categoryId}/submit").hasAuthority("ADMIN")
                 // .requestMatchers("/api/point/**").hasAuthority("ADMIN")
                 .requestMatchers("/api/evidence/**").hasAuthority("ADMIN") 
                 .requestMatchers("/api/improvement/**").hasAuthority("ADMIN")
-
+                .requestMatchers("api/companyreports/company/{companyId}/reportId").hasAnyAuthority("ADMIN")
     
                 // ALL OTHER ROUTES REQUIRE AUTHENTICATION
                 .anyRequest().authenticated()

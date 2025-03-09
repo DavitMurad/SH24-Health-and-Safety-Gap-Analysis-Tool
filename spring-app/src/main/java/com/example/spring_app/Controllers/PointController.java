@@ -439,14 +439,16 @@ public class PointController {
         System.out.println("🔹 Scores Received: " + scores);
     
         Optional<Admin> admin = adminRepository.findById(adminId);
-        Optional<Company> company = companyRepository.findById(companyId);
+        Optional<Company> companyOptional = companyRepository.findById(companyId);
         Optional<Report> report = reportRepository.findById(reportId);
         Optional<Category> category = catRepository.findById(categoryId);
     
-        if (admin.isEmpty() || company.isEmpty() || report.isEmpty() || category.isEmpty()) {
+        if (admin.isEmpty() || companyOptional.isEmpty() || report.isEmpty() || category.isEmpty()) {
             System.out.println("Invalid IDs provided.");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid IDs provided");
         }
+    
+        Company company = companyOptional.get();
     
         for (Map.Entry<Long, Integer> entry : scores.entrySet()) {
             Long pointId = entry.getKey();
@@ -469,14 +471,22 @@ public class PointController {
             } else {
                 System.out.println("No existing score found. Inserting new record...");
                 PointCategoryReport newScore = new PointCategoryReport(
-                    company.get(), report.get(), category.get(), admin.get(), point.get(), score);
+                    company, report.get(), category.get(), admin.get(), point.get(), score);
                 pcrRepository.save(newScore);
             }
         }
     
+        // ✅ Set `hasSummary` to true
+        if (!company.getHasSummary()) {
+            System.out.println("🔹 Updating hasSummary to true for Company ID: " + companyId);
+            company.setHasSummary(true);
+            companyRepository.save(company);
+        }
+    
         System.out.println("Scores processed successfully.");
-        return ResponseEntity.status(HttpStatus.CREATED).body("Scores submitted successfully");
+        return ResponseEntity.status(HttpStatus.CREATED).body("Scores submitted successfully and hasSummary updated.");
     }
+    
     
 
     @GetMapping("/{adminId}/{companyId}/{reportId}/{categoryId}/scores")

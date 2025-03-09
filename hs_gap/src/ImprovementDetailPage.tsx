@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 
 const ImprovementDetailPage: React.FC = () => {
@@ -142,7 +142,7 @@ const ImprovementDetailPage: React.FC = () => {
         <div className="dropdown-container">
           <div className="dropdown">
             <button className="dropdown-btn">
-              <FaUserCircle size={20} className="user-icon-margin" />
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Admin"}
             </button>
             <div className="dropdown-content">

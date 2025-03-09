@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
+
 import jakarta.transaction.Transactional;
 
 
@@ -56,4 +58,14 @@ public interface PointCategoryReportRepository extends JpaRepository<PointCatego
 
     @Query("SELECT pcr.score FROM PointCategoryReport pcr WHERE pcr.point.id = :pointId AND pcr.company.id = :companyId")
     List<Integer> findScoresByPointIdAndCompanyId(@Param("pointId") Long pointId, @Param("companyId") Long companyId);
+
+
+    @Query("SELECT p FROM PointCategoryReport p WHERE p.company.id = :companyId AND p.report.id = :reportId AND p.category.id = :categoryId")
+    List<PointCategoryReport> findByCompanyIdAndReportIdAndCategoryId(
+            @Param("companyId") Long companyId,
+            @Param("reportId") Long reportId,
+            @Param("categoryId") Long categoryId);
+
+    List<PointCategoryReport> findByCompanyIdAndReportId(Long companyId, Long reportId);
+        
 }
