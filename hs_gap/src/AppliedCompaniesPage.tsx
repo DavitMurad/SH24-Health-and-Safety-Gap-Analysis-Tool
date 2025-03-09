@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 import "./css/AppliedCompanies.css";
 
 // Define the Client interface
@@ -138,7 +138,7 @@ const AppliedCompaniesPage: React.FC = () => {
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">

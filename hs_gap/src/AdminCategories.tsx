@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminCategories.css";
 import CategoryList from "./Component/CategoryList";
 import EvaluationTable from "./Component/EvaluationTable";

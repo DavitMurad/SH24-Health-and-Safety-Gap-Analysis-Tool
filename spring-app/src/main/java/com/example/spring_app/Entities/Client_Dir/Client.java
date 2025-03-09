@@ -69,9 +69,6 @@ public class Client {
     @Column(nullable = true)
     private LocalDate addedDate;
 
-    @Column(nullable = true)
-    private Boolean hasSummary = false;
-
     // NEW FIELD: rejectedAt to track when the client was rejected
     @Column(nullable = true)
     private Instant rejectedAt;
@@ -86,12 +83,10 @@ public class Client {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.company = company;
-        this.hasSummary = (Boolean) false;
     }
 
     public Client() {
         this.password = "";
-        this.hasSummary = false;
     }
 
     public Long getId() {
@@ -194,13 +189,6 @@ public class Client {
         this.addedDate = addedDate;
     }
     
-    public Boolean getHasSummary() {
-        return hasSummary;
-    }
-    
-    public void setHasSummary(Boolean hasSummary) {
-        this.hasSummary = hasSummary;
-    }
     
     // Getter and Setter for rejectedAt
     public Instant getRejectedAt() {

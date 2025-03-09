@@ -5,10 +5,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.spring_app.Email.EmailService;
+import com.example.spring_app.Entities.Category_Dir.Category;
+import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.example.spring_app.Entities.ImprovmentAction.ImprovementActionRepository;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportRepository;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import jakarta.mail.MessagingException;
@@ -32,6 +37,15 @@ public class ClientController {
 
     @Autowired
     private CompanyRepository companyRepository;
+
+    @Autowired
+    private PointCategoryReportRepository pcrRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @Autowired
+    private ImprovementActionRepository improvementRepository;
 
     @Autowired
     private EmailService emailService;
@@ -101,7 +115,6 @@ public class ClientController {
         client.setVerificationToken(verificationToken);
         client.setVerified(false);
         client.setAddedDate(LocalDate.now());
-        client.setHasSummary(false);
         clientRepository.save(client);
 
         System.out.println("➡️ Client Email: " + email);
@@ -137,7 +150,6 @@ public class ClientController {
 
         client.setVerified(true);
         client.setVerificationToken(token);
-        client.setHasSummary((Boolean) false);
         clientRepository.save(client);
 
         CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {
@@ -272,5 +284,38 @@ public class ClientController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(clientList);
+    }
+
+   
+    @GetMapping("/{companyId}/scores")
+    public ResponseEntity<?> getCompanyScores(@PathVariable Long companyId) {
+        Optional<Company> company = companyRepository.findById(companyId);
+
+        if (company.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
+        }
+
+        List<PointCategoryReport> evaluations = pcrRepository.findByCompanyId(companyId);
+
+        if (evaluations.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No reports available for this company");
+        }
+
+        List<Map<String, Object>> scores = new ArrayList<>();
+
+        for (PointCategoryReport eval : evaluations) {
+            Category category = categoryRepository.findById(eval.getCategory().getId()).orElse(null);
+            String improvementAction = eval.getImprovAction() != null ? eval.getImprovAction() : "No Improvement Available";
+
+            Map<String, Object> scoreData = new HashMap<>();
+            scoreData.put("pointId", eval.getPoint().getId());
+            scoreData.put("categoryName", category != null ? category.getCategoryName() : "Unknown");
+            scoreData.put("improvementAction", improvementAction);
+            scoreData.put("totalScore", eval.getScore());
+
+            scores.add(scoreData);
+        }
+
+        return ResponseEntity.ok(scores);
     }
 }
