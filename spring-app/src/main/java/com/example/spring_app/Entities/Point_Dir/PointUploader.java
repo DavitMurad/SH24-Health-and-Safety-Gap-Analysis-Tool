@@ -252,38 +252,51 @@ public class PointUploader {
                         "The organisation has a system for identifying foreseeable emergency situations, and provide emergency plans to minimise health and safety risks."),
                 new Point("10.10", "The organisation tests their emergency plans periodically.")));
 
-        categoryPoints.put("Contractor Management", List.of(
-                new Point("11.1", "The organisation has a procedure for contractor management."),
+        categoryPoints.put("H&S Audit & Inspection Process", List.of(
+                new Point("11.1",
+                        "The organisation has process for undertaking health and safety audits – these audits focus on their health and safety management system and supporting documents to ensure fitness for purpose and compliance with regulations."),
                 new Point("11.2",
-                        "The organisation identifies the level of competence their contractors are required to demonstrate."),
+                        "The organisation has a process for undertaking health and safety inspections – these inspections focus on their health and safety practice within all their operations."),
                 new Point("11.3",
-                        "The organisation validates a contractor’s health and safety credentials prior to them commencing work."),
+                        "The organisation has competent persons employed to carry out their health and safety audits."),
                 new Point("11.4",
-                        "The organisation liaises with contractors in advance of their work to ensure all work is conducted safely."),
-                new Point("11.5",
-                        "The organisation supervises contractors while they are on site and carrying out their contracted work."),
+                        "The organisation has competent persons employed to carry out their health and safety inspections."),
+                new Point("11.5", 
+                "The organisation records and measures the results from their health and safety inspections and these feature as part of the overall health and safety performance measurement system."),
                 new Point("11.6",
-                        "The organisation prevents contractors from commencing work until they are satisfied the work can be completed safely."),
-                new Point("11.7", "The organisation ensures contractors work safely while on site."),
+                        "The organisation utilises the results of all their health and safety audits to inform the health and safety improvement plan."),
+                new Point("11.7",
+                        "The organisation is ISO certified for ISO45001 and uses the feedback from audits for learning and improvement."),
                 new Point("11.8",
-                        "The organisation provides contractors with information regarding site rules and any site-specific hazards."),
-                new Point("11.9", "The organisation’s contractors undergo site inductions."),
-                new Point("11.10", "The organisation evaluates contractors' health and safety performance.")));
+                        "The organisation is accredited by appropriate bodies for all or part of their health and safety management systems."),
+                new Point("11.9",
+                        "The organisation plans for all internal and external audits"),
+                new Point("11.10", 
+                "The organisation actively benchmarks its progress on both internal and external audits.")));
 
-        categoryPoints.put("Occupational Health", List.of(
-                new Point("12.1", "The organisation understands its responsibilities for occupational health."),
-                new Point("12.2", "The organisation undertakes occupational health risk assessments."),
+                categoryPoints.put("H&S Improvement Planning", List.of(
+                new Point("12.1",
+                        "The organisation has well defined health and safety mission, vision, and goals."),
+                new Point("12.2",
+                        "The organisation has a health and safety improvement plan set out over time to meet the mission, vision, and goals."),
                 new Point("12.3",
-                        "The organisation identifies occupational health hazards and put controls in place to minimise the risks."),
-                new Point("12.4", "The organisation provides access to occupational health services."),
-                new Point("12.5",
-                        "The organisation monitors staff health where occupational health hazards have been identified."),
-                new Point("12.6", "The organisation provides suitable and sufficient welfare facilities."),
-                new Point("12.7", "The organisation reviews its occupational health performance."),
-                new Point("12.8", "The organisation investigates any occupational health issues that arise."),
+                        "The organisation reviews their health and safety improvement plan progress at regular health and safety management meetings."),
+                new Point("12.4",
+                        "The organisation has a competent responsible person who manages the oversight, administration and reporting of the health and safety improvement plan."),
+                new Point("12.5", 
+                "Progress of the organisation's health and safety improvement plan is reported as a part of their overall health and safety performance measurement system."),
+                new Point("12.6",
+                        "The outcomes of incident investigations and events reporting are where appropriate added to the health and safety improvement plan."),
+                new Point("12.7",
+                        "All elements of the health and safety improvement plan have an owner, a start date, and an end date."),
+                new Point("12.8",
+                        "The health and safety improvement plans are reviewed and communicated regularly to all staff."),
                 new Point("12.9",
-                        "The organisation provides health surveillance to all staff exposed to hazards identified as requiring surveillance."),
-                new Point("12.10", "The organisation records and monitors all occupational health issues.")));
+                        "Health & Safety improvements are followed up to check for effectiveness in practice."),
+                new Point("12.10", 
+                "The organisation views health and safety improvement as an investment.")));
+                
+
         if (categoryRepository.count() == 0) {
             for (Map.Entry<String, List<Point>> entry : categoryPoints.entrySet()) {
                 String categoryName = entry.getKey();
