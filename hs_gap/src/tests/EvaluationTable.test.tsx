@@ -42,6 +42,9 @@ describe("EvaluationTable Component", () => {
           onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
+          ratingTotals={{}}
+          overallTotal={0}
+          companyId={0}
         />
       </MemoryRouter>
     );
@@ -62,6 +65,9 @@ describe("EvaluationTable Component", () => {
           onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
+          ratingTotals={{}}
+          overallTotal={0}
+          companyId={0}
         />
       </MemoryRouter>
     );
@@ -84,6 +90,9 @@ describe("EvaluationTable Component", () => {
           onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
+          ratingTotals={{}}
+          overallTotal={0}
+          companyId={0}
         />
       </MemoryRouter>
     );
@@ -107,6 +116,9 @@ describe("EvaluationTable Component", () => {
           onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
+          ratingTotals={{}}
+          overallTotal={0}
+          companyId={0}
         />
       </MemoryRouter>
     );
@@ -133,6 +145,9 @@ describe("EvaluationTable Component", () => {
           onSubmit={mockOnSubmit}
           user={mockUser}
           category={mockCategory}
+          ratingTotals={{}}
+          overallTotal={0}
+          companyId={0}
         />
       </MemoryRouter>
     );

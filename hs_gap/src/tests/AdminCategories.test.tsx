@@ -18,7 +18,7 @@ describe("AdminCategories", () => {
     jest.clearAllMocks();
     sessionStorage.setItem(
       "user",
-      JSON.stringify({ id: 1, username: "Admin" })
+      JSON.stringify({ id: 1, username: "Admin", comapnyId: 6 })
     );
     sessionStorage.setItem("token", "mockToken");
 
@@ -65,6 +65,10 @@ describe("AdminCategories", () => {
       <MemoryRouter>
         <AdminCategories />
       </MemoryRouter>
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
     );
 
     await waitFor(() =>

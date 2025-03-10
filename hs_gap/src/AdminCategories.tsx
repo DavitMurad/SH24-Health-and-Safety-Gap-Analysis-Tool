@@ -287,7 +287,7 @@ const AdminCategories: React.FC = () => {
         <Navbar />
         <div className="dropdown dropdown-auto-left">
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
@@ -344,6 +344,7 @@ const AdminCategories: React.FC = () => {
             category={category}
             ratingTotals={ratingTotals}
             overallTotal={overallTotal}
+            companyId={companyId}
           />
         </div>
       )}

@@ -451,6 +451,7 @@ const AdminSummaryPage: React.FC = () => {
                 className="dropdown-item"
                 onClick={() => {
                   sessionStorage.removeItem("user");
+                  sessionStorage.removeItem("token");
                   navigate("/login");
                 }}
               >
@@ -462,7 +463,11 @@ const AdminSummaryPage: React.FC = () => {
       </div>
 
       <div className="header">
-        <div className="back-arrow" onClick={() => navigate("/adminhomepage")}>
+        <div
+          className="back-arrow"
+          onClick={() => navigate("/adminhomepage")}
+          data-testid="back"
+        >
           <FaArrowLeft />
         </div>
         <h2 className="name">{companyName}</h2>

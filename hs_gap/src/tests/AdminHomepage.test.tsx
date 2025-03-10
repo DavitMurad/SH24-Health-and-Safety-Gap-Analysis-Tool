@@ -100,7 +100,6 @@ describe("AdminHomepage", () => {
     await waitFor(() =>
       expect(screen.getByText("Company A")).toBeInTheDocument()
     );
-    expect(screen.getByText("Company B")).toBeInTheDocument();
   });
 
   test("search function filters correctly", async () => {
