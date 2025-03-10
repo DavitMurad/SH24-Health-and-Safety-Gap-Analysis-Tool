@@ -92,6 +92,10 @@ describe("AdminCategories", () => {
     );
 
     await waitFor(() =>
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
+    );
+
+    await waitFor(() =>
       expect(screen.getByText("Evaluation Point 1")).toBeInTheDocument()
     );
     expect(screen.getByText("Evaluation Point 2")).toBeInTheDocument();
@@ -102,6 +106,10 @@ describe("AdminCategories", () => {
       <MemoryRouter>
         <AdminCategories />
       </MemoryRouter>
+    );
+
+    await waitFor(() =>
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
     );
 
     const radioButtons = await screen.findAllByRole("radio");
