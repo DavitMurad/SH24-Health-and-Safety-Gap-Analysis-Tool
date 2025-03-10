@@ -121,4 +121,17 @@ public class CompanyReportController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(newReport);
     }
+
+    @GetMapping("/company/{companyId}/reportId")
+    public ResponseEntity<?> getReportIdByCompany(@PathVariable Long companyId, @RequestHeader("Authorization") String token) {
+        System.out.println("🔍 Received Token in Backend: " + token);
+
+        Long reportId = companyReportRepository.findReportIdByCompanyId(companyId);
+
+        if (reportId == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No report found for this company.");
+        }
+
+        return ResponseEntity.ok(Map.of("reportId", reportId));
+    }
 }

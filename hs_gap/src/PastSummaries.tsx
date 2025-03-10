@@ -13,7 +13,7 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import "./css/PastSummaries.css";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 
 function PastSummaries() {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
@@ -69,7 +69,7 @@ function PastSummaries() {
         <div className="dropdown dropdown-auto-left">
           {/* Dropdown button with user profile icon */}
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           {/* Dropdown content */}

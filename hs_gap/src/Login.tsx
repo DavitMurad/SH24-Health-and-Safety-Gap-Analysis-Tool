@@ -21,30 +21,35 @@ const Login: React.FC = () => {
             navigate(userData.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
         }
     }, [navigate]); 
-
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-        setLoading(true); // ✅ Start loading
+        setLoading(true);
         setErrorMessage("");
-
+    
         try {
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password }),
             });
-
+    
             if (response.ok) {
                 const user = await response.json();
-                sessionStorage.setItem("user", JSON.stringify(user));
+                console.log("✅ Login Response:", user); // Log the response
+    
+                sessionStorage.setItem("user", JSON.stringify({
+                    id: user.id,
+                    username: user.username,
+                    role: user.role,
+                    companyId: user.companyId || null, // ✅ Store companyId for CLIENTS
+                }));
+    
                 sessionStorage.setItem("token", user.token);
-
+    
                 setUsername(user.username);
                 setId(user.id);
                 setIsModalOpen(true);
-
+    
                 setTimeout(() => {
                     setIsModalOpen(false);
                     navigate(user.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
@@ -53,13 +58,13 @@ const Login: React.FC = () => {
                 setErrorMessage("Invalid email or password");
             }
         } catch (error) {
-            console.error("Error during login:", error);
+            console.error("❌ Login Error:", error);
             setErrorMessage("Something went wrong. Please try again.");
         } finally {
-            setLoading(false); // ✅ Stop loading
+            setLoading(false);
         }
     };
-
+    
     const handleCloseModal = () => {
         setIsModalOpen(false);
         const storedUser = sessionStorage.getItem("user");

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 import "./css/ApplicationReject.css";
 
 // Define the Client interface with an optional rejectedAt field for the 30-day grace period
@@ -197,7 +197,7 @@ const ApplicationReject: React.FC = () => {
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">

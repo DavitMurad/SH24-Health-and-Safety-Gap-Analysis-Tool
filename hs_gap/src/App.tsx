@@ -58,7 +58,7 @@ function AppComponent() {
           element={<ViewEvidence />}
         />
         <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
-        <Route path="/ClientSummaryPage/:categoryName" element={<CategoryImprovementDetail />} />
+        <Route path="/ClientImprovementDetail/:category" element={<CategoryImprovementDetail />} />
         <Route path="/UserGraphSummary" element={<UserGraphSummary />} />
 
         <Route path="/Loader" element={<UserGraphSummary />} />
