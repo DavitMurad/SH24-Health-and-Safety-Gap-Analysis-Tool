@@ -101,7 +101,7 @@ function CategoryPage() {
         <div className="dropdown-container">
           <div className="dropdown">
             <button className="dropdown-btn">
-              <FaUserCircle size={20} className="user-icon-margin" />
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Guest"}
             </button>
             <div className="dropdown-content">

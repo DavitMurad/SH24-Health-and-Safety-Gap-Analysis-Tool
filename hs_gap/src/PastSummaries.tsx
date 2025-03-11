@@ -74,11 +74,11 @@ function PastSummaries() {
           </button>
           {/* Dropdown content */}
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
-            </Link>
             <Link className="dropdown-item" to="/DashboardPage">
               Dashboard
+            </Link>
+            <Link className="dropdown-item" to="/PastSummaries">
+              Past Summaries
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout

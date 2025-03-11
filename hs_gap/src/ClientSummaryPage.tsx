@@ -6,18 +6,20 @@ import "./css/ClientSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
 
 const ClientSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ id: number; username: string; companyId?: number } | null>(
-    () => {
-      const storedUser = sessionStorage.getItem("user");
-      return storedUser ? JSON.parse(storedUser) : null;
-    }
-  );
+  const [user, setUser] = useState<{
+    id: number;
+    username: string;
+    companyId?: number;
+  } | null>(() => {
+    const storedUser = sessionStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
 
   const [evaluationData, setEvaluationData] = useState<
-    { 
-      category: string; 
-      improvementActions?: { title: string; description: string }[]; 
-      totalScore: string; 
+    {
+      category: string;
+      improvementActions?: { title: string; description: string }[];
+      totalScore: string;
     }[]
   >([]);
 
@@ -64,50 +66,59 @@ const ClientSummaryPage: React.FC = () => {
         setLoading(false);
         return;
       }
-  
+
       setLoading(true);
       const token = sessionStorage.getItem("token");
-  
+
       try {
-        const response = await fetch(`http://localhost:8080/api/unified/categories-with-details/${user.companyId}`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        });
-  
+        const response = await fetch(
+          `http://localhost:8080/api/unified/categories-with-details/${user.companyId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
         if (!response.ok) {
           throw new Error(`❌ HTTP error! Status: ${response.status}`);
         }
-  
+
         const data = await response.json();
         console.log("✅ Fetched Evaluation Data:", data);
-  
+
         if (!data || !Array.isArray(data)) {
           console.error("❌ Unexpected data format:", data);
           setError("Invalid response format.");
           setLoading(false);
           return;
         }
-  
+
         // ✅ Extract and format improvement actions & scores
         const mappedData = data.map((category: any) => {
-          const improvementActions = category.points
-            ?.flatMap((point: any) => point.improvementActions?.map((action: any) => ({
-              pointId: point.pointId, // ✅ Ensures we have the correct point ID
-              pointTitle: point.title || "No Description Available", // ✅ Attach the correct point title
-              description: action.description || "No Action Provided",
-            })))
-            .filter(Boolean) || [];
-        
+          const improvementActions =
+            category.points
+              ?.flatMap((point: any) =>
+                point.improvementActions?.map((action: any) => ({
+                  pointId: point.pointId, // ✅ Ensures we have the correct point ID
+                  pointTitle: point.title || "No Description Available", // ✅ Attach the correct point title
+                  description: action.description || "No Action Provided",
+                }))
+              )
+              .filter(Boolean) || [];
+
           return {
             category: category.categoryName || "Unknown Category",
-            improvementActions: improvementActions.length > 0 ? improvementActions : undefined, // ✅ Only include when available
-            totalScore: category.overallCategoryScore 
-              ? `${Math.round(category.overallCategoryScore * 10)}/50` 
+            improvementActions:
+              improvementActions.length > 0 ? improvementActions : undefined, // ✅ Only include when available
+            totalScore: category.overallCategoryScore
+              ? `${Math.round(category.overallCategoryScore * 10)}/50`
               : "N/A", // ✅ Fix score display
           };
         });
-        
-        
+
         console.log("✅ Mapped Evaluation Data:", mappedData);
         setEvaluationData(mappedData);
       } catch (error) {
@@ -117,7 +128,7 @@ const ClientSummaryPage: React.FC = () => {
         setLoading(false);
       }
     };
-  
+
     fetchEvaluationData();
   }, [user]);
 
@@ -134,11 +145,19 @@ const ClientSummaryPage: React.FC = () => {
         <Navbar />
         <div className="dropdown-container">
           <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "Guest"}</button>
+            <button className="dropdown-btn">
+              {user?.username || "Guest"}
+            </button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
             </div>
           </div>
         </div>
@@ -147,12 +166,21 @@ const ClientSummaryPage: React.FC = () => {
       {/* Page Header */}
       <div className="summary-container">
         <div className="summary-header">
-          <div className="back-arr" data-testid="back-button" onClick={() => navigate("/DashboardPage")}>
+          <div
+            className="back-arr"
+            data-testid="back-button"
+            onClick={() => navigate("/DashboardPage")}
+          >
             <FaArrowLeft />
           </div>
           <h2>Summary</h2>
           <button className="download-summary">Download Summary</button>
-          <button className="view-graph" onClick={() => navigate("/UserGraphSummary")}>View Graph</button>
+          <button
+            className="view-graph"
+            onClick={() => navigate("/UserGraphSummary")}
+          >
+            View Graph
+          </button>
         </div>
 
         {/* Loading & Error Handling */}
@@ -178,7 +206,9 @@ const ClientSummaryPage: React.FC = () => {
                   <td>
                     {row.improvementActions ? (
                       <Link
-                        to={`/ClientImprovementDetail/${encodeURIComponent(row.category.replace(/&/g, "and"))}`}
+                        to={`/ClientImprovementDetail/${encodeURIComponent(
+                          row.category.replace(/&/g, "and")
+                        )}`}
                         state={{ improvementActions: row.improvementActions }}
                         className="view-link"
                       >

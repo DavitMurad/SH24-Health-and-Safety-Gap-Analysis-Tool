@@ -41,7 +41,7 @@
   transform: scale(1.02);
 }
 
-.client-category-item.active {
+.client-category-item.selected {
   background-color: #2aa9d7;
   color: #fff;
   font-weight: bold;
