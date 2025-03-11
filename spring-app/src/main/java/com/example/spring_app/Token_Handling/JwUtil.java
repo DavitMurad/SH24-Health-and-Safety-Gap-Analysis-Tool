@@ -32,6 +32,15 @@ public class JwUtil {
                 .compact();
     }
 
+    // This is only for use in backend unit testing
+    public String generateTestToken() {
+        return Jwts.builder()
+                .setIssuedAt(new Date(System.currentTimeMillis()))
+                .setExpiration(new Date(System.currentTimeMillis() + (1000 * 60 * 60 * 10))) // 2-hour expiry
+                .signWith(getSigningKey(), SignatureAlgorithm.HS256)
+                .compact();
+    }
+
     // Extract claims from token
     public Claims extractAllClaims(String token) {
         return Jwts.parserBuilder()
