@@ -267,7 +267,7 @@ const AdminCategories: React.FC = () => {
         <Navbar />
         <div className="dropdown dropdown-auto-left">
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
@@ -312,16 +312,16 @@ const AdminCategories: React.FC = () => {
           />
 
           <EvaluationTable
-            currentCategory={category?.categoryName || ""}
-            evaluationPoints={category?.questions || []}
-            adminScores={adminScores}
-            onScoreChange={handleRatingChange}
-            onSubmit={submitChanges}
-            user={user}
-            category={category}
-            ratingTotals={ratingTotals}
-            overallTotal={overallTotal}
-          />
+              currentCategory={category?.categoryName || ""}
+              evaluationPoints={category?.questions || []}
+              adminScores={adminScores}
+              onScoreChange={handleRatingChange}
+              onSubmit={submitChanges}
+              user={user}
+              category={category}
+              ratingTotals={ratingTotals}
+              overallTotal={overallTotal} 
+              companyId={companyId}      />
         </div>
       )}
       
