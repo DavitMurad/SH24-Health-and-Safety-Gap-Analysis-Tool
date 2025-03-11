@@ -22,6 +22,13 @@ function Dashboard() {
   const [loading, setLoading] = useState(true); // ✅ Add loading state
   const navigate = useNavigate();
 
+  const normalizeSlug = (name: string) => {
+    return name
+      .replace(/H&S/gi, "") // Remove "H&S" (case insensitive)
+      .replace(/\s+/g, "") // Remove all whitespace
+      .toLowerCase(); // Convert to lowercase
+  };
+
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     const storedUser = sessionStorage.getItem("user");
@@ -124,7 +131,9 @@ function Dashboard() {
         <div className="welcome-heading">
           Welcome to your dashboard, {user?.username || "Guest"}!
         </div>
-        <div className="welcome-message">Click on a category to view results</div>
+        <div className="welcome-message">
+          Click on a category to view results
+        </div>
 
         {/* Category Buttons */}
         {cats.length === 0 ? (
@@ -136,7 +145,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -147,7 +158,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -158,7 +171,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>

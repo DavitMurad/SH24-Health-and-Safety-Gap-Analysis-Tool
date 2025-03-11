@@ -1,3 +1,8 @@
+.summary-header {
+  margin-left: 50px;
+  margin-top: 20px;
+}
+
 .client-categories-container {
   display: flex;
   flex-direction: row;

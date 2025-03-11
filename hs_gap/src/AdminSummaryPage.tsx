@@ -304,7 +304,6 @@
 
 // export default AdminSummaryPage;
 
-
 import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
@@ -314,18 +313,35 @@ import "./css/AdminSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
 
 const AdminSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   const navigate = useNavigate();
   const { companyName } = useParams();
   const location = useLocation();
   const { companyId, reportId, name } = location.state || {};
 
   const [evaluationData, setEvaluationData] = useState<
-    { category: string; exceptional: number; good: number; basic: number; needsImprovement: number; unsatisfactory: number; totalScore: string }[]
+    {
+      category: string;
+      exceptional: number;
+      good: number;
+      basic: number;
+      needsImprovement: number;
+      unsatisfactory: number;
+      totalScore: string;
+    }[]
   >([]);
 
   useEffect(() => {
-    console.log("AdminSummaryPage - Extracted Company:", companyName, "ID:", companyId, "Report ID:", reportId);
+    console.log(
+      "AdminSummaryPage - Extracted Company:",
+      companyName,
+      "ID:",
+      companyId,
+      "Report ID:",
+      reportId
+    );
 
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
@@ -337,6 +353,8 @@ const AdminSummaryPage: React.FC = () => {
       const parsedUser = JSON.parse(storedUser);
       if (parsedUser.role !== "ADMIN") {
         navigate("/dashboard");
+      } else {
+        setUser(parsedUser);
       }
       setUser(parsedUser);
     } catch (error) {
@@ -359,10 +377,16 @@ const AdminSummaryPage: React.FC = () => {
       }
 
       try {
-        const response = await fetch(`http://localhost:8080/api/categories/details/${companyId}`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        });
+        const response = await fetch(
+          `http://localhost:8080/api/categories/details/${companyId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error(`❌ HTTP error! Status: ${response.status}`);
@@ -395,15 +419,16 @@ const AdminSummaryPage: React.FC = () => {
     };
 
     fetchEvaluationData();
-}, [companyId, reportId]);
-
+  }, [companyId, reportId]);
 
   const navigateToEditSummary = () => {
     if (!companyId || !reportId) {
       alert("Missing companyId or reportId. Cannot proceed.");
       return;
     }
-    navigate(`/AdminCategories/company/${companyName}`, { state: { companyId, reportId } });
+    navigate(`/AdminCategories/company/${companyName}`, {
+      state: { companyId, reportId },
+    });
   };
 
   return (
@@ -412,21 +437,37 @@ const AdminSummaryPage: React.FC = () => {
         <Navbar />
         <div className="dropdown-container">
           <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "Admin"}</button>
+            <button className="dropdown-btn">
+              {user?.username || "Admin"}
+            </button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={() => {
-                sessionStorage.removeItem("user");
-                navigate("/login");
-              }}>Logout</button>
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button
+                className="dropdown-item"
+                onClick={() => {
+                  sessionStorage.removeItem("user");
+                  sessionStorage.removeItem("token");
+                  navigate("/login");
+                }}
+              >
+                Logout
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <div className="header">
-        <div className="back-arrow" onClick={() => navigate("/adminhomepage")}>
+        <div
+          className="back-arrow"
+          onClick={() => navigate("/adminhomepage")}
+          data-testid="back"
+        >
           <FaArrowLeft />
         </div>
         <h2 className="name">{companyName}</h2>
@@ -436,15 +477,15 @@ const AdminSummaryPage: React.FC = () => {
         <button className="overallscore-btn active">Overall Score</button>
         <button className="graphs-btn">Graphs</button>
         <button
-  className="edit-summary-btn"
-  onClick={() =>
-    navigate(`/AdminCategories/company/${companyName}`, {
-      state: { companyId, reportId }, // ✅ Pass correct IDs
-    })
-  }
->
-  Edit Summary
-</button>
+          className="edit-summary-btn"
+          onClick={() =>
+            navigate(`/AdminCategories/company/${companyName}`, {
+              state: { companyId, reportId }, // ✅ Pass correct IDs
+            })
+          }
+        >
+          Edit Summary
+        </button>
       </div>
 
       <div className="tab-content">
@@ -461,25 +502,30 @@ const AdminSummaryPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-  {evaluationData.length > 0 ? (
-    evaluationData.map((row, index) => (
-      <tr key={index}>
-        <td><Link to="#" className="category-link">{row.category}</Link></td>
-        <td>{row.exceptional}</td>
-        <td>{row.good}</td>
-        <td>{row.basic}</td>
-        <td>{row.needsImprovement}</td>
-        <td>{row.unsatisfactory}</td>
-        <td>{row.totalScore}</td>
-      </tr>
-    ))
-  ) : (
-    <tr>
-      <td colSpan={7}>⚠️ No evaluation data available. Please submit a summary.</td>
-    </tr>
-  )}
-</tbody>
-
+            {evaluationData.length > 0 ? (
+              evaluationData.map((row, index) => (
+                <tr key={index}>
+                  <td>
+                    <Link to="#" className="category-link">
+                      {row.category}
+                    </Link>
+                  </td>
+                  <td>{row.exceptional}</td>
+                  <td>{row.good}</td>
+                  <td>{row.basic}</td>
+                  <td>{row.needsImprovement}</td>
+                  <td>{row.unsatisfactory}</td>
+                  <td>{row.totalScore}</td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={7}>
+                  ⚠️ No evaluation data available. Please submit a summary.
+                </td>
+              </tr>
+            )}
+          </tbody>
         </table>
       </div>
     </>

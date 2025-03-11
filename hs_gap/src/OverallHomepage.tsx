@@ -50,9 +50,7 @@ const OverallHomepage: React.FC = () => {
             We are a group of experienced risk, health and safety consultants
             working closely to support organisations who operate in various
             sectors in the UK and Internationally to professionally manage their
-            risk. <br />
-            WE ARE ALSO An Ideagen LUCIDITY PARTNER OFFERING CLIENTS EHS
-            SOFTWARE SOLUTIONS.
+            risk.
           </p>
         </span>
       </div>

@@ -48,7 +48,7 @@ const flippedRatingValues: { [key: number]: string } = {
   4: "good",
   3: "basic",
   2: "needs-improvement",
-  1: "unsatisfactory"
+  1: "unsatisfactory",
 };
 
 const AdminCategories: React.FC = () => {
@@ -58,7 +58,9 @@ const AdminCategories: React.FC = () => {
   const [report, setReport] = useState<Report | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [category, setCategory] = useState<Category | null>(null);
-  const [adminScores, setAdminScores] = useState<{ [pointId: number]: string }>({});
+  const [adminScores, setAdminScores] = useState<{ [pointId: number]: string }>(
+    {}
+  );
   const [showSuccessPopup, setShowSuccessPopup] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -68,7 +70,6 @@ const AdminCategories: React.FC = () => {
   const { companyName } = useParams();
   const decodedCompanyName = decodeURIComponent(companyName || "");
   const evaluationPoints = category?.questions || [];
-  
 
   // Fetch user data
   useEffect(() => {
@@ -95,15 +96,18 @@ const AdminCategories: React.FC = () => {
 
     setIsLoading(true);
     fetch("http://localhost:8080/api/categories", {
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
     })
-      .then(response => response.json())
-      .then(data => {
+      .then((response) => response.json())
+      .then((data) => {
         setCategories(data);
         setCategory(data.length > 0 ? data[0] : null); // Set first category by default
         setIsLoading(false);
       })
-      .catch(error => {
+      .catch((error) => {
         console.error("Error fetching categories:", error);
         setIsLoading(false);
       });
@@ -120,41 +124,47 @@ const AdminCategories: React.FC = () => {
     console.log("🔹 Fetching scores from:", url);
 
     fetch(url, {
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
     })
-    .then(response => {
+      .then((response) => {
         if (!response.ok) {
-            throw new Error(`❌ Error fetching scores: ${response.status}`);
+          throw new Error(`❌ Error fetching scores: ${response.status}`);
         }
         return response.json();
-    })
-    .then((fetchedScores: Record<number, number>) => {
+      })
+      .then((fetchedScores: Record<number, number>) => {
         console.log("✅ Raw Scores from Backend:", fetchedScores);
 
         // Create a mapping from **actual UI Point IDs** to their scores
         const mappedScores: { [key: number]: string } = {};
 
         if (category?.questions) {
-            category.questions.forEach(point => {
-                const score = fetchedScores[point.id]; // ✅ Use correct ID from UI
-                if (score !== undefined) {
-                    mappedScores[point.id] = flippedRatingValues[score] || "unsatisfactory";
-                } else {
-                    console.warn(`⚠️ No score found for point ID ${point.id} → Assigning default.`);
-                    mappedScores[point.id] = ""; // Default to empty selection if no prior score
-                }
-            });
+          category.questions.forEach((point) => {
+            const score = fetchedScores[point.id]; // ✅ Use correct ID from UI
+            if (score !== undefined) {
+              mappedScores[point.id] =
+                flippedRatingValues[score] || "unsatisfactory";
+            } else {
+              console.warn(
+                `⚠️ No score found for point ID ${point.id} → Assigning default.`
+              );
+              mappedScores[point.id] = ""; // Default to empty selection if no prior score
+            }
+          });
         }
 
         console.log("✅ Mapped Scores for UI:", mappedScores);
         setAdminScores(mappedScores);
         setIsLoading(false);
-    })
-    .catch(error => {
+      })
+      .catch((error) => {
         console.error("❌ Error fetching scores:", error.message);
         setAdminScores({});
         setIsLoading(false);
-    });
+      });
   }, [user?.id, companyId, reportId, category?.id, category?.questions]);
 
   // Handle score selection
@@ -171,13 +181,13 @@ const AdminCategories: React.FC = () => {
 
     const token = sessionStorage.getItem("token");
     if (!token) {
-        console.error("❌ No token found in session storage.");
-        return;
+      console.error("❌ No token found in session storage.");
+      return;
     }
 
     if (!category?.id) {
-        console.error("❌ Category ID is undefined.");
-        return;
+      console.error("❌ Category ID is undefined.");
+      return;
     }
 
     // Set submitting state to true to show loading animation
@@ -186,46 +196,56 @@ const AdminCategories: React.FC = () => {
     // 🔹 Convert rating strings to numbers, set missing scores as 0
     const convertedScores: { [pointId: number]: number } = {};
     Object.entries(adminScores).forEach(([pointId, rating]) => {
-        const numericPointId = Number(pointId);
-        if (!isNaN(numericPointId) && numericPointId > 0) {
-            convertedScores[numericPointId] = ratingValues[rating] || 0;
-        } else {
-            console.warn("⚠️ Invalid pointId detected:", pointId, rating, "→ Assigning default 0.");
-            convertedScores[0] = 0;
-        }
+      const numericPointId = Number(pointId);
+      if (!isNaN(numericPointId) && numericPointId > 0) {
+        convertedScores[numericPointId] = ratingValues[rating] || 0;
+      } else {
+        console.warn(
+          "⚠️ Invalid pointId detected:",
+          pointId,
+          rating,
+          "→ Assigning default 0."
+        );
+        convertedScores[0] = 0;
+      }
     });
 
-    console.log("✅ Cleaned Scores to Submit:", JSON.stringify(convertedScores, null, 2));
+    console.log(
+      "✅ Cleaned Scores to Submit:",
+      JSON.stringify(convertedScores, null, 2)
+    );
 
     const url = `http://localhost:8080/api/point/${user?.id}/${companyId}/${reportId}/${category.id}/submit`;
 
     try {
-        const response = await fetch(url, {
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${token}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify(convertedScores),
-        });
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(convertedScores),
+      });
 
-        // Set submitting state to false when request completes
-        setIsSubmitting(false);
+      // Set submitting state to false when request completes
+      setIsSubmitting(false);
 
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error(`❌ Failed to submit scores: ${response.status} - ${errorText}`);
-        } else {
-            console.log("✅ Scores submitted successfully!");
-            // Show success popup
-            setShowSuccessPopup(true);
-            // Popup now only closes when user clicks the close button
-            // Auto-hide removed
-        }
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(
+          `❌ Failed to submit scores: ${response.status} - ${errorText}`
+        );
+      } else {
+        console.log("✅ Scores submitted successfully!");
+        // Show success popup
+        setShowSuccessPopup(true);
+        // Popup now only closes when user clicks the close button
+        // Auto-hide removed
+      }
     } catch (error) {
-        console.error("❌ Error storing scores:", error);
-        // Set submitting state to false on error
-        setIsSubmitting(false);
+      console.error("❌ Error storing scores:", error);
+      // Set submitting state to false on error
+      setIsSubmitting(false);
     }
   };
 
@@ -267,7 +287,7 @@ const AdminCategories: React.FC = () => {
         <Navbar />
         <div className="dropdown dropdown-auto-left">
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
@@ -283,7 +303,7 @@ const AdminCategories: React.FC = () => {
           </div>
         </div>
       </div>
-      
+
       {/* Back Button */}
       <div className="back-button-container">
         <Link to="/AdminHomepage" className="back-button">
@@ -292,7 +312,8 @@ const AdminCategories: React.FC = () => {
       </div>
 
       <h2 className="evaluation-title">
-        Evaluation: {category?.categoryName || "Select a Category"} for {decodedCompanyName}
+        Evaluation: {category?.categoryName || "Select a Category"} for{" "}
+        {decodedCompanyName}
       </h2>
 
       {isLoading ? (
@@ -303,10 +324,12 @@ const AdminCategories: React.FC = () => {
       ) : (
         <div className="admin-categories-container">
           <CategoryList
-            categories={categories.map(cat => cat.categoryName)}
+            categories={categories.map((cat) => cat.categoryName)}
             currentCategory={category?.categoryName || ""}
             onSelectCategory={(selected) => {
-              const selectedCategory = categories.find(cat => cat.categoryName === selected);
+              const selectedCategory = categories.find(
+                (cat) => cat.categoryName === selected
+              );
               setCategory(selectedCategory || null);
             }}
           />
@@ -321,10 +344,11 @@ const AdminCategories: React.FC = () => {
             category={category}
             ratingTotals={ratingTotals}
             overallTotal={overallTotal}
+            companyId={companyId}
           />
         </div>
       )}
-      
+
       {/* Success Popup */}
       {showSuccessPopup && (
         <div className="popup-overlay">
@@ -333,10 +357,10 @@ const AdminCategories: React.FC = () => {
               <div className="popup-icon">✓</div>
               <h3>Success!</h3>
               <p>
-                You have successfully submitted the "{category?.categoryName || ""}" 
-                category of the Gap Analysis.
+                You have successfully submitted the "
+                {category?.categoryName || ""}" category of the Gap Analysis.
               </p>
-              <button 
+              <button
                 className="popup-close-btn"
                 onClick={() => setShowSuccessPopup(false)}
               >

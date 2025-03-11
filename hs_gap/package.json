@@ -3,6 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "dependencies": {
+        "@babel/runtime": "^7.26.9",
         "@types/node": "^16.18.119",
         "bootstrap": "^5.3.3",
         "bootstrap-icons": "^1.11.3",

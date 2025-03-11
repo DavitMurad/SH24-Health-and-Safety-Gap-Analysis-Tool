@@ -46,8 +46,30 @@ describe("ClientSummaryPage Component", () => {
   test("renders the summary table correctly", async () => {
     sessionStorage.setItem(
       "user",
-      JSON.stringify({ username: "JohnDoe", role: "CLIENT" })
+      JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
+
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              categoryName: "H&S Policy",
+              overallCategoryScore: 2,
+              points: [
+                {
+                  pointId: "1.1",
+                  title: "Gap in Policy",
+                  improvementActions: [
+                    { description: "Update the policy annually." },
+                  ],
+                },
+              ],
+            },
+          ]),
+      })
+    ) as jest.Mock;
 
     render(
       <MemoryRouter>
@@ -55,13 +77,16 @@ describe("ClientSummaryPage Component", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Element No.")).toBeInTheDocument();
-    expect(screen.getByText("GAP Element")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
+    );
+
+    expect(screen.getByText("Category")).toBeInTheDocument();
     expect(screen.getByText("Improvement Details")).toBeInTheDocument();
     expect(screen.getByText("Total Score")).toBeInTheDocument();
 
     expect(screen.getByText("H&S Policy")).toBeInTheDocument();
-    expect(screen.getAllByText("20/50")[0]).toBeInTheDocument();
+    expect(screen.getByText("20/50")).toBeInTheDocument();
   });
 
   test("navigates correctly using the back arrow", async () => {
@@ -101,8 +126,30 @@ describe("ClientSummaryPage Component", () => {
   test("navigates to Improvement Details page when clicking a view link", async () => {
     sessionStorage.setItem(
       "user",
-      JSON.stringify({ username: "JohnDoe", role: "CLIENT" })
+      JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
+
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              categoryName: "H&S Policy",
+              overallCategoryScore: 2,
+              points: [
+                {
+                  pointId: "1.1",
+                  title: "Gap in Policy",
+                  improvementActions: [
+                    { description: "Update the policy annually." },
+                  ],
+                },
+              ],
+            },
+          ]),
+      })
+    ) as jest.Mock;
 
     render(
       <MemoryRouter>
@@ -116,9 +163,16 @@ describe("ClientSummaryPage Component", () => {
       </MemoryRouter>
     );
 
-    const viewLink = screen.getAllByText("View")[0];
+    await waitFor(() =>
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
+    );
 
-    expect(viewLink).toHaveAttribute("href", "/ClientSummaryPage/H%26S-Policy");
+    const viewLink = screen.getByText("See Improvement Actions");
+
+    expect(viewLink).toHaveAttribute(
+      "href",
+      "/ClientImprovementDetail/HandS%20Policy"
+    );
   });
 
   test("handles logout and redirects to login", async () => {
