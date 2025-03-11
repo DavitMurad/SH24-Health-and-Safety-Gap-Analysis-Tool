@@ -98,6 +98,7 @@ public class ClientController {
             company.setAddress(companyAddress);
             company.setWebsite(website);
             company.setIndustry(companyIndustry);
+            
             companyRepository.save(company);
         }
 
@@ -115,6 +116,7 @@ public class ClientController {
         client.setVerificationToken(verificationToken);
         client.setVerified(false);
         client.setAddedDate(LocalDate.now());
+        client.setApproved(false);
         clientRepository.save(client);
 
         System.out.println("➡️ Client Email: " + email);

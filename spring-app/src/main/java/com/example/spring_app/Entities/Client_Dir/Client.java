@@ -63,7 +63,7 @@ public class Client {
 
     String resetToken;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private boolean approved = false;
 
     @Column(nullable = true)
@@ -83,10 +83,12 @@ public class Client {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.company = company;
+        this.approved = false;
     }
 
     public Client() {
         this.password = "";
+        this.approved = false;
     }
 
     public Long getId() {

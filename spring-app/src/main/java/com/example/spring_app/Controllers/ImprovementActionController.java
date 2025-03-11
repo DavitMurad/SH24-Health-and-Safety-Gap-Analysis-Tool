@@ -37,6 +37,7 @@ public class ImprovementActionController {
 
     @Autowired
     public ImprovementActionController(
+        
         ImprovementActionRepository improvementActionRepository,
         ClientRepository clientRepository,
         CategoryRepository categoryRepository,
@@ -49,44 +50,45 @@ public class ImprovementActionController {
         this.pointRepository = pointRepository;
         this.companyRepository = companyRepository;
     }
-
     @PostMapping("/submit")
-public ResponseEntity<?> submitImprovementAction(
+    public ResponseEntity<?> submitImprovementAction(
+        @RequestParam(required = false) Long clientId,  // ✅ Keep clientId optional
         @RequestParam Long categoryId,
         @RequestParam Long companyId,
         @RequestParam Long pointId,
         @RequestParam String actionDescription) {
-
-    System.out.println("📡 Receiving Improvement Action Submission:");
-    // System.out.println("   ✅ Client ID: " + clientId);
-    System.out.println("   ✅ Category ID: " + categoryId);
-    System.out.println("   ✅ Company ID: " + companyId);
-    System.out.println("   ✅ Point ID: " + pointId);
-    System.out.println("   ✅ Action Description: " + actionDescription);
-
-    try {
-        Optional<Category> category = categoryRepository.findById(categoryId);
-        Optional<Point> point = pointRepository.findById(pointId);
-        Optional<Company> company = companyRepository.findById(companyId);  
-
-        if (company.isEmpty() || category.isEmpty() || point.isEmpty()) {
-            System.out.println("❌ ERROR: Invalid IDs Provided!");
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid IDs provided");
+    
+        System.out.println("📡 Receiving Improvement Action Submission:");
+        System.out.println("   ✅ Client ID: " + clientId);
+        System.out.println("   ✅ Category ID: " + categoryId);
+        System.out.println("   ✅ Company ID: " + companyId);
+        System.out.println("   ✅ Point ID: " + pointId);
+        System.out.println("   ✅ Action Description: " + actionDescription);
+    
+        try {
+            Optional<Client> client = (clientId != null) ? clientRepository.findById(clientId) : Optional.empty();
+            Optional<Category> category = categoryRepository.findById(categoryId);
+            Optional<Point> point = pointRepository.findById(pointId);
+            Optional<Company> company = companyRepository.findById(companyId);
+    
+            if (company.isEmpty() || category.isEmpty() || point.isEmpty()) {
+                System.out.println("❌ ERROR: Invalid IDs Provided!");
+                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid IDs provided");
+            }
+    
+            // 🔹 Create and save the improvement action
+            ImprovementAction action = new ImprovementAction(company.get(), category.get(), point.get(), actionDescription);
+            client.ifPresent(action::setClient);  // ✅ Only set client if available
+            improvementActionRepository.save(action);
+    
+            System.out.println("✅ Improvement Action Saved Successfully!");
+            return ResponseEntity.status(HttpStatus.CREATED).body("Improvement action saved successfully!");
+    
+        } catch (Exception e) {
+            System.out.println("❌ ERROR Saving Improvement Action: " + e.getMessage());
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error saving improvement action: " + e.getMessage());
         }
-
-        // 🔹 Create and save the improvement action
-        ImprovementAction action = new ImprovementAction(company.get(), category.get(), point.get(), actionDescription);
-        improvementActionRepository.save(action);
-
-        System.out.println("✅ Improvement Action Saved Successfully!");
-        return ResponseEntity.status(HttpStatus.CREATED).body("Improvement action saved successfully!");
-
-    } catch (Exception e) {
-        System.out.println("❌ ERROR Saving Improvement Action: " + e.getMessage());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error saving improvement action: " + e.getMessage());
     }
-}
-
 
     @GetMapping("/point/{companyId}/{pointId}")
     public ResponseEntity<List<ImprovementAction>> getImprovementActionsByPoint(
