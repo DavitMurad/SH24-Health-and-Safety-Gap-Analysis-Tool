@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
-import "./css/ApplicationReject.css"; 
+import "./css/ApplicationReject.css";
 
 // Define the Client interface with an optional rejectedAt field for the 30-day grace period
 interface Client {
@@ -23,7 +23,9 @@ interface Client {
 
 const ApplicationReject: React.FC = () => {
   // State for user profile from sessionStorage
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   // State for storing rejected clients
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,13 +58,16 @@ const ApplicationReject: React.FC = () => {
     const fetchRejectedClients = async () => {
       try {
         const token = sessionStorage.getItem("token");
-        const response = await fetch("http://localhost:8080/api/client/rejected", {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          "http://localhost:8080/api/client/rejected",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
         if (!response.ok) throw new Error("Failed to fetch rejected clients");
         const data = await response.json();
         setClients(data);
@@ -83,19 +88,24 @@ const ApplicationReject: React.FC = () => {
 
   // Reinstate a rejected client by sending a POST to the reinstate endpoint
   const handleReinstate = async (clientId: number) => {
+    console.log("DEBUG: Reinstating client ID:", clientId);
+
     const token = sessionStorage.getItem("token");
     if (!token) {
       console.error("No authentication token found");
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/client/reinstate/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/client/reinstate/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       const contentType = response.headers.get("content-type");
       let data;
       if (contentType && contentType.includes("application/json")) {
@@ -108,7 +118,7 @@ const ApplicationReject: React.FC = () => {
       }
       // Remove the reinstated client from the rejected list
       setClients((prevClients) => prevClients.filter((c) => c.id !== clientId));
-      setPopupMessage("Client reinstated successfully.");
+      setPopupMessage("Client successfully reinstated.");
       setShowPopup(true);
     } catch (err) {
       console.error("Error reinstating client:", err);
@@ -129,13 +139,16 @@ const ApplicationReject: React.FC = () => {
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/client/permanent-reject/${clientId}`, {
-        method: "DELETE",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/client/permanent-reject/${clientId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       const contentType = response.headers.get("content-type");
       let data;
       if (contentType && contentType.includes("application/json")) {
@@ -161,7 +174,9 @@ const ApplicationReject: React.FC = () => {
     if (!rejectedAt) return "-";
     const now = new Date();
     const rejectedDate = new Date(rejectedAt);
-    const diffDays = Math.floor((now.getTime() - rejectedDate.getTime()) / (1000 * 3600 * 24));
+    const diffDays = Math.floor(
+      (now.getTime() - rejectedDate.getTime()) / (1000 * 3600 * 24)
+    );
     const daysRemaining = 30 - diffDays;
     return daysRemaining > 0 ? daysRemaining : 0;
   };
@@ -186,16 +201,24 @@ const ApplicationReject: React.FC = () => {
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/profile">Profile</Link>
-            <Link className="dropdown-item" to="/PastSummaries">Settings</Link>
-            <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+            <Link className="dropdown-item" to="/profile">
+              Profile
+            </Link>
+            <Link className="dropdown-item" to="/PastSummaries">
+              Past Summaries
+            </Link>
+            <button className="dropdown-item" onClick={handleLogout}>
+              Logout
+            </button>
           </div>
         </div>
       </div>
 
       {/* Back Button */}
       <div className="back-button-container">
-        <button className="back-btn" onClick={() => navigate(-1)}>Back</button>
+        <button className="back-btn" onClick={() => navigate(-1)}>
+          Back
+        </button>
       </div>
 
       {/* Page Title & Rejected Applications List */}
@@ -208,7 +231,8 @@ const ApplicationReject: React.FC = () => {
             <div key={client.id} className="client-card">
               <h3>{client.company.name}</h3>
               <p>
-                Contact: {client.username} | {client.email} | {client.phoneNumber}
+                Contact: {client.username} | {client.email} |{" "}
+                {client.phoneNumber}
               </p>
               <p>Company Email: {client.company.companyEmail}</p>
               <p>Address: {client.company.address}</p>
@@ -221,10 +245,16 @@ const ApplicationReject: React.FC = () => {
                 </span>
               </p>
               <div className="action-buttons">
-                <button className="reinstate-btn" onClick={() => handleReinstate(client.id)}>
+                <button
+                  className="reinstate-btn"
+                  onClick={() => handleReinstate(client.id)}
+                >
                   Reinstate
                 </button>
-                <button className="permanent-reject-btn" onClick={() => handlePermanentReject(client.id)}>
+                <button
+                  className="permanent-reject-btn"
+                  onClick={() => handlePermanentReject(client.id)}
+                >
                   Permanent Reject
                 </button>
               </div>
@@ -238,7 +268,9 @@ const ApplicationReject: React.FC = () => {
         <div className="popup-overlay">
           <div className="popup-content">
             <h3>{popupMessage}</h3>
-            <button className="close-popup" onClick={closePopup}>Close</button>
+            <button className="close-popup" onClick={closePopup}>
+              Close
+            </button>
           </div>
         </div>
       )}

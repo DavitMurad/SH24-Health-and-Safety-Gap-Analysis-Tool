@@ -140,8 +140,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import "./css/OverallHomepage.css";
-import "./css/PolicyPage.css";
+import "./css/CategoryPage.css";
 
 interface User {
   companyId: number;
@@ -254,10 +253,24 @@ const CategoryPage: React.FC = () => {
     <>
       <div className="navbar">
         <Navbar />
-        <div className="d-flex">
-          <Link className="btn apply-btn" to="/OverallHomepage" role="button">
-            Home Page
-          </Link>
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">
+              <FaUserCircle size={20} className="user-icon-margin" />
+              {user?.username || "Guest"}
+            </button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -269,7 +282,6 @@ const CategoryPage: React.FC = () => {
         </a>
         <div className="category-name">{categoryData?.categoryName}</div>
       </div>
-
       <div className="client-categories-container">
         <div className="client-categories-left">
           <h2 className="client-categories-header">Categories</h2>
@@ -293,11 +305,21 @@ const CategoryPage: React.FC = () => {
           <h2 className="client-category-right-header">Evaluation: {categoryData?.categoryName || "Unknown Category"}</h2>
           <div className="client-rating-header">
             <span className="client-rating-label">Evaluation Point</span>
-            <span className="client-rating-label">Exceptional Compliance (Score 5)</span>
-            <span className="client-rating-label">Good Compliance (Score 4)</span>
-            <span className="client-rating-label">Basic Compliance (Score 3)</span>
-            <span className="client-rating-label">Needs Improvement (Score 2)</span>
-            <span className="client-rating-label">Unsatisfactory (Score 1)</span>
+            <span className="client-rating-label">
+              Exceptional Compliance (Score 5)
+            </span>
+            <span className="client-rating-label">
+              Good Compliance (Score 4)
+            </span>
+            <span className="client-rating-label">
+              Basic Compliance (Score 3)
+            </span>
+            <span className="client-rating-label">
+              Needs Improvement (Score 2)
+            </span>
+            <span className="client-rating-label">
+              Unsatisfactory (Score 1)
+            </span>
             <span className="client-rating-label">Evidence By</span>
             <span className="client-rating-label">Improvement Action</span>
           </div>
