@@ -98,6 +98,26 @@
     padding: 6px;
 }
 
+.edit-summary-btn {
+    background-color: #2aa9d7;
+    color: #ffffff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    width: 150px; 
+    border-radius: 25px;
+    margin-left: 20px;
+    border: 0px;
+    padding: 6px;
+  }
+
+  .edit-summary-btn:hover {
+    background-color: #2684b0; /* Darker blue on hover */
+  }
+
+  .edit-summary-btn.active {
+    background-color: #2684b0; /* Even darker for active tab */
+  }
+
 .overallscore-btn:hover {
     background-color: #2684b0;
     color:#ffffff;

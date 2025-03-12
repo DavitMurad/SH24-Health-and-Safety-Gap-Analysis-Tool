@@ -62,8 +62,17 @@ public class Company {
     @JsonIgnore // Prevent JSON serialization issue
     private List<PointCategoryReport> questionsScores;
 
+
+    @Column(nullable = false)
+    private boolean hasSummary = false;
+
     public Company() {
     }
+
+    public Company(String name) {
+        this.name = name;
+    }
+
 
     public Company(String address, String slug, String name, String industry, String companyEmail) {
         this.address = address;
@@ -137,6 +146,14 @@ public class Company {
 
     public void setCompanyEmail(String companyEmail) {
         this.companyEmail = companyEmail;
+    }
+
+    public boolean getHasSummary() {
+        return hasSummary;
+    }
+
+    public void setHasSummary(boolean hasSummary) {
+        this.hasSummary = hasSummary;
     }
 
     

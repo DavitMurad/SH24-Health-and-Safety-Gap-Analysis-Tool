@@ -5,10 +5,15 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import com.example.spring_app.Email.EmailService;
+import com.example.spring_app.Entities.Category_Dir.Category;
+import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
+import com.example.spring_app.Entities.ImprovmentAction.ImprovementActionRepository;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
+import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportRepository;
 import com.fasterxml.jackson.annotation.JsonInclude;
 
 import jakarta.mail.MessagingException;
@@ -34,6 +39,15 @@ public class ClientController {
     private CompanyRepository companyRepository;
 
     @Autowired
+    private PointCategoryReportRepository pcrRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    @Autowired
+    private ImprovementActionRepository improvementRepository;
+
+    @Autowired
     private EmailService emailService;
 
     @PostMapping("/register")
@@ -49,6 +63,7 @@ public class ClientController {
                     "error", "Email is already in use",
                     "email", email));
         }
+
 
         @SuppressWarnings("unchecked")
         Map<String, Object> companyData = (Map<String, Object>) requestBody.get("company");
@@ -84,11 +99,11 @@ public class ClientController {
             company.setAddress(companyAddress);
             company.setWebsite(website);
             company.setIndustry(companyIndustry);
+            
             companyRepository.save(company);
         }
 
         System.out.println("✅ Registered Company ID: " + company.getId());
-
 
         String setupToken = UUID.randomUUID().toString();
         String verificationToken = UUID.randomUUID().toString();
@@ -102,7 +117,7 @@ public class ClientController {
         client.setVerificationToken(verificationToken);
         client.setVerified(false);
         client.setAddedDate(LocalDate.now());
-        client.setHasSummary(false);
+        client.setApproved(false);
         clientRepository.save(client);
 
         System.out.println("➡️ Client Email: " + email);
@@ -119,6 +134,28 @@ public class ClientController {
                 "message", "Client registered successfully",
                 "client", client));
     }
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        Client client = clientRepository.findByEmail(email);
+    
+        if (client == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "User not found"));
+        }
+    
+        String resetToken = UUID.randomUUID().toString();
+        client.setPasswordSetupToken(resetToken);
+        clientRepository.save(client);
+    
+        try {
+            emailService.sendResetPasswordEmail(email, resetToken);
+        } catch (MessagingException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to send reset email");
+        }
+    
+        return ResponseEntity.ok(Map.of("message", "Password reset link sent"));
+    }
+    
 
     @GetMapping("/verify-email")
     public ResponseEntity<?> verifyEmail(@RequestParam String token) {
@@ -138,7 +175,6 @@ public class ClientController {
 
         client.setVerified(true);
         client.setVerificationToken(token);
-        client.setHasSummary((Boolean) false);
         clientRepository.save(client);
 
         CompletableFuture.delayedExecutor(1, TimeUnit.MINUTES).execute(() -> {
@@ -154,9 +190,13 @@ public class ClientController {
 
     @GetMapping("/applied")
     public ResponseEntity<List<Client>> getAppliedClients() {
-        List<Client> appliedClients = clientRepository.findByApprovedFalse()
+        // Retrieve all clients, then filter for:
+        // - Not approved (pending)
+        // - Verified
+        // - Not rejected (rejectedAt is null)
+        List<Client> appliedClients = clientRepository.findAll()
                 .stream()
-                .filter(Client::isVerified)
+                .filter(client -> !client.isApproved() && client.isVerified() && client.getRejectedAt() == null)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(appliedClients);
     }
@@ -246,6 +286,18 @@ public class ClientController {
         return ResponseEntity.ok(Map.of("message", "Client reinstated successfully"));
     }
 
+    // NEW: Permanently reject (delete) a client
+    @DeleteMapping("/permanent-reject/{clientId}")
+    public ResponseEntity<?> permanentRejectClient(@PathVariable Long clientId) {
+        Optional<Client> clientOpt = clientRepository.findById(clientId);
+        if (clientOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
+        }
+        Client client = clientOpt.get();
+        clientRepository.delete(client);
+        return ResponseEntity.ok(Map.of("message", "Client permanently rejected and removed"));
+    }
+
     @GetMapping("/approved")
     public ResponseEntity<List<Map<String, Object>>> getApprovedClients() {
         List<Client> approvedClients = clientRepository.findByApprovedTrueAndVerifiedTrue();
@@ -257,5 +309,38 @@ public class ClientController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(clientList);
+    }
+
+   
+    @GetMapping("/{companyId}/scores")
+    public ResponseEntity<?> getCompanyScores(@PathVariable Long companyId) {
+        Optional<Company> company = companyRepository.findById(companyId);
+
+        if (company.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
+        }
+
+        List<PointCategoryReport> evaluations = pcrRepository.findByCompanyId(companyId);
+
+        if (evaluations.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No reports available for this company");
+        }
+
+        List<Map<String, Object>> scores = new ArrayList<>();
+
+        for (PointCategoryReport eval : evaluations) {
+            Category category = categoryRepository.findById(eval.getCategory().getId()).orElse(null);
+            String improvementAction = eval.getImprovAction() != null ? eval.getImprovAction() : "No Improvement Available";
+
+            Map<String, Object> scoreData = new HashMap<>();
+            scoreData.put("pointId", eval.getPoint().getId());
+            scoreData.put("categoryName", category != null ? category.getCategoryName() : "Unknown");
+            scoreData.put("improvementAction", improvementAction);
+            scoreData.put("totalScore", eval.getScore());
+
+            scores.add(scoreData);
+        }
+
+        return ResponseEntity.ok(scores);
     }
 }

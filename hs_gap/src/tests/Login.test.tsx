@@ -110,6 +110,7 @@ describe("Login", () => {
     const mockUser = {
       username: "TestUser",
       role: "USER",
+      companyId: 6,
       token: "fakeToken123",
     };
 
@@ -138,8 +139,14 @@ describe("Login", () => {
     await userEvent.click(loginButton);
 
     await waitFor(() => {
-      expect(sessionStorage.getItem("user")).toEqual(JSON.stringify(mockUser));
+      expect(JSON.parse(sessionStorage.getItem("user") || "{}")).toEqual({
+        username: "TestUser",
+        role: "USER",
+        companyId: 6,
+      });
+
       expect(sessionStorage.getItem("token")).toBe("fakeToken123");
+
       expect(screen.getByText("Welcome Back TestUser!")).toBeInTheDocument();
     });
   });
@@ -148,7 +155,7 @@ describe("Login", () => {
     const mockAdminUser = {
       username: "AdminUser",
       role: "ADMIN",
-      token: "adminToken123",
+      companyId: 6,
     };
 
     global.fetch = jest.fn(() =>

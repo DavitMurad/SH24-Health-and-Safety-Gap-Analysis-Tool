@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
-import "./css/ApplicationReject.css"; 
+// import { FaUserCircle } from "react-icons/fa";
+import "./css/ApplicationReject.css";
 
 // Define the Client interface with an optional rejectedAt field for the 30-day grace period
 interface Client {
@@ -23,7 +23,9 @@ interface Client {
 
 const ApplicationReject: React.FC = () => {
   // State for user profile from sessionStorage
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   // State for storing rejected clients
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,13 +58,16 @@ const ApplicationReject: React.FC = () => {
     const fetchRejectedClients = async () => {
       try {
         const token = sessionStorage.getItem("token");
-        const response = await fetch("http://localhost:8080/api/client/rejected", {
-          method: "GET",
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          "http://localhost:8080/api/client/rejected",
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
         if (!response.ok) throw new Error("Failed to fetch rejected clients");
         const data = await response.json();
         setClients(data);
@@ -83,19 +88,24 @@ const ApplicationReject: React.FC = () => {
 
   // Reinstate a rejected client by sending a POST to the reinstate endpoint
   const handleReinstate = async (clientId: number) => {
+    console.log("DEBUG: Reinstating client ID:", clientId);
+
     const token = sessionStorage.getItem("token");
     if (!token) {
       console.error("No authentication token found");
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/client/reinstate/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/client/reinstate/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       const contentType = response.headers.get("content-type");
       let data;
       if (contentType && contentType.includes("application/json")) {
@@ -106,13 +116,56 @@ const ApplicationReject: React.FC = () => {
       if (!response.ok) {
         throw new Error(data.error || "Failed to reinstate client");
       }
-      // Remove the reinstated client from the rejected list in local state
+      // Remove the reinstated client from the rejected list
       setClients((prevClients) => prevClients.filter((c) => c.id !== clientId));
-      setPopupMessage("Client reinstated successfully.");
+      setPopupMessage("Client successfully reinstated.");
       setShowPopup(true);
     } catch (err) {
       console.error("Error reinstating client:", err);
       alert(err.message || "Failed to reinstate client");
+    }
+  };
+
+  // Permanently reject a client by sending a DELETE request
+  const handlePermanentReject = async (clientId: number) => {
+    const confirmReject = window.confirm(
+      "Are you sure you want to permanently reject this client? This action cannot be undone."
+    );
+    if (!confirmReject) return;
+
+    const token = sessionStorage.getItem("token");
+    if (!token) {
+      console.error("No authentication token found");
+      return;
+    }
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/client/permanent-reject/${clientId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      const contentType = response.headers.get("content-type");
+      let data;
+      if (contentType && contentType.includes("application/json")) {
+        data = await response.json();
+      } else {
+        data = { message: "Operation completed" };
+      }
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to permanently reject client");
+      }
+      // Remove the permanently rejected client from the list
+      setClients((prevClients) => prevClients.filter((c) => c.id !== clientId));
+      setPopupMessage("Client permanently rejected.");
+      setShowPopup(true);
+    } catch (err) {
+      console.error("Error permanently rejecting client:", err);
+      alert(err.message || "Failed to permanently reject client");
     }
   };
 
@@ -121,12 +174,14 @@ const ApplicationReject: React.FC = () => {
     if (!rejectedAt) return "-";
     const now = new Date();
     const rejectedDate = new Date(rejectedAt);
-    const diffDays = Math.floor((now.getTime() - rejectedDate.getTime()) / (1000 * 3600 * 24));
+    const diffDays = Math.floor(
+      (now.getTime() - rejectedDate.getTime()) / (1000 * 3600 * 24)
+    );
     const daysRemaining = 30 - diffDays;
     return daysRemaining > 0 ? daysRemaining : 0;
   };
 
-  // Logout function clears session and navigates to login page
+  // Logout function
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
@@ -142,7 +197,7 @@ const ApplicationReject: React.FC = () => {
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">
@@ -150,7 +205,7 @@ const ApplicationReject: React.FC = () => {
               Profile
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
-              Settings
+              Past Summaries
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
@@ -160,35 +215,49 @@ const ApplicationReject: React.FC = () => {
       </div>
 
       {/* Back Button */}
-      <div className="back-button-container" style={{ padding: "10px 70px" }}>
+      <div className="back-button-container">
         <button className="back-btn" onClick={() => navigate(-1)}>
           Back
         </button>
       </div>
 
       {/* Page Title & Rejected Applications List */}
-      <div className="applied-companies-container">
+      <div className="application-reject-container">
         <h2>Rejected Applications</h2>
         {clients.length === 0 ? (
           <p>No rejected applications</p>
         ) : (
           clients.map((client) => (
-            <div key={client.id} className="company-card">
+            <div key={client.id} className="client-card">
               <h3>{client.company.name}</h3>
               <p>
-                Contact: {client.username} | {client.email} | {client.phoneNumber}
+                Contact: {client.username} | {client.email} |{" "}
+                {client.phoneNumber}
               </p>
               <p>Company Email: {client.company.companyEmail}</p>
               <p>Address: {client.company.address}</p>
               <p>Industry: {client.company.industry}</p>
               <p>Website: {client.company.website || "N/A"}</p>
               <p>
-                {/* Make the "Days Remaining:" text stand out */}
-                <span className="days-remaining">Days Remaining:</span> {computeDaysRemaining(client.rejectedAt)}
+                Days Remaining:{" "}
+                <span className="days-remaining">
+                  {computeDaysRemaining(client.rejectedAt)}
+                </span>
               </p>
-              <button className="reinstate-btn" onClick={() => handleReinstate(client.id)}>
-                Reinstate
-              </button>
+              <div className="action-buttons">
+                <button
+                  className="reinstate-btn"
+                  onClick={() => handleReinstate(client.id)}
+                >
+                  Reinstate
+                </button>
+                <button
+                  className="permanent-reject-btn"
+                  onClick={() => handlePermanentReject(client.id)}
+                >
+                  Permanent Reject
+                </button>
+              </div>
             </div>
           ))
         )}

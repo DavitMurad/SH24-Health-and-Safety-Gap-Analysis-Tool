@@ -16,11 +16,13 @@
 .company-title {
   font-size: 2rem;
   margin-bottom: 0;
+  margin-left: 78px;
 }
 
 .past-summary-title {
   font-size: 1.25rem;
   margin-top: 0;
+  margin-left: 100px;
 }
 
 .summary-block {
@@ -36,6 +38,7 @@
   cursor: pointer;
   transition: background-color 0.3s, color 0.3s, transform 0.2s;
   border-radius: 8px;
+  margin-left: 100px;
 }
 
 .summary-block:hover {
@@ -50,6 +53,7 @@
   align-items: center;
   justify-content: center;
   width: 70%;
+  margin-top: 70px;
 }
 
 /* Navbar styling */

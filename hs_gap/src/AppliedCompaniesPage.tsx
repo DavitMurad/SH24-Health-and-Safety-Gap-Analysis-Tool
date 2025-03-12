@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 import "./css/AppliedCompanies.css";
 
 // Define the Client interface
@@ -22,20 +22,18 @@ interface Client {
 }
 
 const AppliedCompaniesPage: React.FC = () => {
-  // State for user profile from sessionStorage
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
-  // State for storing applied clients
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string>("");
-
-  // State for popup modal
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
   const navigate = useNavigate();
 
-  // Retrieve user data from sessionStorage
+  // Retrieve user data
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
@@ -43,8 +41,7 @@ const AppliedCompaniesPage: React.FC = () => {
       return;
     }
     try {
-      const parsedUser = JSON.parse(storedUser);
-      setUser(parsedUser);
+      setUser(JSON.parse(storedUser));
     } catch (error) {
       console.error("Error parsing user data:", error);
       sessionStorage.clear();
@@ -52,11 +49,20 @@ const AppliedCompaniesPage: React.FC = () => {
     }
   }, [navigate]);
 
-  // Fetch applied clients on component mount
+  // Fetch applied clients (will exclude rejected ones based on backend filtering)
   useEffect(() => {
     const fetchAppliedClients = async () => {
       try {
-        const response = await fetch("http://localhost:8080/api/client/applied");
+        const token = sessionStorage.getItem("token");
+        const response = await fetch(
+          "http://localhost:8080/api/client/applied",
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
         if (!response.ok) throw new Error("Failed to fetch applied clients");
         const data = await response.json();
         setClients(data);
@@ -66,31 +72,30 @@ const AppliedCompaniesPage: React.FC = () => {
         setLoading(false);
       }
     };
-
     fetchAppliedClients();
   }, []);
 
-  // Function to close the popup modal
   const closePopup = () => {
     setShowPopup(false);
   };
 
-  // Approve a client and show confirmation popup
+  // Approve a client
   const handleApprove = async (clientId: number) => {
+    console.log("DEBUG: Approving client ID:", clientId);
+
     const token = sessionStorage.getItem("token");
-    if (!token) {
-      console.error("No authentication token found");
-      return;
-    }
+    if (!token) return;
     try {
-      const response = await fetch(`http://localhost:8080/api/client/approve/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-      // Check if the response contains JSON
+      const response = await fetch(
+        `http://localhost:8080/api/client/approve/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
       const contentType = response.headers.get("content-type");
       let data;
       if (contentType && contentType.includes("application/json")) {
@@ -98,52 +103,44 @@ const AppliedCompaniesPage: React.FC = () => {
       } else {
         data = { message: "Operation completed" };
       }
-      if (!response.ok) {
+      if (!response.ok)
         throw new Error(data.error || "Failed to approve client");
-      }
-      // Update client status in the state
-      setClients((prevClients) =>
-        prevClients.map((client) =>
+      setClients((prev) =>
+        prev.map((client) =>
           client.id === clientId ? { ...client, approved: true } : client
         )
       );
       setPopupMessage("Client approved successfully.");
       setShowPopup(true);
     } catch (err) {
-      console.error("Error approving client:", err);
-      alert(err.message || "Failed to approve client");
+      alert((err as Error).message || "Failed to approve client");
     }
   };
 
-  // Reject a client and show confirmation popup
+  // Reject a client
   const handleReject = async (clientId: number) => {
     const token = sessionStorage.getItem("token");
-    if (!token) {
-      console.error("No authentication token found");
-      return;
-    }
+    if (!token) return;
     try {
-      const response = await fetch(`http://localhost:8080/api/client/reject/${clientId}`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) throw new Error("Failed to reject client");
-      // Remove rejected client from state
-      setClients((prevClients) =>
-        prevClients.filter((client) => client.id !== clientId)
+      const response = await fetch(
+        `http://localhost:8080/api/client/reject/${clientId}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
       );
+      if (!response.ok) throw new Error("Failed to reject client");
+      setClients((prev) => prev.filter((client) => client.id !== clientId));
       setPopupMessage("Client rejected and removed successfully.");
       setShowPopup(true);
     } catch (err) {
-      console.error("Error rejecting client:", err);
       alert("Failed to reject client.");
     }
   };
 
-  // Logout function clears session and redirects to login
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
@@ -159,7 +156,7 @@ const AppliedCompaniesPage: React.FC = () => {
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">
@@ -167,7 +164,7 @@ const AppliedCompaniesPage: React.FC = () => {
               Profile
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
-              Settings
+              Past Summaries
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
@@ -187,9 +184,10 @@ const AppliedCompaniesPage: React.FC = () => {
       <div className="applied-companies-container">
         <h2>Applied Companies - Pending Approval</h2>
         <div className="action-buttons">
-          {/* Existing New Summary button (if applicable) can be here */}
-          {/* Rejected Applications Button */}
-          <Link className="btn rejected-applications-btn" to="/admin/rejected-applications">
+          <Link
+            className="btn rejected-applications-btn"
+            to="/admin/rejected-applications"
+          >
             Rejected Applications
           </Link>
         </div>
@@ -200,13 +198,17 @@ const AppliedCompaniesPage: React.FC = () => {
             <div key={client.id} className="company-card">
               <h3>{client.company.name}</h3>
               <p>
-                Contact: {client.username} | {client.email} | {client.phoneNumber}
+                Contact: {client.username} | {client.email} |{" "}
+                {client.phoneNumber}
               </p>
               <p>Company Email: {client.company.companyEmail}</p>
               <p>Address: {client.company.address}</p>
               <p>Industry: {client.company.industry}</p>
               <p>Website: {client.company.website || "N/A"}</p>
-              <button onClick={() => handleApprove(client.id)} disabled={client.approved}>
+              <button
+                onClick={() => handleApprove(client.id)}
+                disabled={client.approved}
+              >
                 {client.approved ? "Approved" : "Approve"}
               </button>
               <button onClick={() => handleReject(client.id)}>Reject</button>
@@ -218,7 +220,7 @@ const AppliedCompaniesPage: React.FC = () => {
       {/* Popup Modal */}
       {showPopup && (
         <div className="popup-overlay">
-          <div className="popup-content">
+          <div className="popup-content" data-testid="popup-overlay">
             <h3>{popupMessage}</h3>
             <button className="close-popup" onClick={closePopup}>
               Close

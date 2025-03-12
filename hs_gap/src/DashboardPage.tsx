@@ -6,7 +6,7 @@ import Loader from "./Component/Loader"; // Import Loader
 import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 
 interface Category {
   id: number;
@@ -21,6 +21,13 @@ function Dashboard() {
   const [cats, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true); // ✅ Add loading state
   const navigate = useNavigate();
+
+  const normalizeSlug = (name: string) => {
+    return name
+      .replace(/H&S/gi, "") // Remove "H&S" (case insensitive)
+      .replace(/\s+/g, "") // Remove all whitespace
+      .toLowerCase(); // Convert to lowercase
+  };
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
@@ -103,7 +110,7 @@ function Dashboard() {
           <Navbar />
           <div className="dropdown" style={{ marginLeft: "auto" }}>
             <button className="dropdown-btn">
-              <FaUserCircle size={20} className="user-icon-margin" />
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Guest"}
             </button>
             <div className="dropdown-content">
@@ -124,7 +131,9 @@ function Dashboard() {
         <div className="welcome-heading">
           Welcome to your dashboard, {user?.username || "Guest"}!
         </div>
-        <div className="welcome-message">Click on a category to view results</div>
+        <div className="welcome-message">
+          Click on a category to view results
+        </div>
 
         {/* Category Buttons */}
         {cats.length === 0 ? (
@@ -136,7 +145,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -147,7 +158,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -158,7 +171,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>

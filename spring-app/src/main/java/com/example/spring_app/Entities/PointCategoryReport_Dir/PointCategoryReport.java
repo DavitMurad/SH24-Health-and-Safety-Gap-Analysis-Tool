@@ -5,6 +5,7 @@ import com.example.spring_app.Entities.CategoryReport.CategoryReport;
 import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Company_Dir.Company;
+import com.example.spring_app.Entities.ImprovmentAction.ImprovementAction;
 import com.example.spring_app.Entities.Point_Dir.Point;
 import com.example.spring_app.Entities.Report_Dir.Report;
 
@@ -168,15 +169,29 @@ public class PointCategoryReport {
     @ManyToOne(fetch = FetchType.LAZY)
     @MapsId("pointId")
     @JoinColumn(name = "point_id")
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "category"}) // Prevent Hibernate proxy serialization
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "category"})
     private Point point;
 
     private int result;
     private int score;
+
+    @Column(length = 500)
     private String improvAction;
     private String evidenceBy;
 
     public PointCategoryReport() {}
+
+    public PointCategoryReport(Company company, Report report, Category category, Admin admin, Point point, int score, String improvementAction) {
+        this.company = company;
+        this.report = report;
+        this.category = category;
+        this.admin = admin;
+        this.point = point;
+        this.score = score;
+        this.id = new PointCategoryReportKey(company.getId(), report.getId(), category.getId(), admin.getId(), point.getId());
+        this.improvAction = improvementAction;
+    }
+
 
     public PointCategoryReport(Company company, Report report, Category category, Admin admin, Point point, int score) {
         this.company = company;
@@ -203,5 +218,12 @@ public class PointCategoryReport {
 
     public Category getCategory() {
         return this.category;
+    }
+    public String getImprovAction() {
+        return improvAction;
+    }
+
+    public void setImprovAction(String improvAction) {
+        this.improvAction = improvAction;
     }
 }

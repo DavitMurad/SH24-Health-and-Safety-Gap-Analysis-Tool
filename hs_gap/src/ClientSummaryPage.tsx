@@ -1,139 +1,199 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
-import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/ClientSummaryPage.css";
-import { FaArrowLeft, FaUserCircle } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 
 const ClientSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ username: string; email: string } | null>(
+  const [user, setUser] = useState<{ id: number; username: string; companyId?: number } | null>(
     () => {
       const storedUser = sessionStorage.getItem("user");
       return storedUser ? JSON.parse(storedUser) : null;
     }
   );
+
+  const [evaluationData, setEvaluationData] = useState<
+    { 
+      category: string; 
+      improvementActions?: { title: string; description: string }[]; 
+      totalScore: string; 
+    }[]
+  >([]);
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    console.log("Checking User Authentication...");
+    console.log("🔹 Checking User Authentication...");
     const storedUser = sessionStorage.getItem("user");
 
     if (!storedUser) {
-      console.warn("No user found. Redirecting to login...");
+      console.warn("❌ No user found. Redirecting to login...");
       navigate("/login");
       return;
     }
 
     try {
       const parsedUser = JSON.parse(storedUser);
-      console.log("User Found:", parsedUser);
+      console.log("✅ User Found:", parsedUser);
 
       if (parsedUser.role !== "ADMIN" && parsedUser.role !== "CLIENT") {
         navigate("/login");
       }
+
+      if (!parsedUser.companyId) {
+        console.error("❌ Missing companyId in user session.");
+        return;
+      }
+
       setUser(parsedUser);
     } catch (error) {
-      console.error("Error parsing user data:", error);
+      console.error("❌ Error parsing user data:", error);
       sessionStorage.clear();
       navigate("/login");
     }
-  }, []);
+  }, [navigate]);
+
+  useEffect(() => {
+    const fetchEvaluationData = async () => {
+      if (!user?.companyId) {
+        console.error("❌ No company ID found. Cannot fetch scores.");
+        setError("Company ID missing. Unable to fetch scores.");
+        setLoading(false);
+        return;
+      }
+  
+      setLoading(true);
+      const token = sessionStorage.getItem("token");
+  
+      try {
+        const response = await fetch(`http://localhost:8080/api/unified/categories-with-details/${user.companyId}`, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        });
+  
+        if (!response.ok) {
+          throw new Error(`❌ HTTP error! Status: ${response.status}`);
+        }
+  
+        const data = await response.json();
+        console.log("✅ Fetched Evaluation Data:", data);
+  
+        if (!data || !Array.isArray(data)) {
+          console.error("❌ Unexpected data format:", data);
+          setError("Invalid response format.");
+          setLoading(false);
+          return;
+        }
+  
+        // ✅ Extract and format improvement actions & scores
+        const mappedData = data.map((category: any) => {
+          const improvementActions = category.points
+            ?.flatMap((point: any) => point.improvementActions?.map((action: any) => ({
+              pointId: point.pointId, // ✅ Ensures we have the correct point ID
+              pointTitle: point.title || "No Description Available", // ✅ Attach the correct point title
+              description: action.description || "No Action Provided",
+            })))
+            .filter(Boolean) || [];
+        
+          return {
+            category: category.categoryName || "Unknown Category",
+            improvementActions: improvementActions.length > 0 ? improvementActions : undefined, // ✅ Only include when available
+            totalScore: category.overallCategoryScore 
+              ? `${Math.round(category.overallCategoryScore * 10)}/50` 
+              : "N/A", // ✅ Fix score display
+          };
+        });
+        
+        
+        console.log("✅ Mapped Evaluation Data:", mappedData);
+        setEvaluationData(mappedData);
+      } catch (error) {
+        console.error("❌ Error fetching evaluation data:", error);
+        setError("Failed to fetch evaluation data.");
+      } finally {
+        setLoading(false);
+      }
+    };
+  
+    fetchEvaluationData();
+  }, [user]);
+
   const handleLogout = () => {
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
     navigate("/login");
   };
 
-  const mockScores = [
-    { id: 1.0, element: "H&S Policy", score: "20/50" },
-    { id: 2.0, element: "H&S Management", score: "19/50" },
-    { id: 3.0, element: "H&S Documented System", score: "21/50" },
-    { id: 4.0, element: "H&S Meetings", score: "24/50" },
-    { id: 5.0, element: "H&S Performance Measurement", score: "16/50" },
-    { id: 6.0, element: "H&S Committee & Representatives", score: "20/50" },
-    { id: 7.0, element: "H&S Incident Investigation Process", score: "22/50" },
-    { id: 8.0, element: "H&S Incident Reporting Process", score: "25/50" },
-    { id: 9.0, element: "H&S Training Plan", score: "29/50" },
-    { id: 10.0, element: "Risk Management Process", score: "28/50" },
-    { id: 11.0, element: "H&S Audit & Inspection Process", score: "20/50" },
-    { id: 12.0, element: "H&S Improvement Planning", score: "19/50" },
-  ];
-
   return (
     <>
+      {/* Navbar */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
           <div className="dropdown">
-            <button className="dropdown-btn">
-              <FaUserCircle size={20} className="user-icon-margin" />
-              {user?.username || "Guest"}
-            </button>
+            <button className="dropdown-btn">{user?.username || "Guest"}</button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">
-                Home Page
-              </Link>
-              <Link className="dropdown-item" to="/DashboardPage">
-                Dashboard
-              </Link>
-              <button className="dropdown-item" onClick={handleLogout}>
-                Logout
-              </button>
+              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
+              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
+              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Page Header */}
       <div className="summary-container">
         <div className="summary-header">
-          <div
-            className="back-arr"
-            data-testid="back-button"
-            onClick={() => navigate("/DashboardPage")}
-          >
+          <div className="back-arr" data-testid="back-button" onClick={() => navigate("/DashboardPage")}>
             <FaArrowLeft />
           </div>
           <h2>Summary</h2>
           <button className="download-summary">Download Summary</button>
-          <button
-            className="view-graph"
-            onClick={() => navigate("/UserGraphSummary")}
-          >
-            View Graph
-          </button>
+          <button className="view-graph" onClick={() => navigate("/UserGraphSummary")}>View Graph</button>
         </div>
 
-        {/* Table Format */}
-        <table className="summary-table">
-          <thead>
-            <tr>
-              <th>Element No.</th>
-              <th>GAP Element</th>
-              <th>Improvement Details</th>
-              <th>Total Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mockScores.map((item) => (
-              <tr key={item.id}>
-                <td>{item.id}</td>
-                <td>{item.element}</td>
-                <td>
-                  <Link
-                    to={`/ClientSummaryPage/${encodeURIComponent(
-                      item.element.replace(/\s+/g, "-")
-                    )}`}
-                    className="view-link"
-                  >
-                    View
-                  </Link>
-                </td>
-
-                <td>{item.score}</td>
+        {/* Loading & Error Handling */}
+        {loading ? (
+          <p>Loading data...</p>
+        ) : error ? (
+          <p className="error-text">{error}</p>
+        ) : evaluationData.length === 0 ? (
+          <p className="no-data-text">⚠️ No reports available.</p>
+        ) : (
+          <table className="summary-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Improvement Details</th>
+                <th>Total Score</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {evaluationData.map((row, index) => (
+                <tr key={index}>
+                  <td>{row.category}</td>
+                  <td>
+                    {row.improvementActions ? (
+                      <Link
+                        to={`/ClientImprovementDetail/${encodeURIComponent(row.category.replace(/&/g, "and"))}`}
+                        state={{ improvementActions: row.improvementActions }}
+                        className="view-link"
+                      >
+                        See Improvement Actions
+                      </Link>
+                    ) : (
+                      "No Improvement Available"
+                    )}
+                  </td>
+                  <td>{row.totalScore}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </>
   );

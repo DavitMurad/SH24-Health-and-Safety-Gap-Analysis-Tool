@@ -20,6 +20,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 @Entity
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Client {
 
     @Id
@@ -62,14 +63,12 @@ public class Client {
 
     String resetToken;
 
-    @Column(nullable = false)
-    private boolean approved = false;
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean approved;
+    
 
     @Column(nullable = true)
     private LocalDate addedDate;
-
-    @Column(nullable = true)
-    private Boolean hasSummary = false;
 
     // NEW FIELD: rejectedAt to track when the client was rejected
     @Column(nullable = true)
@@ -85,12 +84,12 @@ public class Client {
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.company = company;
-        this.hasSummary = (Boolean) false;
+        this.approved = false;
     }
 
     public Client() {
         this.password = "";
-        this.hasSummary = false;
+        this.approved = false;
     }
 
     public Long getId() {
@@ -193,13 +192,6 @@ public class Client {
         this.addedDate = addedDate;
     }
     
-    public Boolean getHasSummary() {
-        return hasSummary;
-    }
-    
-    public void setHasSummary(Boolean hasSummary) {
-        this.hasSummary = hasSummary;
-    }
     
     // Getter and Setter for rejectedAt
     public Instant getRejectedAt() {

@@ -34,10 +34,14 @@ public class PointUploader {
         // return;
         // }
 
+        if (pointRepository.count() > 0) {
+                System.out.println("✅ Points already exist. Skipping seeding.");
+                return;
+            }
+
         System.out.println("🚀 Seeding Categories and Points...");
 
         Map<String, List<Point>> categoryPoints = new LinkedHashMap<>();
-
         categoryPoints.put("H&S Policy", List.of(
                 new Point("1.1",
                         "The organisation has a valid written health and safety policy in place, signed within 12 months, and distributed to all employees."),

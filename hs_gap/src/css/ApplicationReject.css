@@ -36,14 +36,15 @@
 
 /* Days Remaining Styling */
 .days-remaining {
-    font-size: 18px;
+    font-size: 20px;
     font-weight: bold;
-    color: #d9534f; /* red tone */
+    color: #d9534f; /* Red tone for prominence */
     margin-top: 10px;
-    padding: 5px 10px;
+    padding: 8px 12px;
     display: inline-block;
     border: 2px solid #d9534f;
-    border-radius: 20px;
+    border-radius: 25px;
+    background-color: #fdecea; /* Light red background */
 }
 
 /* Reinstate Button Styling */
@@ -62,6 +63,32 @@
 
 .reinstate-btn:hover {
     background-color: #2684b0;
+}
+
+/* Permanent Reject Button Styling */
+.permanent-reject-btn {
+    background-color: #d9534f;
+    color: #fff;
+    font-family: Montserrat, sans-serif;
+    font-weight: bold;
+    border: none;
+    border-radius: 25px;
+    padding: 10px 20px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    margin-top: 15px;
+    margin-left: 10px;
+}
+
+.permanent-reject-btn:hover {
+    background-color: #c9302c;
+}
+
+/* Action Buttons Container */
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
 }
 
 /* Back Button Styling */

@@ -13,15 +13,15 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import "./css/PastSummaries.css";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 
 function PastSummaries() {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
     () => {
-        const storedUser = sessionStorage.getItem("user");
-        return storedUser ? JSON.parse(storedUser) : null;
+      const storedUser = sessionStorage.getItem("user");
+      return storedUser ? JSON.parse(storedUser) : null;
     }
-);
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -29,30 +29,30 @@ function PastSummaries() {
     const storedUser = sessionStorage.getItem("user");
 
     if (!storedUser) {
-        console.warn("No user found. Redirecting to login...");
-        navigate("/login");
-        return;
+      console.warn("No user found. Redirecting to login...");
+      navigate("/login");
+      return;
     }
 
     try {
-        const parsedUser = JSON.parse(storedUser);
-        console.log("User Found:", parsedUser);
+      const parsedUser = JSON.parse(storedUser);
+      console.log("User Found:", parsedUser);
 
-        if (parsedUser.role !== "ADMIN" && parsedUser.role !== "CLIENT") {
-          navigate("/login");
-      }
-        setUser(parsedUser);
-    } catch (error) {
-        console.error("Error parsing user data:", error);
-        sessionStorage.clear();
+      if (parsedUser.role !== "ADMIN" && parsedUser.role !== "CLIENT") {
         navigate("/login");
+      }
+      setUser(parsedUser);
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      sessionStorage.clear();
+      navigate("/login");
     }
-}, []);
+  }, []);
   const handleLogout = () => {
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
     navigate("/login");
-};
+  };
 
   // Sample data for the chart
   const chartData = [
@@ -69,7 +69,7 @@ function PastSummaries() {
         <div className="dropdown dropdown-auto-left">
           {/* Dropdown button with user profile icon */}
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           {/* Dropdown content */}
@@ -92,9 +92,27 @@ function PastSummaries() {
         <div className="past-left">
           <h1 className="company-title">Company 1</h1>
           <h2 className="past-summary-title">Past Summary</h2>
-          <Link to="/SummaryPage/2024" className="summary-block" style={{ textDecoration: "none", color: "black" }} >2024 Summary</Link>
-          <Link to="/SummaryPage/2023" className="summary-block" style={{ textDecoration: "none", color: "black" }} >2023 Summary</Link>
-          <Link to="/SummaryPage/2022" className="summary-block" style={{ textDecoration: "none", color: "black" }} >2022 Summary</Link>
+          <Link
+            to="/SummaryPage/2024"
+            className="summary-block"
+            style={{ textDecoration: "none", color: "black" }}
+          >
+            2024 Summary
+          </Link>
+          <Link
+            to="/SummaryPage/2023"
+            className="summary-block"
+            style={{ textDecoration: "none", color: "black" }}
+          >
+            2023 Summary
+          </Link>
+          <Link
+            to="/SummaryPage/2022"
+            className="summary-block"
+            style={{ textDecoration: "none", color: "black" }}
+          >
+            2022 Summary
+          </Link>
         </div>
         <div className="past-right">
           <LineChart
