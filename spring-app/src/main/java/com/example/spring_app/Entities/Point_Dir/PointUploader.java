@@ -34,6 +34,11 @@ public class PointUploader {
         // return;
         // }
 
+        if (pointRepository.count() > 0) {
+                System.out.println("✅ Points already exist. Skipping seeding.");
+                return;
+            }
+
         System.out.println("🚀 Seeding Categories and Points...");
 
         Map<String, List<Point>> categoryPoints = new LinkedHashMap<>();

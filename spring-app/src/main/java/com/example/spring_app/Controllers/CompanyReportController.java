@@ -63,60 +63,78 @@ public class CompanyReportController {
     }
     
 
-    @PostMapping("/{adminId}/newReport")
-    public ResponseEntity<?> createNewReport(@RequestBody Long companyId, @PathVariable Long adminId) {
-        Optional<Company> company = companyRepository.findById(companyId);
-        if (company.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
-        }
+    // @PostMapping("/{adminId}/newReport")
+    // public ResponseEntity<?> createNewReport(@RequestBody Long companyId, @PathVariable Long adminId) {
+    //     Optional<Company> company = companyRepository.findById(companyId);
+    //     if (company.isEmpty()) {
+    //         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
+    //     }
 
-        Optional<Admin> admin = adminRepository.findById(adminId);
-        if (admin.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
-        }
+    //     Optional<Admin> admin = adminRepository.findById(adminId);
+    //     if (admin.isEmpty()) {
+    //         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
+    //     }
 
-        CompanyReport existingReport = companyReportRepository.findByCompanyIdAndYear(companyId, Year.now().getValue());
-        if (existingReport != null) {
-            return ResponseEntity.status(HttpStatus.OK).body(existingReport);
-        }
+    //     CompanyReport existingReport = companyReportRepository.findByCompanyIdAndYear(companyId, Year.now().getValue());
+    //     if (existingReport != null) {
+    //         return ResponseEntity.status(HttpStatus.OK).body(existingReport);
+    //     }
 
-        Report report = new Report();
-        reportRepository.save(report);
+    //     Report report = new Report();
+    //     reportRepository.save(report);
 
-        CompanyReport newReport = new CompanyReport(company.get(), Year.now().getValue(), admin.get(), report);
-        companyReportRepository.save(newReport);
+    //     CompanyReport newReport = new CompanyReport(company.get(), Year.now().getValue(), admin.get(), report);
+    //     companyReportRepository.save(newReport);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(newReport);
-    }
-
+    //     return ResponseEntity.status(HttpStatus.CREATED).body(newReport);
+    // }
     @PostMapping("/newReport")
     public ResponseEntity<?> createNewReport(@RequestBody Map<String, Long> request) {
         Long companyId = request.get("cid");
         Long adminId = request.get("user");
 
-        if (companyId == null || adminId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing required fields: 'cid' and 'user'");
+        // ✅ Ensure required fields are present
+        if (companyId == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing required field: 'cid'");
+        }
+        if (adminId == null) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Missing required field: 'user' (Admin ID)");
         }
 
-        Optional<Company> company = companyRepository.findById(companyId);
-        if (company.isEmpty()) {
+        // ✅ Fetch and validate the company
+        Optional<Company> companyOpt = companyRepository.findById(companyId);
+        if (companyOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
         }
+        Company company = companyOpt.get();
 
-        Optional<Admin> admin = adminRepository.findById(adminId);
-        if (admin.isEmpty()) {
+        // ✅ Fetch and validate the admin
+        Optional<Admin> adminOpt = adminRepository.findById(adminId);
+        if (adminOpt.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
         }
+        Admin admin = adminOpt.get();
 
-        CompanyReport existingReport = companyReportRepository.findByCompanyIdAndYear(companyId, Year.now().getValue());
+        // ✅ Check if a report already exists for the current year
+        int currentYear = Year.now().getValue();
+        CompanyReport existingReport = companyReportRepository.findByCompanyIdAndYear(companyId, currentYear);
         if (existingReport != null) {
             return ResponseEntity.status(HttpStatus.OK).body(existingReport);
         }
 
+        // ✅ Create a new Report and save it
         Report report = new Report();
         reportRepository.save(report);
 
-        CompanyReport newReport = new CompanyReport(company.get(), Year.now().getValue(), admin.get(), report);
+        // ✅ Create and set up the composite key
+        CompanyReportKey reportKey = new CompanyReportKey();
+        reportKey.setCompanyId(company.getId());
+        reportKey.setReportId(report.getId());
+        reportKey.setAdminId(admin.getId());
+
+        // ✅ Create and save the new CompanyReport
+        CompanyReport newReport = new CompanyReport(company, currentYear, admin, report);
+        newReport.setId(reportKey);
         companyReportRepository.save(newReport);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(newReport);
