@@ -3,6 +3,19 @@
   margin-top: 20px;
 }
 
+.category-name-container {
+  display: flex;
+  margin-left: 10px;
+}
+
+.category-name {
+  font-family: Montserrat, sans-serif;
+  font-weight: bold;
+  font-size: 30px;
+  padding-left: 20px;
+  padding-top: 23px;
+}
+
 .client-categories-container {
   display: flex;
   flex-direction: row;

@@ -269,11 +269,11 @@ const CategoryPage: React.FC = () => {
               {user?.username || "Guest"}
             </button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">
-                Home Page
-              </Link>
               <Link className="dropdown-item" to="/DashboardPage">
                 Dashboard
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
               </Link>
               <button className="dropdown-item" onClick={handleLogout}>
                 Logout
@@ -283,7 +283,7 @@ const CategoryPage: React.FC = () => {
         </div>
       </div>
 
-      <div>
+      <div className="category-name-container">
         <a className="back-arrow" href="/DashboardPage">
           <svg
             xmlns="http://www.w3.org/2000/svg"
