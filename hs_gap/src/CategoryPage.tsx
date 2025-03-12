@@ -144,6 +144,7 @@ import "./css/CategoryPage.css";
 
 interface User {
   companyId: number;
+  username: string;  // ✅ Added username to fix the error
 }
 
 interface Category {
@@ -170,7 +171,7 @@ const CategoryPage: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
   // Get user data from session storage
-  const [user] = useState<User | null>(() => {
+  const [user, setUser] = useState<User | null>(() => {
     const storedUser = sessionStorage.getItem("user");
     return storedUser ? JSON.parse(storedUser) : null;
   });
@@ -240,6 +241,13 @@ const CategoryPage: React.FC = () => {
     fetchCategoryData();
   }, [slug, user, navigate]);
 
+  // Function to handle logout ✅
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/login");
+  };
+
   // Function to handle category selection without navigation
   const handleCategorySelect = (category: Category) => {
     setCategoryData(category);
@@ -281,6 +289,7 @@ const CategoryPage: React.FC = () => {
         </a>
         <div className="category-name">{categoryData?.categoryName}</div>
       </div>
+
       <div className="client-categories-container">
         <div className="client-categories-left">
           <h2 className="client-categories-header">Categories</h2>
@@ -302,33 +311,12 @@ const CategoryPage: React.FC = () => {
 
         <div className="client-categories-right">
           <h2 className="client-category-right-header">Evaluation: {categoryData?.categoryName || "Unknown Category"}</h2>
-          <div className="client-rating-header">
-            <span className="client-rating-label">Evaluation Point</span>
-            <span className="client-rating-label">
-              Exceptional Compliance (Score 5)
-            </span>
-            <span className="client-rating-label">
-              Good Compliance (Score 4)
-            </span>
-            <span className="client-rating-label">
-              Basic Compliance (Score 3)
-            </span>
-            <span className="client-rating-label">
-              Needs Improvement (Score 2)
-            </span>
-            <span className="client-rating-label">
-              Unsatisfactory (Score 1)
-            </span>
-            <span className="client-rating-label">Evidence By</span>
-            <span className="client-rating-label">Improvement Action</span>
-          </div>
 
           {/* Render Evaluation Points */}
           {categoryData?.points.map((point, index) => (
             <div key={index} className="client-rating-row">
               <div className="client-rating-description">{point.title}</div>
-              
-              {/* Score cells - all cells have their base color class, but only the matching score is highlighted with content */}
+
               <div className="client-rating-cell exceptional">
                 {point.overallPointScore === 5 ? '5' : ''}
               </div>
@@ -344,10 +332,9 @@ const CategoryPage: React.FC = () => {
               <div className="client-rating-cell unsatisfactory">
                 {point.overallPointScore === 1 ? '1' : ''}
               </div>
-              
-              {/* Evidence Link */}
+
               <div className="client-rating-cell evidence">
-                {point.evidence && point.evidence.length > 0 ? (
+                {point.evidence.length > 0 ? (
                   <Link to={`/view-evidence/${selectedCategory}/${point.pointId}`} className="btn evidence-btn">
                     View
                   </Link>
@@ -355,10 +342,9 @@ const CategoryPage: React.FC = () => {
                   "N/A"
                 )}
               </div>
-              
-              {/* Improvement Action Link */}
+
               <div className="client-rating-cell summary">
-                {point.improvementActions && point.improvementActions.length > 0 ? (
+                {point.improvementActions.length > 0 ? (
                   <Link to={`/view-improvement-action/${selectedCategory}/${point.pointId}`} className="btn improvement-btn">
                     View
                   </Link>
@@ -374,13 +360,8 @@ const CategoryPage: React.FC = () => {
   );
 };
 
-// Function to normalize category names for URL slugs
+// Normalize category names for URL slugs
 const normalizeCategoryName = (name: string) =>
-  name
-    .replace(/H\s*&\s*S/gi, "h-s")
-    .replace(/&/g, "and")
-    .replace(/[^a-zA-Z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .toLowerCase();
+  name.replace(/\s+/g, "-").toLowerCase();
 
 export default CategoryPage;

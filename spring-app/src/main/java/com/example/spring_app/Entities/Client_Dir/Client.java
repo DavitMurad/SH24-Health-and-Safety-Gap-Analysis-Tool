@@ -63,8 +63,9 @@ public class Client {
 
     String resetToken;
 
-    @Column(nullable = true)
-    private boolean approved = false;
+    @Column(nullable = false, columnDefinition = "BOOLEAN DEFAULT FALSE")
+    private boolean approved;
+    
 
     @Column(nullable = true)
     private LocalDate addedDate;
