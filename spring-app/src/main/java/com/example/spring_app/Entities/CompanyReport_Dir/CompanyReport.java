@@ -41,14 +41,14 @@ public class CompanyReport{
     String slug;
 
 
-    public CompanyReport(Company company, int year) {
-        this.company = company;
-        this.year = year;
-        this.report = new Report();
-        this.slug = this.company.getSlug();
-        this.admin = new Admin();
+    // public CompanyReport(Company company, int year) {
+    //     this.company = company;
+    //     this.year = year;
+    //     this.report = new Report();
+    //     this.slug = this.company.getSlug();
+    //     this.admin = new Admin();
         
-    }
+    // }
 
     public CompanyReport(Company company, int year, Admin admin) {
         this.company = company;
