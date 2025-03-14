@@ -20,7 +20,6 @@ const ResetPassword: React.FC = () => {
     }
   }, [token]);
 
-
   const isValidPassword = (password: string) => {
     return /^(?=.*[a-zA-Z])(?=.*\d).{6,}$/.test(password);
   };
@@ -53,7 +52,7 @@ const ResetPassword: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8080/api/auth/reset-password", {
+      const response = await fetch("http://localhost:8080/api/client/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),
@@ -76,7 +75,6 @@ const ResetPassword: React.FC = () => {
 
   return (
     <>
-
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
@@ -84,18 +82,14 @@ const ResetPassword: React.FC = () => {
         </div>
       </div>
 
- 
       <div className="background-container">
         <main className="login-content">
           <div className="login-form-container">
             <h1 className="login-form-header text-center">Reset Password</h1>
-
-       
             {errorMessage && <p className="error-message">{errorMessage}</p>}
             {message && <p className="success-message">{message}</p>}
 
             <form onSubmit={handleSubmit}>
-
               <div className="form-section">
                 <label htmlFor="password">New Password</label>
                 <input 
@@ -106,7 +100,6 @@ const ResetPassword: React.FC = () => {
                   required 
                 />
               </div>
-
 
               <div className="form-section">
                 <label htmlFor="confirmPassword">Confirm Password</label>

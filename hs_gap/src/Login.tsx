@@ -23,7 +23,7 @@ const Login: React.FC = () => {
     }, [navigate]); 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-        setLoading(true); // ✅ Start loading
+        setLoading(true);
         setErrorMessage("");
     
         try {
@@ -61,7 +61,7 @@ const Login: React.FC = () => {
             console.error("❌ Login Error:", error);
             setErrorMessage("Something went wrong. Please try again.");
         } finally {
-            setLoading(false); // ✅ Stop loading
+            setLoading(false);
         }
     };
     

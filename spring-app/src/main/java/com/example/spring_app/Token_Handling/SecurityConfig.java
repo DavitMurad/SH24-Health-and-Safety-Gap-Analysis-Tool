@@ -38,18 +38,14 @@ public class SecurityConfig {
                     "/api/auth/check-email",
                     "/api/auth/setup-password",
                     "/api/auth/generate-password-token",
+                    "/api/client/forgot-password", 
+                    "/api/client/reset-password",
                     "/api/client/verify-email",
                     "/api/client/applied",
                     "/api/public/**",
                     "/api/companies/find/**",
                     "/api/categories/**",
-
-                    
-
-                    "api/point/{companyId}/scores",
-                    "/api/client/forgot-password",
-                    "/api/client/reset-password"  
-                    
+                    "/api/point/{companyId}/scores"
                    
                 ).permitAll()
     
@@ -59,10 +55,10 @@ public class SecurityConfig {
                     "/api/client/reject/**",
                     "/api/client/rejected",
                     "/api/client/reinstate/**",
-                    "api/evidence/submit",
-                    "api/evidence/client/{clientId}",
-                    "api/improvement/submit",
-                    "api/improvement/point/{pointId}",
+                    "/api/evidence/submit",
+                    "/api/evidence/client/{clientId}",
+                    "/api/improvement/submit",
+                    "/api/improvement/point/{pointId}",
                     "/api/companyreports/newReport"
 
                 ).hasAuthority("ADMIN")
@@ -71,7 +67,7 @@ public class SecurityConfig {
                 // .requestMatchers("/api/point/**").hasAuthority("ADMIN")
                 // .requestMatchers("/api/evidence/**").hasAuthority("ADMIN") 
                 .requestMatchers("/api/improvement/**").hasAnyAuthority("ADMIN", "CLIENT")
-                .requestMatchers("api/companyreports/company/{companyId}/reportId").hasAnyAuthority("ADMIN")
+                .requestMatchers("/api/companyreports/company/{companyId}/reportId").hasAnyAuthority("ADMIN")
                 .requestMatchers("/api/evidence/point/{companyId}/{pointId}").hasAnyAuthority("ADMIN", "CLIENT")          
                 // ALL OTHER ROUTES REQUIRE AUTHENTICATION
                 .anyRequest().authenticated()
