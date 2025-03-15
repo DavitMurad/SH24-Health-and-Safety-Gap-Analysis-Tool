@@ -38,6 +38,8 @@ public class SecurityConfig {
                     "/api/auth/check-email",
                     "/api/auth/setup-password",
                     "/api/auth/generate-password-token",
+                    "/api/client/forgot-password", 
+                    "/api/client/reset-password",
                     "/api/client/verify-email",
                     "/api/client/applied",
                     "/api/public/**",
@@ -84,4 +86,6 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    
 }
