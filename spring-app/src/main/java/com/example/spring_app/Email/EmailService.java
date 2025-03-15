@@ -71,4 +71,21 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendResetPasswordEmail(String toEmail, String resetToken) throws MessagingException {
+        String subject = "Reset Your Password";
+        String resetLink = "http://localhost:3000/reset-password?token=" + resetToken;
+
+        String content = "<p>Dear User,</p>"
+                + "<p>You have requested to reset your password. Click the link below to set a new password:</p>"
+                + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
+                + "<p>If you did not request this, please ignore this email.</p>";
+
+        System.out.println("Sending reset email to: " + toEmail);
+        System.out.println("Reset link: " + resetLink);
+
+        sendHtmlEmail(toEmail, subject, content);
+    }
+    
+    
 }

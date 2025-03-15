@@ -3,6 +3,7 @@ package com.example.spring_app.Controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import com.example.spring_app.Email.EmailService;
 import com.example.spring_app.Entities.Category_Dir.Category;
@@ -49,6 +50,9 @@ public class ClientController {
 
     @Autowired
     private EmailService emailService;
+    
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @PostMapping("/register")
     public ResponseEntity<?> registerClient(@RequestBody Map<String, Object> requestBody) {
@@ -63,6 +67,7 @@ public class ClientController {
                     "error", "Email is already in use",
                     "email", email));
         }
+
 
         @SuppressWarnings("unchecked")
         Map<String, Object> companyData = (Map<String, Object>) requestBody.get("company");
@@ -133,6 +138,48 @@ public class ClientController {
                 "message", "Client registered successfully",
                 "client", client));
     }
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        Client client = clientRepository.findByEmail(email);
+
+        if (client == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Email not registered"));
+        }
+
+        String resetToken = UUID.randomUUID().toString();
+        client.setPasswordSetupToken(resetToken);
+        client.setTokenExpiration(Instant.now().plus(Duration.ofHours(1)));
+        clientRepository.save(client);
+
+        try {
+            emailService.sendResetPasswordEmail(email, resetToken);
+        } catch (MessagingException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to send reset email"));
+        }
+
+        return ResponseEntity.ok(Map.of("message", "Password reset link sent"));
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> request) {
+        String token = request.get("token");
+        String newPassword = request.get("password");
+
+        Client client = clientRepository.findByPasswordSetupToken(token);
+        if (client == null || client.getTokenExpiration() == null || Instant.now().isAfter(client.getTokenExpiration())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid or expired reset token"));
+        }
+
+        client.setPassword(passwordEncoder.encode(newPassword)); 
+        client.setPasswordSetupToken(null); 
+        client.setTokenExpiration(null);
+        clientRepository.save(client);
+
+        return ResponseEntity.ok(Map.of("message", "Password reset successful"));
+    }
+
+
 
     @GetMapping("/verify-email")
     public ResponseEntity<?> verifyEmail(@RequestParam String token) {
