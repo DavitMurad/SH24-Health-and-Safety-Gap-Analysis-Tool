@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom";
 import ViewEvidence from "../ViewEvidence";
@@ -12,14 +12,49 @@ jest.mock("react-router-dom", () => ({
 
 describe("ViewEvidence", () => {
   const mockNavigate = jest.fn();
+  const mockUser = { companyId: "12345" };
+
   beforeEach(() => {
     jest.clearAllMocks();
     (require("react-router-dom").useNavigate as jest.Mock).mockReturnValue(
       mockNavigate
     );
+
+    // Mock sessionStorage
+    Object.defineProperty(window, "sessionStorage", {
+      value: {
+        getItem: jest.fn((key) =>
+          key === "user" ? JSON.stringify(mockUser) : null
+        ),
+        setItem: jest.fn(),
+        removeItem: jest.fn(),
+      },
+      writable: true,
+    });
+
+    // Mock fetch API
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              evidenceId: 1,
+              adminComment: "Sample text evidence for evaluation point...",
+              evidenceFileUrl: "/files/document.pdf",
+              submittedAt: "2024-01-01T12:00:00Z",
+              fileName: "document.pdf",
+            },
+          ]),
+      })
+    ) as jest.Mock;
   });
 
-  test("renders category name and evaluation point correctly", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  test("renders category name and evaluation point correctly", async () => {
     render(
       <MemoryRouter initialEntries={["/view-evidence/Health%20&%20Safety/1.1"]}>
         <Routes>
@@ -31,13 +66,17 @@ describe("ViewEvidence", () => {
       </MemoryRouter>
     );
 
+    await waitFor(() => {
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    });
+
     expect(
       screen.getByText(/View Evidence - Health & Safety/i)
     ).toBeInTheDocument();
     expect(screen.getByText(/\(Evaluation Point 1.1\)/i)).toBeInTheDocument();
   });
 
-  test("displays text evidence", () => {
+  test("displays text evidence from API response", async () => {
     render(
       <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1"]}>
         <Routes>
@@ -49,48 +88,73 @@ describe("ViewEvidence", () => {
       </MemoryRouter>
     );
 
-    expect(
-      screen.getByText("Sample text evidence for evaluation point...")
-    ).toBeInTheDocument();
-  });
-
-  test("renders and opens file when clicking the 'Download' button", async () => {
-    render(
-      <MemoryRouter>
-        <ViewEvidence />
-      </MemoryRouter>
-    );
-
-    expect(screen.getByText("Document1.pdf")).toBeInTheDocument();
-    expect(screen.getByText("Image2.jpg")).toBeInTheDocument();
-
-    const mockWindowOpen = jest
-      .spyOn(window, "open")
-      .mockImplementation(() => null);
-
-    const downloadButtons = screen.getAllByRole("button", {
-      name: /Download/i,
+    await waitFor(() => {
+      expect(
+        screen.getByText("Sample text evidence for evaluation point...")
+      ).toBeInTheDocument();
     });
-    expect(downloadButtons.length).toBeGreaterThan(0);
-    fireEvent.click(downloadButtons[0]);
-
-    expect(mockWindowOpen).toHaveBeenCalledTimes(1);
-    expect(mockWindowOpen).toHaveBeenCalledWith(
-      "/path/to/document1.pdf",
-      "_blank"
-    );
-
-    mockWindowOpen.mockRestore();
   });
 
-  test("clicking back button navigates to previous page", () => {
+  test("renders file list and triggers download correctly", async () => {
+    render(
+      <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1"]}>
+        <Routes>
+          <Route
+            path="/view-evidence/:categoryName/:evaluationPointId"
+            element={<ViewEvidence />}
+          />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    // Ensure file list is displayed
+    await waitFor(() => {
+      expect(screen.getByText("document.pdf")).toBeInTheDocument();
+    });
+
+    // Mock and spy on createElement
+    const createElementSpy = jest.spyOn(document, "createElement");
+    const setAttributeSpy = jest.fn();
+    const clickSpy = jest.fn();
+
+    const mockAnchor = {
+      href: "",
+      setAttribute: setAttributeSpy,
+      click: clickSpy,
+      remove: jest.fn(),
+    } as unknown as HTMLAnchorElement;
+
+    createElementSpy.mockReturnValue(mockAnchor);
+
+    // Click the download button
+    const downloadButton = screen.getByRole("button", { name: /Download/i });
+    fireEvent.click(downloadButton);
+
+    // Ensure anchor was created and attributes were set correctly
+    expect(createElementSpy).toHaveBeenCalledWith("a");
+    expect(setAttributeSpy).toHaveBeenCalledWith("download", "document.pdf");
+    expect(mockAnchor.href).toBe(
+      "http://localhost:8080/api/evidence/download/document.pdf"
+    );
+
+    // ✅ Ensure click() was triggered using waitFor
+    await waitFor(() => {
+      expect(clickSpy).toHaveBeenCalled();
+    });
+  });
+
+  test("clicking back button navigates to previous page", async () => {
     render(
       <MemoryRouter>
         <ViewEvidence />
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /back/i }));
+    await waitFor(() => {
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Back/i }));
 
     expect(mockNavigate).toHaveBeenCalledWith(-1);
   });

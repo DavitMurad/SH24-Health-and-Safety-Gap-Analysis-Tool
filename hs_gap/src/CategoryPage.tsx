@@ -327,6 +327,26 @@ const CategoryPage: React.FC = () => {
           <h2 className="client-category-right-header">
             Evaluation: {categoryData?.categoryName || "Unknown Category"}
           </h2>
+          <div className="client-rating-header">
+            <span className="client-rating-label">Evaluation Point</span>
+            <span className="client-rating-label">
+              Exceptional Compliance (Score 5)
+            </span>
+            <span className="client-rating-label">
+              Good Compliance (Score 4)
+            </span>
+            <span className="client-rating-label">
+              Basic Compliance (Score 3)
+            </span>
+            <span className="client-rating-label">
+              Needs Improvement (Score 2)
+            </span>
+            <span className="client-rating-label">
+              Unsatisfactory (Score 1)
+            </span>
+            <span className="client-rating-label">View Evidence</span>
+            <span className="client-rating-label">View Improvement Action</span>
+          </div>
 
           {/* Render Evaluation Points */}
           {categoryData?.points.map((point, index) => (
