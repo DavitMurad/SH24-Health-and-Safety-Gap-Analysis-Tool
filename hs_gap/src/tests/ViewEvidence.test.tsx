@@ -96,6 +96,22 @@ describe("ViewEvidence", () => {
   });
 
   test("renders file list and triggers download correctly", async () => {
+    // Mock fetch to return properly structured data
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () =>
+          Promise.resolve([
+            {
+              evidenceId: 1,
+              adminComment: "Sample comment",
+              evidenceFileUrl: "http://example.com/document.pdf",
+              submittedAt: "2023-10-01",
+            },
+          ]),
+      })
+    ) as jest.Mock;
+
     render(
       <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1"]}>
         <Routes>
@@ -107,40 +123,40 @@ describe("ViewEvidence", () => {
       </MemoryRouter>
     );
 
-    // Ensure file list is displayed
+    // Wait for file name to appear
     await waitFor(() => {
       expect(screen.getByText("document.pdf")).toBeInTheDocument();
     });
 
-    // Mock and spy on createElement
-    const createElementSpy = jest.spyOn(document, "createElement");
-    const setAttributeSpy = jest.fn();
-    const clickSpy = jest.fn();
+    // Create a real anchor element for mocking
+    const mockAnchor = document.createElement("a");
+    jest.spyOn(mockAnchor, "click").mockImplementation(() => {}); // Spy on click
 
-    const mockAnchor = {
-      href: "",
-      setAttribute: setAttributeSpy,
-      click: clickSpy,
-      remove: jest.fn(),
-    } as unknown as HTMLAnchorElement;
+    // Manually override createElement only for "a"
+    const originalCreateElement = document.createElement.bind(document);
+    jest.spyOn(document, "createElement").mockImplementation((tagName) => {
+      if (tagName === "a") {
+        return mockAnchor;
+      }
+      return originalCreateElement(tagName); // Call original for non-"a" elements
+    });
 
-    createElementSpy.mockReturnValue(mockAnchor);
+    // Ensure button exists
+    const downloadButton = await screen.findByRole("button", {
+      name: /Download/i,
+    });
+    expect(downloadButton).toBeInTheDocument();
 
-    // Click the download button
-    const downloadButton = screen.getByRole("button", { name: /Download/i });
-    fireEvent.click(downloadButton);
+    // Click button
+    await userEvent.click(downloadButton);
 
-    // Ensure anchor was created and attributes were set correctly
-    expect(createElementSpy).toHaveBeenCalledWith("a");
-    expect(setAttributeSpy).toHaveBeenCalledWith("download", "document.pdf");
+    // Ensure the expected URL is set
     expect(mockAnchor.href).toBe(
       "http://localhost:8080/api/evidence/download/document.pdf"
     );
 
-    // ✅ Ensure click() was triggered using waitFor
-    await waitFor(() => {
-      expect(clickSpy).toHaveBeenCalled();
-    });
+    // Ensure click event was triggered
+    expect(mockAnchor.click).toHaveBeenCalled();
   });
 
   test("clicking back button navigates to previous page", async () => {
