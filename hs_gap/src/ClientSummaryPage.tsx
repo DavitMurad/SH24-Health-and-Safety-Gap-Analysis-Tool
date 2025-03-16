@@ -69,7 +69,7 @@ const ClientSummaryPage: React.FC = () => {
       const token = sessionStorage.getItem("token");
   
       try {
-        const response = await fetch(`http://localhost:8080/api/unified/categories-with-details/${user.companyId}`, {
+        const response = await fetch(` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/unified/categories-with-details/${user.companyId}`, {
           method: "GET",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         });

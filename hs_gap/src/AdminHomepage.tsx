@@ -58,7 +58,7 @@ useEffect(() => {
     console.log("🔹 Fetching companies with token:", token);
   
     try {
-      const response = await fetch("http://localhost:8080/api/companies", {
+      const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/companies", {
         headers: { Authorization: `Bearer ${token}` },
       });
   
@@ -72,7 +72,7 @@ useEffect(() => {
       // 🔹 Fetch `reportId` for each company
       const updatedCompanies = await Promise.all(
         companiesData.map(async (company) => {
-          const reportUrl = `http://localhost:8080/api/companyreports/company/${company.id}/reportId`;
+          const reportUrl = `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/companyreports/company/${company.id}/reportId`;
           console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
   
           try {
@@ -190,7 +190,7 @@ useEffect(() => {
   
       console.log(`📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`);
   
-      const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
+      const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/companyreports/newReport", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

@@ -18,7 +18,7 @@ public class EmailService {
 
     public void sendVerificationEmail(String toEmail, String clientName, String token) throws MessagingException {
         String subject = "Verify Your Email";
-        String verificationLink = "http://localhost:3000/verify-email?token=" + token;
+        String verificationLink = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/verify-email?token=" + token;
 
         String content = "<p>Dear " + clientName + ",</p>"
                 + "<p>Thank you for applying. Please verify your email by clicking the link below:</p>"
@@ -42,7 +42,7 @@ public class EmailService {
 
     public void sendApprovalEmail(String email, String username, String token) throws MessagingException {
         String subject = "Welcome to Our Partnership - Set Up Your Password";
-        String passwordSetupLink = "http://localhost:3000/password-setup?token=" + token;
+        String passwordSetupLink = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/password-setup?token=" + token;
 
         String body = "<h2>Congratulations " + username + "!</h2>"
                 + "<p>Your partnership application has been approved. Please set up your password to complete your registration:</p>"
@@ -74,7 +74,7 @@ public class EmailService {
 
     public void sendResetPasswordEmail(String toEmail, String resetToken) throws MessagingException {
         String subject = "Reset Your Password";
-        String resetLink = "http://localhost:3000/reset-password?token=" + resetToken;
+        String resetLink = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/reset-password?token=" + resetToken;
 
         String content = "<p>Dear User,</p>"
                 + "<p>You have requested to reset your password. Click the link below to set a new password:</p>"

@@ -51,7 +51,7 @@ const ImprovementDetailPage: React.FC = () => {
 
 
 
-      const url = `http://localhost:8080/api/improvement/point/${companyId}/${selectedPointId}`;
+      const url = ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/improvement/point/${companyId}/${selectedPointId}`;
       console.log(`📡 Fetching improvement actions from: ${url}`);
 
       try {
@@ -113,7 +113,7 @@ const ImprovementDetailPage: React.FC = () => {
     formData.append("actionDescription", newImprovementAction);
   
     try {
-        const response = await fetch("http://localhost:8080/api/improvement/submit", {
+        const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/improvement/submit", {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`,  "Accept": "application/json" }, 
             body: formData,

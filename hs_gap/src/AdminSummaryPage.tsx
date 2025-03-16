@@ -378,7 +378,7 @@ const AdminSummaryPage: React.FC = () => {
 
       try {
         const response = await fetch(
-          `http://localhost:8080/api/categories/details/${companyId}`,
+          `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/categories/details/${companyId}`,
           {
             method: "GET",
             headers: {

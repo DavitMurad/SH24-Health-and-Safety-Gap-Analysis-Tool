@@ -138,7 +138,7 @@ const ViewEvidence: React.FC = () => {
   try {
     const token = sessionStorage.getItem("token");
     const response = await fetch(
-      `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}`,
+      `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/point/${user.companyId}/${evaluationPointId}`,
       {
         method: "GET",
         headers: {
@@ -199,7 +199,7 @@ const handleFileDownload = (fileUrl: string) => {
   }
 
   // Correct API call to your backend download endpoint
-  const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
+  const downloadUrl = `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/download/${fileName}`;
 
   console.log("📥 Downloading file from:", downloadUrl);
 

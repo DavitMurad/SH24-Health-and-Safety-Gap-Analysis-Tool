@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/companies")
-@CrossOrigin(origins = "http://localhost:3000/AdminHomePage")
+@CrossOrigin(origins = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/AdminHomePage")
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class CompanyController {
 

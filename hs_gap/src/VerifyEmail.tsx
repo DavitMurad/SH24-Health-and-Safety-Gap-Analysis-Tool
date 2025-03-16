@@ -22,7 +22,7 @@ const VerifyEmail: React.FC = () => {
 
       try {
         const response = await fetch(
-          `http://localhost:8080/api/client/verify-email?token=${token}`,
+          `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/verify-email?token=${token}`,
           { method: "GET" }
         );
 

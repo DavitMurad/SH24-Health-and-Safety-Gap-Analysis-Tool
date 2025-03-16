@@ -189,7 +189,7 @@ const CategoryPage: React.FC = () => {
 
       try {
         const response = await fetch(
-          `http://localhost:8080/api/unified/categories-with-details/${user.companyId}`,
+          ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/unified/categories-with-details/${user.companyId}`,
           {
             method: "GET",
             headers: {

@@ -22,7 +22,7 @@ const ViewEvidence: React.FC<ViewEvidenceProps> = ({ companyId, categoryId, poin
   useEffect(() => {
     const fetchEvidence = async () => {
       try {
-        const response = await fetch(`http://localhost:8080/api/evidence/${companyId}/${categoryId}/${pointId}`);
+        const response = await fetch(`https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/${companyId}/${categoryId}/${pointId}`);
   
         if (!response.ok) throw new Error("Failed to fetch evidence.");
   

@@ -95,7 +95,7 @@ const AdminCategories: React.FC = () => {
     if (!token) return;
 
     setIsLoading(true);
-    fetch("http://localhost:8080/api/categories", {
+    fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/categories", {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -119,7 +119,7 @@ const AdminCategories: React.FC = () => {
     if (!token || !category?.id || !user?.id) return;
 
     setIsLoading(true);
-    const url = `http://localhost:8080/api/point/${user.id}/${companyId}/${reportId}/${category.id}/scores`;
+    const url = ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/point/${user.id}/${companyId}/${reportId}/${category.id}/scores`;
 
     console.log("🔹 Fetching scores from:", url);
 
@@ -215,7 +215,7 @@ const AdminCategories: React.FC = () => {
       JSON.stringify(convertedScores, null, 2)
     );
 
-    const url = `http://localhost:8080/api/point/${user?.id}/${companyId}/${reportId}/${category.id}/submit`;
+    const url = ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/point/${user?.id}/${companyId}/${reportId}/${category.id}/submit`;
 
     try {
       const response = await fetch(url, {

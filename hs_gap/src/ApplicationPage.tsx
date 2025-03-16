@@ -108,7 +108,7 @@ const ApplicationPage: React.FC = () => {
 
     try {
       const response = await fetch(
-        "http://localhost:8080/api/client/register",
+        " https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/register",
         {
           method: "POST",
           headers: {

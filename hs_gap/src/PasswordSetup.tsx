@@ -53,7 +53,7 @@ const PasswordSetup: React.FC = () => {
     }
 
     try {
-        const response = await fetch("http://localhost:8080/api/auth/setup-password", {
+        const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/auth/setup-password", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

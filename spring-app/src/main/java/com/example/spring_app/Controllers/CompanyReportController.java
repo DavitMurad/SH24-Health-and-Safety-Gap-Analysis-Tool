@@ -23,7 +23,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/companyreports")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io")
 public class CompanyReportController {
 
     @Autowired

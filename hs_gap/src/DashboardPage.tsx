@@ -65,7 +65,7 @@ function Dashboard() {
 
     setLoading(true); // ✅ Start loading
 
-    fetch("http://localhost:8080/api/categories", {
+    fetch("https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/categories", {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",

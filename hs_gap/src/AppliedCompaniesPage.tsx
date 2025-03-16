@@ -55,7 +55,7 @@ const AppliedCompaniesPage: React.FC = () => {
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          "http://localhost:8080/api/client/applied",
+          "https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/applied",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -87,7 +87,7 @@ const AppliedCompaniesPage: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        `http://localhost:8080/api/client/approve/${clientId}`,
+        `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/approve/${clientId}`,
         {
           method: "POST",
           headers: {
@@ -123,7 +123,7 @@ const AppliedCompaniesPage: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        `http://localhost:8080/api/client/reject/${clientId}`,
+        `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/reject/${clientId}`,
         {
           method: "POST",
           headers: {

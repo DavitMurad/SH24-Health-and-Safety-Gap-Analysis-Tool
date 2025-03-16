@@ -59,7 +59,7 @@ const ApplicationReject: React.FC = () => {
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          "http://localhost:8080/api/client/rejected",
+          "https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/rejected",
           {
             method: "GET",
             headers: {
@@ -97,7 +97,7 @@ const ApplicationReject: React.FC = () => {
     }
     try {
       const response = await fetch(
-        `http://localhost:8080/api/client/reinstate/${clientId}`,
+        `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/reinstate/${clientId}`,
         {
           method: "POST",
           headers: {
@@ -140,7 +140,7 @@ const ApplicationReject: React.FC = () => {
     }
     try {
       const response = await fetch(
-        `http://localhost:8080/api/client/permanent-reject/${clientId}`,
+        ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/permanent-reject/${clientId}`,
         {
           method: "DELETE",
           headers: {

@@ -44,7 +44,7 @@ const ViewImprovementAction: React.FC = () => {
 
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}`,
+          `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/improvement/point/${user.companyId}/${evaluationPointId}`,
           {
             method: "GET",
             headers: {

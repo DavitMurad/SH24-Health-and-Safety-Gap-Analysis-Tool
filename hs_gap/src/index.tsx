@@ -13,7 +13,7 @@ const App: React.FC = () => {
   const [users, setUsers] = useState<User[]>([]);
 
   useEffect(() => {
-    fetch("http://localhost:8080/hello")
+    fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/hello")
       .then((response) => {
         console.log("API Response:", response); // Log the raw response
         if (!response.ok) {
