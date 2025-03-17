@@ -1,5 +1,5 @@
 // src/config/api.ts
-export const API_BASE_URL = 'https://hs-gap-spring.ukwest.azurecontainerapps.io';
+export const API_BASE_URL = 'https://hs-gap-spring.azurecontainerapps.io';
 
 // Helper function to build full API URLs
 export const buildApiUrl = (endpoint: string): string => {
