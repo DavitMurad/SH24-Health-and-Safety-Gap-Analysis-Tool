@@ -3,6 +3,8 @@ import "./css/LoginPage.css";
 import Navbar from "./Component/Navbar";
 import Loader from "./Component/Loader"; 
 import { Link, useNavigate } from "react-router-dom";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
+
 
 const Login: React.FC = () => {
     const [email, setEmail] = useState<string>("");
@@ -27,7 +29,7 @@ const Login: React.FC = () => {
         setErrorMessage("");
     
         try {
-            const response = await fetch("https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/auth/login", {
+            const response = await fetch(buildApiUrl(API_ENDPOINTS.LOGIN), {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password }),
