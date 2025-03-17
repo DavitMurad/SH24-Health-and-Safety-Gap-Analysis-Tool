@@ -13,6 +13,6 @@ WORKDIR /app
 
 COPY --from=build /app/target/spring-app-0.0.1-SNAPSHOT.jar /app/myapp.jar
 
-EXPOSE 8080  
+EXPOSE 80
 
 CMD ["java", "-jar", "/app/myapp.jar"]
