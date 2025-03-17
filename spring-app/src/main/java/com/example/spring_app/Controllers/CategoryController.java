@@ -142,7 +142,7 @@ public class CategoryController {
         Map<String, List<Map<String, Object>>> categoryMap = new HashMap<>();
 
         for (Category category : categories) {
-            Hibernate.initialize(category.getQuestions()); // ✅ Ensure lazy-loaded questions are initialized
+            Hibernate.initialize(category.getQuestions());
 
             List<Map<String, Object>> pointsList = new ArrayList<>();
             for (Point point : category.getQuestions()) {
@@ -182,15 +182,14 @@ public class CategoryController {
         for (Category category : categories) {
             Map<String, Integer> scores = calculateCategoryScores(companyId, reportId, category.getId());
 
-            int totalScore = scores.getOrDefault("total", 0); // ✅ Fetch calculated total score
-            totalScore = Math.min(totalScore, 50); // ✅ Ensure it does not exceed 50
+            int totalScore = scores.getOrDefault("total", 0);
+            totalScore = Math.min(totalScore, 50);
 
             Map<String, Object> categoryData = new HashMap<>();
             categoryData.put("categoryName", category.getCategoryName());
             categoryData.put("scores", scores);
-            categoryData.put("totalScore", totalScore); // ✅ Now capped correctly
+            categoryData.put("totalScore", totalScore);
 
-            // ✅ Fetch Improvement Actions for the Category
             List<Map<String, Object>> improvementActions = new ArrayList<>();
             List<PointCategoryReport> evaluations = pcrRepository.findByCompanyIdAndReportIdAndCategoryId(companyId,
                     reportId, category.getId());
@@ -227,10 +226,10 @@ public class CategoryController {
 
         for (PointCategoryReport eval : evaluations) {
             int score = eval.getScore();
-            totalScore += score; // ✅ Accumulate the actual score (without double counting)
+            totalScore += score;
 
             if (score == 5) {
-                scores.put("exceptional", scores.get("exceptional") + 5); // ✅ Add actual score value
+                scores.put("exceptional", scores.get("exceptional") + 5);
             } else if (score == 4) {
                 scores.put("good", scores.get("good") + 4);
             } else if (score == 3) {
@@ -242,8 +241,7 @@ public class CategoryController {
             }
         }
 
-        // ✅ Ensure the total score is correctly capped at 50
-        scores.put("total", Math.min(totalScore, 50)); // ✅ Avoid exceeding 50
+        scores.put("total", Math.min(totalScore, 50));
 
         return scores;
     }

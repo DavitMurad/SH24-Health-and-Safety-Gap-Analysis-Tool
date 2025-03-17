@@ -177,53 +177,72 @@ useEffect(() => {
     setListVisible(false);
   };
 
-  const createOrFetchCompanyReport = async (company: Company): Promise<CompanyReport | null> => {
+  const createOrFetchCompanyReport = async (company: Company, year?: number): Promise<CompanyReport | null> => {
     const token = sessionStorage.getItem("token");
   
     if (!token) {
-      console.error("❌ No token found in session storage");
-      return null;
+        console.error("❌ No token found in session storage");
+        return null;
     }
   
     try {
-      let companyId = company.id;
+        let companyId = company.id;
   
-      console.log(`📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`);
+        console.log(`📡 Sending request to API with companyId: ${companyId}, userId: ${user?.id}, and year: ${year}`);
   
-      const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ cid: companyId, user: user?.id }),
-      });
+        const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
+            method: "POST",
+            headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ 
+                cid: companyId, 
+                user: user?.id,
+                year: year || new Date().getFullYear()  // Send year if provided, otherwise use current year
+            }),
+        });
   
-      console.log("🔄 API Response Status:", response.status);
+        console.log("🔄 API Response Status:", response.status);
   
-      if (!response.ok) {
-        const errorText = await response.text(); // Read response error message
-        console.error(`❌ Failed to create report: ${response.status} - ${errorText}`);
-        alert(`Failed to create report: ${errorText}`);
-        return null;
-      }
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`❌ Failed to create report: ${response.status} - ${errorText}`);
+            alert(`Failed to create report: ${errorText}`);
+            return null;
+        }
   
-      const companyReport = await response.json();
-      console.log("✅ Successfully created report:", companyReport);
-      return companyReport;
+        const companyReport = await response.json();
+        console.log("✅ Successfully created report:", companyReport);
+        return companyReport;
     } catch (error) {
-      console.error("❌ Error creating company report:", error);
-      alert("Something went wrong. Please try again.");
-      return null;
+        console.error("❌ Error creating company report:", error);
+        alert("Something went wrong. Please try again.");
+        return null;
     }
-  };
+};
   
-
   const handleCompanySelect = async (company: Company) => {
     setShowPopup(false);
     
+    // Get current year
+    const currentYear = new Date().getFullYear();
+    
+    // Ask the user for which year they want to create the report
+    const yearOptions = [currentYear, currentYear + 1];  // Current year and next year
+    
+    // You can implement this with a dropdown or another modal
+    // For simplicity, I'll use a prompt
+    const selectedYear = prompt(
+        `Select year for the report:
+         ${yearOptions.join(', ')}`,
+        currentYear.toString()
+    );
+    
+    if (!selectedYear) return;  // User cancelled
+    
     try {
-        const cr = await createOrFetchCompanyReport(company); 
+        const cr = await createOrFetchCompanyReport(company, parseInt(selectedYear)); 
 
         if (cr) {
             console.log("✅ Company Report Data:", cr);

@@ -477,15 +477,15 @@ const AdminSummaryPage: React.FC = () => {
         <button className="overallscore-btn active">Overall Score</button>
         <button className="graphs-btn">Graphs</button>
         <button
-          className="edit-summary-btn"
-          onClick={() =>
-            navigate(`/AdminCategories/company/${companyName}`, {
-              state: { companyId, reportId }, // ✅ Pass correct IDs
-            })
-          }
-        >
-          Edit Summary
-        </button>
+  className="edit-summary-btn"
+  onClick={() =>
+    navigate(`/AdminCategories/company/${companyName}`, {
+      state: { companyId, reportId }, // ✅ Pass correct IDs
+    })
+  }
+>
+  Edit Summary
+</button>
       </div>
 
       <div className="tab-content">

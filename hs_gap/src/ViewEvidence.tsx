@@ -116,7 +116,7 @@ const formatCategoryName = (categoryName: string) => {
 };
 
 const ViewEvidence: React.FC = () => {
-  const { categoryName, evaluationPointId } = useParams();
+  const { categoryName, evaluationPointId, reportId } = useParams();
   const navigate = useNavigate();
   const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -128,89 +128,89 @@ const ViewEvidence: React.FC = () => {
   const user = sessionStorage.getItem("user") ? JSON.parse(sessionStorage.getItem("user")!) : null;
 
   useEffect(() => {
+    if (!reportId || reportId === "undefined") {
+      console.error("❌ Missing reportId in URL.");
+      setError("No report ID found.");
+      return;
+    }
     if (!user?.companyId) {
       setError("No Company ID found. Please log in.");
       navigate("/login");
       return;
+
+      
     }
 
-  const fetchEvidence = async () => {
-  try {
-    const token = sessionStorage.getItem("token");
-    const response = await fetch(
-      `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+    const fetchEvidence = async () => {
+      try {
+        const token = sessionStorage.getItem("token");
+        const response = await fetch(
+          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}/${reportId}`, // ✅ Updated URL
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data: EvidenceFile[] = await response.json();
+
+        const processedData = data.map((item) => {
+          let fileName = "";
+          if (item.evidenceFileUrl) {
+            const urlParts = item.evidenceFileUrl.split("/");
+            fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
+          }
+
+          return {
+            ...item,
+            fileName: fileName,
+          };
+        });
+
+        setEvidence(processedData);
+        setLoading(false);
+      } catch (error: any) {
+        console.error("❌ Error fetching evidence:", error.message);
+        setError("Failed to fetch evidence.");
+        setLoading(false);
       }
-    );
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data: EvidenceFile[] = await response.json();
-
-    // ✅ Process files safely
-    const processedData = data.map((item) => {
-      let fileName = ""; // Default to null if no file
-
-      if (item.evidenceFileUrl) {
-        const urlParts = item.evidenceFileUrl.split("/");
-        fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
-      }
-
-      return {
-        ...item,
-        fileName: fileName,
-      };
-    });
-
-    setEvidence(processedData);
-    setLoading(false);
-  } catch (error: any) {
-    console.error("❌ Error fetching evidence:", error.message);
-    setError("Failed to fetch evidence.");
-    setLoading(false);
-  }
-};
-
+    };
 
     fetchEvidence();
-  }, [evaluationPointId, user, navigate]);
+  }, [evaluationPointId, reportId, user, navigate]);
 
   // Handle file download
-  // Ensure the correct API call for downloading files
-const handleFileDownload = (fileUrl: string) => {
-  if (!fileUrl) {
-    console.error("❌ No file URL provided.");
-    return;
-  }
 
-  // Extract the file name from the stored file URL
-  const fileName = fileUrl.split("/").pop(); // Get the actual filename
+  const handleFileDownload = (fileUrl: string) => {
+    if (!fileUrl) {
+      console.error("❌ No file URL provided.");
+      return;
+    }
 
-  if (!fileName) {
-    console.error("❌ Invalid file URL:", fileUrl);
-    return;
-  }
+    const fileName = fileUrl.split("/").pop();
+    if (!fileName) {
+      console.error("❌ Invalid file URL:", fileUrl);
+      return;
+    }
 
-  // Correct API call to your backend download endpoint
-  const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
+    const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
 
-  console.log("📥 Downloading file from:", downloadUrl);
+    console.log("📥 Downloading file from:", downloadUrl);
 
-  // Create an anchor tag programmatically to trigger the download
-  const link = document.createElement("a");
-  link.href = downloadUrl;
-  link.setAttribute("download", fileName);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
 
   if (loading) return <div className="loading">Loading...</div>;

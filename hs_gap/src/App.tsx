@@ -54,17 +54,17 @@ function AppComponent() {
         <Route path="/AdminCategories/company/:companyName" element={<AdminCategories />} />
         <Route path="/SummaryPage/:year" element={<SummaryPage />} />
         <Route
-          path="/view-evidence/:categoryName/:evaluationPointId"
+          path="/view-evidence/:categoryName/:evaluationPointId/:reportId"
           element={<ViewEvidence />}
         />
-        <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
+        <Route path="/ClientSummaryPage/:companyId/:reportId" element={<ClientSummaryPage />} />
         <Route path="/ClientImprovementDetail/:category" element={<CategoryImprovementDetail />} />
         <Route path="/UserGraphSummary" element={<UserGraphSummary />} />
 
         <Route path="/Loader" element={<UserGraphSummary />} />
 
         <Route path="/admin/rejected-applications" element={<ApplicationReject />} />
-        <Route path="/view-improvement-action/:categoryName/:id" element={<ViewImprovementAction />} />
+        <Route path="/view-improvement-action/:categoryName/:id/:reportId" element={<ViewImprovementAction />} />
       </Routes>
     </Router>
   );
