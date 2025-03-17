@@ -12,7 +12,8 @@ interface Company {
   name: string;
   addedDate: string;
   hasSummary: boolean;
-  reportId: number | null
+  reportId: number | null;
+  approved: boolean; // New field to track approval status
 }
 
 interface Report {
@@ -31,9 +32,6 @@ const AdminHomepage: React.FC = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [filteredData, setFilteredData] = useState<Company[]>([]);
   const [user, setUser] = useState<{ id:number; username: string; role: string } | null>(null);
-  // const [user, setUser] = useState<{ username: string; role: string } | null>(
-  //   null
-  // );
   const [showPopup, setShowPopup] = useState(false);
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
@@ -41,76 +39,104 @@ const AdminHomepage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [listVisible, setListVisible] = useState(false);
   const navigate = useNavigate();
-  const gapAnalysisCompanies = companies.filter((company) => !company.hasSummary);
+  
+  // Only include companies that don't have a summary and are approved
+  const gapAnalysisCompanies = companies.filter(
+    (company) => !company.hasSummary && company.approved
+  );
 
   const popupRef = useRef<HTMLDivElement>(null);
   const [companyReport, setCompanyReport] = useState<CompanyReport | null>(null);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null); 
 
-const { companyName } = useParams();
-const location = useLocation();
-const { companyId, reportId } = location.state || {};
-useEffect(() => {
-  const fetchCompanies = async () => {
-    setLoading(true);
-    const token = sessionStorage.getItem("token");
+  const { companyName } = useParams();
+  const location = useLocation();
+  const { companyId, reportId } = location.state || {};
   
-    console.log("🔹 Fetching companies with token:", token);
-  
-    try {
-      const response = await fetch("http://localhost:8080/api/companies", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-  
-      if (!response.ok) {
-        console.error(`❌ Error fetching companies: ${response.status}`);
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-  
-      const companiesData: Company[] = await response.json();
-  
-      // 🔹 Fetch `reportId` for each company
-      const updatedCompanies = await Promise.all(
-        companiesData.map(async (company) => {
-          const reportUrl = `http://localhost:8080/api/companyreports/company/${company.id}/reportId`;
-          console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
-  
-          try {
-            const reportResponse = await fetch(reportUrl, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-  
-            console.log(`📌 Response status for ${company.id}:`, reportResponse.status);
-  
-            if (!reportResponse.ok) {
-              throw new Error(`Report not found for company ID ${company.id}`);
+  useEffect(() => {
+    const fetchCompanies = async () => {
+      setLoading(true);
+      const token = sessionStorage.getItem("token");
+    
+      console.log("🔹 Fetching companies with token:", token);
+    
+      try {
+        // Use the new endpoint that includes approval status
+        const response = await fetch("http://localhost:8080/api/companies/with-status", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+    
+        if (!response.ok) {
+          console.error(`❌ Error fetching companies: ${response.status}`);
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+    
+        const companiesData: Company[] = await response.json();
+    
+        // 🔹 Fetch `reportId` for each company
+        const updatedCompanies = await Promise.all(
+          companiesData.map(async (company) => {
+            const reportUrl = `http://localhost:8080/api/companyreports/company/${company.id}/reportId`;
+            console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
+    
+            try {
+              const reportResponse = await fetch(reportUrl, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+    
+              console.log(`📌 Response status for ${company.id}:`, reportResponse.status);
+    
+              if (!reportResponse.ok) {
+                throw new Error(`Report not found for company ID ${company.id}`);
+              }
+    
+              const { reportId } = await reportResponse.json();
+              console.log(`✅ Report ID for company ${company.name}:`, reportId);
+    
+              return { ...company, reportId };
+            } catch (error) {
+              console.warn(`⚠️ No report found for company ID ${company.id}, setting reportId to null`);
+              return { ...company, reportId: null };
             }
-  
-            const { reportId } = await reportResponse.json();
-            console.log(`✅ Report ID for company ${company.name}:`, reportId);
-  
-            return { ...company, reportId };
-          } catch (error) {
-            console.warn(`⚠️ No report found for company ID ${company.id}, setting reportId to null`);
-            return { ...company, reportId: null };
-          }
-        })
-      );
-  
-      console.log("📌 Updated API Response with reportId:", updatedCompanies);
-      setCompanies(updatedCompanies);
-    } catch (err) {
-      setError((err as Error).message);
-      console.error("❌ Failed to fetch companies:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-  
+          })
+        );
+    
+        console.log("📌 Updated API Response with reportId:", updatedCompanies);
+        setCompanies(updatedCompanies);
+      } catch (err) {
+        setError((err as Error).message);
+        console.error("❌ Failed to fetch companies:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchCompanies();
+  }, []);
 
-  fetchCompanies();
-}, []);
-
+  // Fetch applied count
+  useEffect(() => {
+    const fetchAppliedCount = async () => {
+      const token = sessionStorage.getItem("token");
+      
+      try {
+        const response = await fetch("http://localhost:8080/api/client/applied", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+        
+        const appliedClients = await response.json();
+        setAppliedCount(appliedClients.length);
+      } catch (err) {
+        console.error("❌ Failed to fetch applied companies count:", err);
+      }
+    };
+    
+    fetchAppliedCount();
+  }, []);
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
@@ -274,7 +300,6 @@ useEffect(() => {
         <Navbar />
         <div className="dropdown">
           <button className="dropdown-btn">
-            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
