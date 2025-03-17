@@ -367,4 +367,31 @@ public class ClientController {
 
         return ResponseEntity.ok(scores);
     }
+
+    @GetMapping("/{clientId}")
+    public ResponseEntity<?> getClientWithCompany(@PathVariable Long clientId) {
+        Optional<Client> clientOpt = clientRepository.findById(clientId);
+        
+        if (clientOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Client not found"));
+        }
+        
+        Client client = clientOpt.get();
+        
+        // Create response object with client and company info
+        Map<String, Object> response = new HashMap<>();
+        response.put("id", client.getId());
+        response.put("username", client.getUsername());
+        response.put("email", client.getEmail());
+        
+        // Add company information
+        if (client.getCompany() != null) {
+            response.put("company", Map.of(
+                "id", client.getCompany().getId(),
+                "name", client.getCompany().getName()
+            ));
+        }
+        
+        return ResponseEntity.ok(response);
+    }
 }
