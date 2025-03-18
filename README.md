@@ -6,38 +6,46 @@ We are collaborating with [<u>Gordon-foley Consulting</u>](https://gordon-foley.
 
 To improve efficiency, we are building a web-based solution that digitizes their process, allowing for automated scoring, detailed commenting, and structured reporting. This new platform enhances usability, reduces errors, and provides a more seamless experience for both assessors and customers.
 
-## Installation
+## Running the service
 
-### Prerequisites
+### Installation (If using the source code)
+
+#### Prerequisites
 
 Ensure you have the following installed on your machine:
 - Docker
 - Docker Compose
 
-### Clone the Repository
+#### Clone the Repository
 
 ```
 git clone https://stgit.dcs.gla.ac.uk/team-project-h/2024/sh24/sh24-main.git
 cd sh24-main
 ```
 
-### Build & Start the Website
+#### Build & Start the Website
 
 Run the following command to build and start both the backend (spring-app) and frontend (hs_gap):
 ```
 docker-compose up --build
 ```
 
-### Stop running the Website
+#### Stop running the Website
 
 Run the following command:
 ```
 docker-compose down
 ```
 
+### Using direct link
+
+Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
+
 ## Usage
 
 ### 1. Running the project
+
+#### Running with source code
 
 Once the installation is complete, start the project using:
 ```
@@ -49,21 +57,25 @@ This will:
 
 You can now open the frontend in your browser and interact with the system.
 
+#### Enter through link
+
+Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
+
 ### 2. Workflow
 
 #### Work as admin
 
 STEP 1: Login as admin
-- Navigate to http://localhost:3000/Login
+- Navigate to Login page.
 - Login with admin email address and password.
 
 STEP 2: Approve or reject applied clients
-- Navigate to http://localhost:3000/AdminHomePage
+- Navigate to AdminHomePage
 - Click 'Applied Companies' on the right top corner.
 - Approved or rejected applied companies.
 
 STEP 3: Scoring the approved companies
-- Navigate to http://localhost:3000/AdminHomePage
+- Navigate to AdminHomePage
 - Click 'New Summary' on the right top corner.
 - Click the company name you want to score.
 - Go to company's evaluation page and put score for each category.
@@ -71,22 +83,22 @@ STEP 3: Scoring the approved companies
 - Click submit to finish the evaluation.
 
 STEP 4: View evaluation for existing companies
-- Navigate to http://localhost:3000/AdminHomePage
+- Navigate to AdminHomePage
 - Enter the full company name in the search bar and click the company name shows.
 - Can also click 'All Companies' in the dropdown menu at right top corner which shows with the admin name to see all companies.
 
 #### Work as client
 
 STEP 1: (If not applied before) Apply for evaluation and setup account
-- Navigate to http://localhost:3000/ApplicationPage
+- Navigate to ApplicationPage
 - Fill the table and submit.
 - Click the link inside the email send to the applied email address to verify your email address.
 - If your application has been approved, client will receive another email to setup password.
 
 STEP 2: Login and see the scores
-- Navigate to http://localhost:3000/Login
+- Navigate to Login
 - Enter the registered email address and password.
-- Navigate to http://localhost:3000/DashboardPage
+- Navigate to DashboardPage
 - Click each category to see detailed scores, improvement actions and evidence files.
 - Can also see overall score summary by clicking 'View Summary' in Dashboard.
 - Click 'View Graph' to see score distribution graphs.
@@ -98,11 +110,16 @@ STEP 4: (If have) See summaries for past years
 - Click 'Past Summaries' in the dropdown menu on the right top corner which shows as client name.
 - See scores trend for past years or click left buttons to see past score summary.
 
-### 3. API Documentations
+### 3. API Endpoints
+This project includes multiple API endpoints to handle authentication, reports, evaluations, and user interactions.
 
+#### Common API Calls:
+- **Login:** `POST /api/login`
+- **Get Categories:** `GET /api/categories`
+- **Fetch Scores:** `GET /api/point/{userId}/{companyId}/{reportId}/{categoryId}/scores`
+- **Submit Scores:** `POST /api/point/{userId}/{companyId}/{reportId}/{categoryId}/submit`
 
-### 4. Configurations
-
+📖 **[View Full API Documentation](API_DOCUMENTATION.md)**
 
 ## Deploy
 
@@ -111,6 +128,7 @@ STEP 4: (If have) See summaries for past years
 ```
 /sh24-main
 │── README.md                  # Project documentation
+│── API_DOCUMENTATION.md       # API documentation
 │── docker-compose.yaml        # Docker configuration
 │── /spring-app                # Backend (Spring Boot)
 │   │── Dockerfile             # Backend Docker configuration
