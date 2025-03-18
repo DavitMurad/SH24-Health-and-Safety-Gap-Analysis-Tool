@@ -1,6 +1,7 @@
 import React, { useState, useEffect, DragEvent, ChangeEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./css/SubmitEvidence.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 
 const SubmitEvidence: React.FC = () => {
@@ -36,7 +37,7 @@ const SubmitEvidence: React.FC = () => {
                 return;
             }
         
-            const url = `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/point/${companyId}/${pointId}`;
+            const url = buildApiUrl(API_ENDPOINTS.POINTEVIDENCE);
             console.log(`📡 Fetching latest evidence from: ${url}`);
         
             try {
@@ -152,7 +153,7 @@ const SubmitEvidence: React.FC = () => {
         }
     
         try {
-            const response = await fetch("https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/submit", {
+            const response = await fetch(buildApiUrl(API_ENDPOINTS.SUBMITEVIDENCE), {
                 method: "POST",
                 headers: {
                     Authorization: `Bearer ${token}`, // ✅ Include token
@@ -237,7 +238,7 @@ const SubmitEvidence: React.FC = () => {
         <p className="file-list-header">Previously Submitted File:</p>
         <div className="file-item">
             <a
-                href={`https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/download/${existingFile.split('/').pop()}`}
+                href={`https://hs-gap-spring.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/download/${existingFile.split('/').pop()}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 download

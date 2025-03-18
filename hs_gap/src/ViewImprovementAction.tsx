@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface ImprovementAction {
   id: number;
@@ -44,7 +45,7 @@ const ViewImprovementAction: React.FC = () => {
 
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/improvement/point/${user.companyId}/${evaluationPointId}`,
+          buildApiUrl(API_ENDPOINTS.IMPROVEMENTACTION),
           {
             method: "GET",
             headers: {

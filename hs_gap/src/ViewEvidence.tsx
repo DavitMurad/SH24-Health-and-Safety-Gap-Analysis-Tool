@@ -95,6 +95,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./css/ViewEvidence.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface EvidenceFile {
   evidenceId: number;
@@ -138,7 +139,7 @@ const ViewEvidence: React.FC = () => {
   try {
     const token = sessionStorage.getItem("token");
     const response = await fetch(
-      `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/point/${user.companyId}/${evaluationPointId}`,
+      buildApiUrl(API_ENDPOINTS.EVIDENCEEVAL),
       {
         method: "GET",
         headers: {
@@ -199,7 +200,7 @@ const handleFileDownload = (fileUrl: string) => {
   }
 
   // Correct API call to your backend download endpoint
-  const downloadUrl = `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/download/${fileName}`;
+  const downloadUrl = buildApiUrl(API_ENDPOINTS.EVIDENCEDOWNLOAD);
 
   console.log("📥 Downloading file from:", downloadUrl);
 

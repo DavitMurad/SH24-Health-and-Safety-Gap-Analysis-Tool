@@ -161,6 +161,7 @@ import React from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import "./css/CategoryImprovementDetail.css";
 import Navbar from "./Component/Navbar";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const CategoryImprovementDetail: React.FC = () => {
   const navigate = useNavigate();

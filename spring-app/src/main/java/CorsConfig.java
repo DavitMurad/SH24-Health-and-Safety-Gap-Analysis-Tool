@@ -12,7 +12,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") // Allow all endpoints
-                        .allowedOrigins("https://hs-gap.azurecontainerapps.io") // Allow React frontend
+                        .allowedOrigins("https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/Login") // Allow React frontend
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Allow specific HTTP methods
                         .allowedHeaders("*") // Allow all headers
                         .allowCredentials(true); // Allow cookies if needed

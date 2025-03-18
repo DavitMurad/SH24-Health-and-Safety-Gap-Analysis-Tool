@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/AppliedCompanies.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 // Define the Client interface
 interface Client {
@@ -55,7 +56,7 @@ const AppliedCompaniesPage: React.FC = () => {
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          "https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/applied",
+          buildApiUrl(API_ENDPOINTS.CLIENTAPPLIED),
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -87,7 +88,7 @@ const AppliedCompaniesPage: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/approve/${clientId}`,
+        buildApiUrl(API_ENDPOINTS.CLIENTAPPROVE),
         {
           method: "POST",
           headers: {
@@ -123,7 +124,7 @@ const AppliedCompaniesPage: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/reject/${clientId}`,
+        buildApiUrl(API_ENDPOINTS.CLIENTREJECT),
         {
           method: "POST",
           headers: {

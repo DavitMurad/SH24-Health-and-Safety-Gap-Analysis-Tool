@@ -141,6 +141,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import "./css/CategoryPage.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface User {
   companyId: number;
@@ -189,7 +190,7 @@ const CategoryPage: React.FC = () => {
 
       try {
         const response = await fetch(
-          ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/unified/categories-with-details/${user.companyId}`,
+          buildApiUrl(API_ENDPOINTS.UNIFIEDCATDETAILS),
           {
             method: "GET",
             headers: {

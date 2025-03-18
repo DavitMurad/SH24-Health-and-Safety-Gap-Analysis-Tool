@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import * as echarts from "echarts";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const DonutChart: React.FC = () => {
   const chartRef = useRef<HTMLDivElement>(null);

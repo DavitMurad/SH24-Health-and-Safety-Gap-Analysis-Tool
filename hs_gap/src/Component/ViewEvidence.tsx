@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { API_ENDPOINTS, buildApiUrl } from '../data/url';
 
 interface EvidenceBy {
   id: number;
@@ -22,7 +23,7 @@ const ViewEvidence: React.FC<ViewEvidenceProps> = ({ companyId, categoryId, poin
   useEffect(() => {
     const fetchEvidence = async () => {
       try {
-        const response = await fetch(`https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/evidence/${companyId}/${categoryId}/${pointId}`);
+        const response = await fetch(buildApiUrl(API_ENDPOINTS.EVIDENCECAT));
   
         if (!response.ok) throw new Error("Failed to fetch evidence.");
   
@@ -57,7 +58,7 @@ const ViewEvidence: React.FC<ViewEvidenceProps> = ({ companyId, categoryId, poin
             {evidence.evidenceFileUrl && (
               <p>
                 <strong>File:</strong> 
-                <a href={`http://localhost:8080/${evidence.evidenceFileUrl}`} target="_blank" rel="noopener noreferrer">
+                <a href={`buildApiUrl(API_ENDPOINTS.EVIDENCEFILE)`} target="_blank" rel="noopener noreferrer">
                   View File
                 </a>
               </p>

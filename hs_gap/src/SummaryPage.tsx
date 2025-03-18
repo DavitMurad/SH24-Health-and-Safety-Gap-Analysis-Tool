@@ -6,6 +6,7 @@ import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from 'react-icons/fa';
 import { Link } from "react-router-dom";
 import "./css/SummaryPage.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 // Define the SummaryData type
 type SummaryData = {

@@ -4,6 +4,7 @@ import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
 // import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const ImprovementDetailPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; email: string } | null>(null);
@@ -51,7 +52,7 @@ const ImprovementDetailPage: React.FC = () => {
 
 
 
-      const url = ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/improvement/point/${companyId}/${selectedPointId}`;
+      const url = buildApiUrl(API_ENDPOINTS.IMPROVEMENTPOINT);
       console.log(`📡 Fetching improvement actions from: ${url}`);
 
       try {
@@ -113,7 +114,7 @@ const ImprovementDetailPage: React.FC = () => {
     formData.append("actionDescription", newImprovementAction);
   
     try {
-        const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/improvement/submit", {
+        const response = await fetch(buildApiUrl(API_ENDPOINTS.SUBMITIMPROVEMENT), {
             method: "POST",
             headers: { Authorization: `Bearer ${token}`,  "Accept": "application/json" }, 
             body: formData,

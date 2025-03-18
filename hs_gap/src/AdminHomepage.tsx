@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import "./css/AdminHomepage.css";
 import { StringLiteral } from "typescript";
 import { setComponentTypeToKeyInfo } from "echarts/types/src/util/model.js";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Company {
   id: number;
@@ -58,7 +59,7 @@ useEffect(() => {
     console.log("🔹 Fetching companies with token:", token);
   
     try {
-      const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/companies", {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.COMPANIES), {
         headers: { Authorization: `Bearer ${token}` },
       });
   
@@ -72,7 +73,7 @@ useEffect(() => {
       // 🔹 Fetch `reportId` for each company
       const updatedCompanies = await Promise.all(
         companiesData.map(async (company) => {
-          const reportUrl = `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/companyreports/company/${company.id}/reportId`;
+          const reportUrl = buildApiUrl(API_ENDPOINTS.REPORT);
           console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
   
           try {
@@ -190,7 +191,7 @@ useEffect(() => {
   
       console.log(`📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`);
   
-      const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/companyreports/newReport", {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.NEWREPORT), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

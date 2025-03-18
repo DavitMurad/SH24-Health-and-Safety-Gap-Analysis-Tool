@@ -3,6 +3,7 @@ import "./css/ApplicationPage.css";
 import Navbar from "./Component/Navbar";
 import { Link } from "react-router-dom";
 import Loader from "./Component/Loader";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const ApplicationPage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -108,7 +109,7 @@ const ApplicationPage: React.FC = () => {
 
     try {
       const response = await fetch(
-        " https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/register",
+        buildApiUrl(API_ENDPOINTS.CLIENTREGISTER),
         {
           method: "POST",
           headers: {

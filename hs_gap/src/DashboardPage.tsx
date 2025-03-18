@@ -7,6 +7,7 @@ import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 // import { FaUserCircle } from "react-icons/fa";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Category {
   id: number;
@@ -65,7 +66,7 @@ function Dashboard() {
 
     setLoading(true); // ✅ Start loading
 
-    fetch("https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/categories", {
+    fetch(buildApiUrl(API_ENDPOINTS.CATEGORIES), {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",

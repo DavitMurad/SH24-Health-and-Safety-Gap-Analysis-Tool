@@ -5,6 +5,7 @@ import Navbar from "./Component/Navbar";
 import "./css/AdminCategories.css";
 import CategoryList from "./Component/CategoryList";
 import EvaluationTable from "./Component/EvaluationTable";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Company {
   name: string;
@@ -95,7 +96,7 @@ const AdminCategories: React.FC = () => {
     if (!token) return;
 
     setIsLoading(true);
-    fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/categories", {
+    fetch(buildApiUrl(API_ENDPOINTS.CATEGORIES), {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -119,7 +120,7 @@ const AdminCategories: React.FC = () => {
     if (!token || !category?.id || !user?.id) return;
 
     setIsLoading(true);
-    const url = ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/point/${user.id}/${companyId}/${reportId}/${category.id}/scores`;
+    const url = buildApiUrl(API_ENDPOINTS.SCORES);
 
     console.log("🔹 Fetching scores from:", url);
 
@@ -215,7 +216,7 @@ const AdminCategories: React.FC = () => {
       JSON.stringify(convertedScores, null, 2)
     );
 
-    const url = ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/point/${user?.id}/${companyId}/${reportId}/${category.id}/submit`;
+    const url = buildApiUrl(API_ENDPOINTS.SUBMIT);
 
     try {
       const response = await fetch(url, {

@@ -311,6 +311,7 @@ import PieChart from "./Component/PieChart";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import "./css/AdminSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const AdminSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; role: string } | null>(
@@ -378,7 +379,7 @@ const AdminSummaryPage: React.FC = () => {
 
       try {
         const response = await fetch(
-          `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/categories/details/${companyId}`,
+          buildApiUrl(API_ENDPOINTS.CATDETAILS),
           {
             method: "GET",
             headers: {

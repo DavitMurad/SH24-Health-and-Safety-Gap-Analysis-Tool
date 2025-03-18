@@ -4,6 +4,7 @@ import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/ClientSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const ClientSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{ id: number; username: string; companyId?: number } | null>(
@@ -69,7 +70,7 @@ const ClientSummaryPage: React.FC = () => {
       const token = sessionStorage.getItem("token");
   
       try {
-        const response = await fetch(` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/unified/categories-with-details/${user.companyId}`, {
+        const response = await fetch(buildApiUrl(API_ENDPOINTS.UNIFIEDCATDETAILS), {
           method: "GET",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         });

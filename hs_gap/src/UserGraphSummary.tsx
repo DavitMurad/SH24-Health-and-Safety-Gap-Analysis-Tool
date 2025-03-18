@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css//UserGraphSummary.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 // Import Recharts components
 import {

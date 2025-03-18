@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import { Link } from "react-router-dom";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -52,7 +53,7 @@ const ResetPassword: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/reset-password", {
+      const response = await fetch(buildApiUrl(API_ENDPOINTS.RESETPASSWORD), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),

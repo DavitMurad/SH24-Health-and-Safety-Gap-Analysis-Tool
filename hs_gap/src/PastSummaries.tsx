@@ -14,6 +14,7 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
 import "./css/PastSummaries.css";
 // import { FaUserCircle } from "react-icons/fa";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 function PastSummaries() {
   const [user, setUser] = useState<{ username: string; email: string } | null>(

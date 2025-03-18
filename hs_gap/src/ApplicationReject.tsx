@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/ApplicationReject.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 // Define the Client interface with an optional rejectedAt field for the 30-day grace period
 interface Client {
@@ -59,7 +60,7 @@ const ApplicationReject: React.FC = () => {
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          "https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/rejected",
+          buildApiUrl(API_ENDPOINTS.CLIENTREJECTALL),
           {
             method: "GET",
             headers: {
@@ -97,7 +98,7 @@ const ApplicationReject: React.FC = () => {
     }
     try {
       const response = await fetch(
-        `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/reinstate/${clientId}`,
+        buildApiUrl(API_ENDPOINTS.CLIENTREINSTATE),
         {
           method: "POST",
           headers: {
@@ -140,7 +141,7 @@ const ApplicationReject: React.FC = () => {
     }
     try {
       const response = await fetch(
-        ` https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/permanent-reject/${clientId}`,
+        buildApiUrl(API_ENDPOINTS.CLIENTPERMREJECT),
         {
           method: "DELETE",
           headers: {

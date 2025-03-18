@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import { Link } from "react-router-dom";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const PasswordSetup: React.FC = () => {
   const [email, setEmail] = useState<string>("");
@@ -53,7 +54,7 @@ const PasswordSetup: React.FC = () => {
     }
 
     try {
-        const response = await fetch(" https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/auth/setup-password", {
+        const response = await fetch(buildApiUrl(API_ENDPOINTS.SETUPPASSWORD), {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",

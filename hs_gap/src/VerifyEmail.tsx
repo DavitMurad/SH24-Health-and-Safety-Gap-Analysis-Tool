@@ -2,6 +2,7 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import "./css/VerifyEmail.css";
+import { API_ENDPOINTS, buildApiUrl } from './data/url';
 
 
 const VerifyEmail: React.FC = () => {
@@ -22,7 +23,7 @@ const VerifyEmail: React.FC = () => {
 
       try {
         const response = await fetch(
-          `https://hs-gap-spring.internal.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/api/client/verify-email?token=${token}`,
+          buildApiUrl(API_ENDPOINTS.VERIFYEMAIL),
           { method: "GET" }
         );
 
