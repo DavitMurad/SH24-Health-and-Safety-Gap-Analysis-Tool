@@ -112,8 +112,6 @@ const AdminHomepage: React.FC = () => {
     fetchCompanies();
   }, []);
 
-    fetchCompanies();
-  }, []);
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");

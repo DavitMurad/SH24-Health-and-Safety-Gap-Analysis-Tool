@@ -121,15 +121,11 @@ const ViewEvidence: React.FC = () => {
   const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  const formattedCategoryName = categoryName
-    ? formatCategoryName(decodeURIComponent(categoryName))
-    : "";
+  
+  const formattedCategoryName = categoryName ? formatCategoryName(decodeURIComponent(categoryName)) : "";
 
   // Get stored user session
-  const user = sessionStorage.getItem("user")
-    ? JSON.parse(sessionStorage.getItem("user")!)
-    : null;
+  const user = sessionStorage.getItem("user") ? JSON.parse(sessionStorage.getItem("user")!) : null;
 
   useEffect(() => {
     if (!reportId || reportId === "undefined") {
@@ -149,7 +145,7 @@ const ViewEvidence: React.FC = () => {
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}/${reportId}`, // ✅ Updated URL
+          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}/${reportId}`,
           {
             method: "GET",
             headers: {
@@ -216,23 +212,14 @@ const ViewEvidence: React.FC = () => {
     document.body.removeChild(link);
   };
 
-    // Create an anchor tag programmatically to trigger the download
-    const link = document.createElement("a");
-    link.href = downloadUrl;
-    link.setAttribute("download", fileName);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
+  // if (loading) return <div className="loading">Loading...</div>;
+  // if (error) return <div className="error">{error}</div>;
 
   return (
     <div className="view-evidence-container">
       <h2 className="view-evidence-title">
-        View Evidence - {formattedCategoryName} (Evaluation Point{" "}
-        {evaluationPointId})
+        View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
       </h2>
 
       {/* Back Button */}
@@ -244,38 +231,35 @@ const ViewEvidence: React.FC = () => {
 
       {/* Text Evidence Section */}
       <div className="text-evidence-section">
-        <h3 className="section-header">Text Evidence:</h3>
-        <div className="text-evidence-content">
-          {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
-            <p>{evidence[evidence.length - 1].adminComment}</p>
-          ) : (
-            <p>No text evidence available.</p>
-          )}
-        </div>
-      </div>
+  <h3 className="section-header">Text Evidence:</h3>
+  <div className="text-evidence-content">
+    {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
+      <p>{evidence[evidence.length - 1].adminComment}</p>
+    ) : (
+      <p>No text evidence available.</p>
+    )}
+  </div>
+</div>
 
-      <div className="files-section">
-        <h3 className="section-header">Files:</h3>
-        {evidence.some((file) => file.fileName) ? ( // ✅ Only show if at least one file exists
-          <div className="files-list">
-            {evidence.map((file, index) =>
-              file.fileName ? ( // ✅ Ensure fileName exists before rendering
-                <div key={file.evidenceId || index} className="file-item">
-                  <span className="file-name">{file.fileName}</span>
-                  <button
-                    onClick={() => handleFileDownload(file.evidenceFileUrl)}
-                    className="download-button"
-                  >
-                    Download
-                  </button>
-                </div>
-              ) : null
-            )}
+<div className="files-section">
+  <h3 className="section-header">Files:</h3>
+  {evidence.some(file => file.fileName) ? (  // ✅ Only show if at least one file exists
+    <div className="files-list">
+      {evidence.map((file, index) =>
+        file.fileName ? ( // ✅ Ensure fileName exists before rendering
+          <div key={file.evidenceId || index} className="file-item">
+            <span className="file-name">{file.fileName}</span>
+            <button onClick={() => handleFileDownload(file.evidenceFileUrl)} className="download-button">
+              Download
+            </button>
           </div>
-        ) : (
-          <p>No files available.</p> // ✅ Only show this if no files exist
-        )}
-      </div>
+        ) : null
+      )}
+    </div>
+  ) : (
+    <p>No files available.</p> // ✅ Only show this if no files exist
+  )}
+</div>
     </div>
   );
 };

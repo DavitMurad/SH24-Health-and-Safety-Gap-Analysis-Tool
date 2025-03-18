@@ -87,5 +87,16 @@ public class EmailService {
         sendHtmlEmail(toEmail, subject, content);
     }
     
+    public void sendSubmissionNotificationEmail(String toEmail, String clientName, String companyName) throws MessagingException {
+        String subject = "Gap Analysis Report Update";
+        String link = "http://localhost:3000/login";
     
+        String content = "<p>Dear " + clientName + ",</p>"
+                + "<p>We're pleased to inform you that a new Gap Analysis report for <strong>" + companyName + "</strong> has been completed and submitted.</p>"
+                + "<p>You can <a href=http://localhost:3000/login>log in to your account</a> to view the analysis results.</p>"
+                + "<p>Thank you for your partnership.</p>"
+                + "<p>Best regards,<br/>The Gap Analysis Team</p>";
+    
+        sendHtmlEmail(toEmail, subject, content);
+    }
 }
