@@ -334,18 +334,19 @@ const AdminCategories: React.FC = () => {
             }}
           />
 
-          <EvaluationTable
-            currentCategory={category?.categoryName || ""}
-            evaluationPoints={category?.questions || []}
-            adminScores={adminScores}
-            onScoreChange={handleRatingChange}
-            onSubmit={submitChanges}
-            user={user}
-            category={category}
-            ratingTotals={ratingTotals}
-            overallTotal={overallTotal}
-            companyId={companyId}
-          />
+<EvaluationTable
+  currentCategory={category?.categoryName || ""}
+  evaluationPoints={category?.questions || []}
+  adminScores={adminScores}
+  onScoreChange={handleRatingChange}
+  onSubmit={submitChanges}
+  user={user}
+  category={category}
+  ratingTotals={ratingTotals}
+  overallTotal={overallTotal} 
+  companyId={companyId}
+  reportId={reportId}  // Add this line
+/>
         </div>
       )}
 

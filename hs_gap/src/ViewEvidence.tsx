@@ -116,7 +116,7 @@ const formatCategoryName = (categoryName: string) => {
 };
 
 const ViewEvidence: React.FC = () => {
-  const { categoryName, evaluationPointId } = useParams();
+  const { categoryName, evaluationPointId, reportId } = useParams();
   const navigate = useNavigate();
   const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,17 +132,24 @@ const ViewEvidence: React.FC = () => {
     : null;
 
   useEffect(() => {
+    if (!reportId || reportId === "undefined") {
+      console.error("❌ Missing reportId in URL.");
+      setError("No report ID found.");
+      return;
+    }
     if (!user?.companyId) {
       setError("No Company ID found. Please log in.");
       navigate("/login");
       return;
+
+      
     }
 
     const fetchEvidence = async () => {
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}`,
+          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}/${reportId}`, // ✅ Updated URL
           {
             method: "GET",
             headers: {
@@ -158,29 +165,17 @@ const ViewEvidence: React.FC = () => {
 
         const data: EvidenceFile[] = await response.json();
 
-        // ✅ Process files safely
-        // In your ViewEvidence component's data processing:
         const processedData = data.map((item) => {
           let fileName = "";
-
           if (item.evidenceFileUrl) {
             const urlParts = item.evidenceFileUrl.split("/");
-            const filenameFromUrl = urlParts[urlParts.length - 1];
-
-            // Split filename into parts after first underscore (if exists)
-            const splitParts = filenameFromUrl.split("_");
-
-            // Use original filename if no underscore exists
-            fileName =
-              splitParts.length > 1
-                ? splitParts.slice(1).join("_")
-                : filenameFromUrl;
-
-            // Final fallback
-            fileName = fileName || "Unknown file";
+            fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
           }
 
-          return { ...item, fileName };
+          return {
+            ...item,
+            fileName: fileName,
+          };
         });
 
         setEvidence(processedData);
@@ -193,28 +188,33 @@ const ViewEvidence: React.FC = () => {
     };
 
     fetchEvidence();
-  }, [evaluationPointId, user, navigate]);
+  }, [evaluationPointId, reportId, user, navigate]);
 
   // Handle file download
-  // Ensure the correct API call for downloading files
+
   const handleFileDownload = (fileUrl: string) => {
     if (!fileUrl) {
       console.error("❌ No file URL provided.");
       return;
     }
 
-    // Extract the file name from the stored file URL
-    const fileName = fileUrl.split("/").pop(); // Get the actual filename
-
+    const fileName = fileUrl.split("/").pop();
     if (!fileName) {
       console.error("❌ Invalid file URL:", fileUrl);
       return;
     }
 
-    // Correct API call to your backend download endpoint
     const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
 
     console.log("📥 Downloading file from:", downloadUrl);
+
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
     // Create an anchor tag programmatically to trigger the download
     const link = document.createElement("a");

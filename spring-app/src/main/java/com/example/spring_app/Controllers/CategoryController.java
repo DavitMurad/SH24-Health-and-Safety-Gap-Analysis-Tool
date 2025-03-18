@@ -15,6 +15,7 @@ import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryRepo
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportKey;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportRepository;
 import com.example.spring_app.Entities.Point_Dir.Point;
+import com.example.spring_app.Entities.Report_Dir.Report;
 import com.example.spring_app.Entities.Report_Dir.ReportRepository;
 
 import java.util.ArrayList;
@@ -142,7 +143,7 @@ public class CategoryController {
         Map<String, List<Map<String, Object>>> categoryMap = new HashMap<>();
 
         for (Category category : categories) {
-            Hibernate.initialize(category.getQuestions()); // ✅ Ensure lazy-loaded questions are initialized
+            Hibernate.initialize(category.getQuestions());
 
             List<Map<String, Object>> pointsList = new ArrayList<>();
             for (Point point : category.getQuestions()) {
@@ -157,95 +158,105 @@ public class CategoryController {
         return ResponseEntity.ok(categoryMap);
     }
 
-    @GetMapping("/details/{companyId}")
-    public ResponseEntity<?> getCategoriesWithDetails(@PathVariable Long companyId) {
-        System.out.println("🔹 Fetching Categories for Company ID: " + companyId);
+  @GetMapping("/details/{companyId}/{reportId}")
+public ResponseEntity<?> getCategoriesWithDetails(@PathVariable Long companyId, @PathVariable Long reportId) {
+    System.out.println("🔹 Fetching Categories for Company ID: " + companyId + " and Report ID: " + reportId);
 
-        Optional<Company> companyOpt = companyRepository.findById(companyId);
-        if (companyOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
-        }
-
-        Optional<CompanyReport> companyReportOpt = reportRepository.findLatestReportForCompany(companyId);
-        if (companyReportOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No report found for this company");
-        }
-        Long reportId = companyReportOpt.get().getReport().getId();
-
-        List<Category> categories = categoryRepository.findAll();
-        if (categories.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No categories found");
-        }
-
-        List<Map<String, Object>> responseList = new ArrayList<>();
-
-        for (Category category : categories) {
-            Map<String, Integer> scores = calculateCategoryScores(companyId, reportId, category.getId());
-
-            int totalScore = scores.getOrDefault("total", 0); // ✅ Fetch calculated total score
-            totalScore = Math.min(totalScore, 50); // ✅ Ensure it does not exceed 50
-
-            Map<String, Object> categoryData = new HashMap<>();
-            categoryData.put("categoryName", category.getCategoryName());
-            categoryData.put("scores", scores);
-            categoryData.put("totalScore", totalScore); // ✅ Now capped correctly
-
-            // ✅ Fetch Improvement Actions for the Category
-            List<Map<String, Object>> improvementActions = new ArrayList<>();
-            List<PointCategoryReport> evaluations = pcrRepository.findByCompanyIdAndReportIdAndCategoryId(companyId,
-                    reportId, category.getId());
-
-            for (PointCategoryReport eval : evaluations) {
-                if (eval.getImprovAction() != null && !eval.getImprovAction().trim().isEmpty()) {
-                    Map<String, Object> improvementData = new HashMap<>();
-                    improvementData.put("elementNumber", eval.getPoint().getPointNum());
-                    improvementData.put("gapElementDescription", eval.getPoint().getTitle());
-                    improvementData.put("improvementAction", eval.getImprovAction());
-                    improvementActions.add(improvementData);
-                }
-            }
-
-            categoryData.put("improvementActions", improvementActions);
-            responseList.add(categoryData);
-        }
-
-        return ResponseEntity.ok(responseList);
+    Optional<Company> companyOpt = companyRepository.findById(companyId);
+    if (companyOpt.isEmpty()) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Company not found");
     }
 
-    private Map<String, Integer> calculateCategoryScores(Long companyId, Long reportId, Long categoryId) {
+    // Verify the report exists
+    Optional<Report> reportOpt = reportRepository.findById(reportId);
+    if (reportOpt.isEmpty()) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Report not found");
+    }
+
+    List<Category> categories = categoryRepository.findAll();
+    if (categories.isEmpty()) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No categories found");
+    }
+
+    List<Map<String, Object>> responseList = new ArrayList<>();
+
+    for (Category category : categories) {
+        Map<String, Integer> scores = calculateCategoryScores(companyId, reportId, category.getId());
+
+        int totalScore = scores.getOrDefault("total", 0);
+        totalScore = Math.min(totalScore, 50);
+
+        Map<String, Object> categoryData = new HashMap<>();
+        categoryData.put("categoryName", category.getCategoryName());
+        categoryData.put("scores", scores);
+        categoryData.put("totalScore", totalScore);
+
+        List<Map<String, Object>> improvementActions = new ArrayList<>();
         List<PointCategoryReport> evaluations = pcrRepository.findByCompanyIdAndReportIdAndCategoryId(companyId,
-                reportId, categoryId);
-
-        Map<String, Integer> scores = new HashMap<>();
-        scores.put("exceptional", 0);
-        scores.put("good", 0);
-        scores.put("basic", 0);
-        scores.put("needsImprovement", 0);
-        scores.put("unsatisfactory", 0);
-
-        int totalScore = 0;
+                reportId, category.getId());
 
         for (PointCategoryReport eval : evaluations) {
-            int score = eval.getScore();
-            totalScore += score; // ✅ Accumulate the actual score (without double counting)
-
-            if (score == 5) {
-                scores.put("exceptional", scores.get("exceptional") + 5); // ✅ Add actual score value
-            } else if (score == 4) {
-                scores.put("good", scores.get("good") + 4);
-            } else if (score == 3) {
-                scores.put("basic", scores.get("basic") + 3);
-            } else if (score == 2) {
-                scores.put("needsImprovement", scores.get("needsImprovement") + 2);
-            } else if (score == 1) {
-                scores.put("unsatisfactory", scores.get("unsatisfactory") + 1);
+            if (eval.getImprovAction() != null && !eval.getImprovAction().trim().isEmpty()) {
+                Map<String, Object> improvementData = new HashMap<>();
+                improvementData.put("elementNumber", eval.getPoint().getPointNum());
+                improvementData.put("gapElementDescription", eval.getPoint().getTitle());
+                improvementData.put("improvementAction", eval.getImprovAction());
+                improvementActions.add(improvementData);
             }
         }
 
-        // ✅ Ensure the total score is correctly capped at 50
-        scores.put("total", Math.min(totalScore, 50)); // ✅ Avoid exceeding 50
-
-        return scores;
+        categoryData.put("improvementActions", improvementActions);
+        responseList.add(categoryData);
     }
+
+    return ResponseEntity.ok(responseList);
+}
+
+private Map<String, Integer> calculateCategoryScores(Long companyId, Long reportId, Long categoryId) {
+    List<PointCategoryReport> evaluations = pcrRepository.findByCompanyIdAndReportIdAndCategoryId(companyId,
+            reportId, categoryId);
+
+    Map<String, Integer> scores = new HashMap<>();
+    scores.put("exceptional", 0);
+    scores.put("good", 0);
+    scores.put("basic", 0);
+    scores.put("needsImprovement", 0);
+    scores.put("unsatisfactory", 0);
+
+    // Also add count fields
+    scores.put("exceptionalCount", 0);
+    scores.put("goodCount", 0);
+    scores.put("basicCount", 0);
+    scores.put("needsImprovementCount", 0);
+    scores.put("unsatisfactoryCount", 0);
+
+    int totalScore = 0;
+
+    for (PointCategoryReport eval : evaluations) {
+        int score = eval.getScore();
+        totalScore += score;
+
+        if (score == 5) {
+            scores.put("exceptional", scores.get("exceptional") + 5);
+            scores.put("exceptionalCount", scores.get("exceptionalCount") + 1);
+        } else if (score == 4) {
+            scores.put("good", scores.get("good") + 4);
+            scores.put("goodCount", scores.get("goodCount") + 1);
+        } else if (score == 3) {
+            scores.put("basic", scores.get("basic") + 3);
+            scores.put("basicCount", scores.get("basicCount") + 1);
+        } else if (score == 2) {
+            scores.put("needsImprovement", scores.get("needsImprovement") + 2);
+            scores.put("needsImprovementCount", scores.get("needsImprovementCount") + 1);
+        } else if (score == 1) {
+            scores.put("unsatisfactory", scores.get("unsatisfactory") + 1);
+            scores.put("unsatisfactoryCount", scores.get("unsatisfactoryCount") + 1);
+        }
+    }
+
+    scores.put("total", Math.min(totalScore, 50));
+
+    return scores;
+}
 
 }

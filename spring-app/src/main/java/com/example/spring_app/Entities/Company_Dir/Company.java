@@ -155,6 +155,4 @@ public class Company {
     public void setHasSummary(boolean hasSummary) {
         this.hasSummary = hasSummary;
     }
-
-    
 }
