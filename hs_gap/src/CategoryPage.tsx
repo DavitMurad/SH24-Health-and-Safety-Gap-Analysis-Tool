@@ -339,7 +339,9 @@ const CategoryPage: React.FC = () => {
 
           if (categoryMatch) {
             setCategoryData(categoryMatch);
-            setSelectedCategory(normalizeCategoryName(categoryMatch.categoryName));
+            setSelectedCategory(
+              normalizeCategoryName(categoryMatch.categoryName)
+            );
           } else if (data.length > 0) {
             setCategoryData(data[0]);
             setSelectedCategory(normalizeCategoryName(data[0].categoryName));
@@ -390,11 +392,11 @@ const CategoryPage: React.FC = () => {
               {user?.username || "Guest"}
             </button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">
-                Home Page
-              </Link>
               <Link className="dropdown-item" to="/DashboardPage">
                 Dashboard
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
               </Link>
               <button className="dropdown-item" onClick={handleLogout}>
                 Logout
@@ -404,10 +406,20 @@ const CategoryPage: React.FC = () => {
         </div>
       </div>
 
-      <div>
+      <div className="category-name-container">
         <a className="back-arrow" href="/DashboardPage">
-          <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="black" className="bi bi-arrow-left" viewBox="0 0 16 16">
-            <path fillRule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8" />
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="50"
+            height="50"
+            fill="black"
+            className="bi bi-arrow-left"
+            viewBox="0 0 16 16"
+          >
+            <path
+              fillRule="evenodd"
+              d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"
+            />
           </svg>
         </a>
         <div className="category-name">{categoryData?.categoryName}</div>
@@ -422,7 +434,9 @@ const CategoryPage: React.FC = () => {
               return (
                 <li
                   key={index}
-                  className={`client-category-item ${selectedCategory === categorySlug ? 'selected' : ''}`}
+                  className={`client-category-item ${
+                    selectedCategory === categorySlug ? "selected" : ""
+                  }`}
                   onClick={() => handleCategorySelect(cat)}
                 >
                   {cat.categoryName}
@@ -433,7 +447,29 @@ const CategoryPage: React.FC = () => {
         </div>
 
         <div className="client-categories-right">
-          <h2 className="client-category-right-header">Evaluation: {categoryData?.categoryName || "Unknown Category"}</h2>
+          <h2 className="client-category-right-header">
+            Evaluation: {categoryData?.categoryName || "Unknown Category"}
+          </h2>
+          <div className="client-rating-header">
+            <span className="client-rating-label">Evaluation Point</span>
+            <span className="client-rating-label">
+              Exceptional Compliance (Score 5)
+            </span>
+            <span className="client-rating-label">
+              Good Compliance (Score 4)
+            </span>
+            <span className="client-rating-label">
+              Basic Compliance (Score 3)
+            </span>
+            <span className="client-rating-label">
+              Needs Improvement (Score 2)
+            </span>
+            <span className="client-rating-label">
+              Unsatisfactory (Score 1)
+            </span>
+            <span className="client-rating-label">View Evidence</span>
+            <span className="client-rating-label">View Improvement Action</span>
+          </div>
 
           {/* Render Evaluation Points */}
           {categoryData?.points.map((point, index) => (
@@ -441,19 +477,19 @@ const CategoryPage: React.FC = () => {
               <div className="client-rating-description">{point.title}</div>
 
               <div className="client-rating-cell exceptional">
-                {point.overallPointScore === 5 ? '5' : ''}
+                {point.overallPointScore === 5 ? "5" : ""}
               </div>
               <div className="client-rating-cell good">
-                {point.overallPointScore === 4 ? '4' : ''}
+                {point.overallPointScore === 4 ? "4" : ""}
               </div>
               <div className="client-rating-cell basic">
-                {point.overallPointScore === 3 ? '3' : ''}
+                {point.overallPointScore === 3 ? "3" : ""}
               </div>
               <div className="client-rating-cell needs-improvement">
-                {point.overallPointScore === 2 ? '2' : ''}
+                {point.overallPointScore === 2 ? "2" : ""}
               </div>
               <div className="client-rating-cell unsatisfactory">
-                {point.overallPointScore === 1 ? '1' : ''}
+                {point.overallPointScore === 1 ? "1" : ""}
               </div>
 
               <div className="client-rating-cell evidence">

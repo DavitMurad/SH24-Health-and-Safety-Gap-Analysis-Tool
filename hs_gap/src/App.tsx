@@ -1,4 +1,5 @@
 import React from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import OverallHomepage from "./OverallHomepage";
 import ApplicationPage from "./ApplicationPage";
 import DashboardPage from "./DashboardPage";
@@ -8,7 +9,6 @@ import CategoryPage from "./CategoryPage";
 import PieChart from "./PieChartTest";
 import DonutChart from "./DonutChart";
 import NightingaleChart from "./NightingaleChart";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import AdminHomepage from "./AdminHomepage";
 import AdminSummaryPage from "./AdminSummaryPage";
 import ImprovementDetailPage from "./ImprovementDetailPage";
@@ -24,6 +24,8 @@ import ClientSummaryPage from "./ClientSummaryPage";
 import CategoryImprovementDetail from "./CategoryImprovementDetail";
 import ApplicationReject from "./ApplicationReject";
 import ViewImprovementAction from "./ViewImprovementAction";
+import ForgotPassword from "./ForgotPassword";
+import ResetPassword from "./ResetPassword";
 
 function AppComponent() {
   return (
@@ -45,12 +47,8 @@ function AppComponent() {
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/password-setup" element={<PasswordSetup />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route
-          path="/admin/applied-companies"
-          element={<AppliedCompaniesPage />}
-        />
+        <Route path="/admin/applied-companies" element={<AppliedCompaniesPage />} />
         <Route path="/PasswordSetup" element={<PasswordSetup />} />
-        {/* <Route path="/AdminCategories" element={<AdminCategories />} /> */}
         <Route path="/AdminCategories/company/:companyName" element={<AdminCategories />} />
         <Route path="/SummaryPage/:year" element={<SummaryPage />} />
         <Route
@@ -60,9 +58,7 @@ function AppComponent() {
         <Route path="/ClientSummaryPage/:companyId/:reportId" element={<ClientSummaryPage />} />
         <Route path="/ClientImprovementDetail/:category" element={<CategoryImprovementDetail />} />
         <Route path="/UserGraphSummary" element={<UserGraphSummary />} />
-
         <Route path="/Loader" element={<UserGraphSummary />} />
-
         <Route path="/admin/rejected-applications" element={<ApplicationReject />} />
         <Route path="/view-improvement-action/:categoryName/:id/:reportId" element={<ViewImprovementAction />} />
       </Routes>

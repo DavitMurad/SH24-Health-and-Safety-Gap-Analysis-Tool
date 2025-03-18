@@ -6,18 +6,20 @@ import "./css/ClientSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
 
 const ClientSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ id: number; username: string; companyId?: number } | null>(
-    () => {
-      const storedUser = sessionStorage.getItem("user");
-      return storedUser ? JSON.parse(storedUser) : null;
-    }
-  );
+  const [user, setUser] = useState<{
+    id: number;
+    username: string;
+    companyId?: number;
+  } | null>(() => {
+    const storedUser = sessionStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
 
   const [evaluationData, setEvaluationData] = useState<
-    { 
-      category: string; 
-      improvementActions?: { title: string; description: string }[]; 
-      totalScore: string; 
+    {
+      category: string;
+      improvementActions?: { title: string; description: string }[];
+      totalScore: string;
     }[]
   >([]);
   const { companyId, reportId } = useParams<{ companyId: string; reportId: string }>();
@@ -90,17 +92,17 @@ const ClientSummaryPage: React.FC = () => {
           console.error(`❌ HTTP error! Status: ${response.status}, Response: ${errorText}`);
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
-  
+
         const data = await response.json();
         console.log("✅ Fetched Evaluation Data:", data);
-  
+
         if (!data || !Array.isArray(data)) {
           console.error("❌ Unexpected data format:", data);
           setError("Invalid response format.");
           setLoading(false);
           return;
         }
-  
+
         // ✅ Extract and format improvement actions & scores
         const mappedData = data.map((category: any) => {
           const improvementActions = category.points
@@ -129,7 +131,7 @@ const ClientSummaryPage: React.FC = () => {
         setLoading(false);
       }
     };
-  
+
     fetchEvaluationData();
   }, [companyId, reportId]);
 
@@ -146,11 +148,19 @@ const ClientSummaryPage: React.FC = () => {
         <Navbar />
         <div className="dropdown-container">
           <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "Guest"}</button>
+            <button className="dropdown-btn">
+              {user?.username || "Guest"}
+            </button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
             </div>
           </div>
         </div>
@@ -159,12 +169,21 @@ const ClientSummaryPage: React.FC = () => {
       {/* Page Header */}
       <div className="summary-container">
         <div className="summary-header">
-          <div className="back-arr" data-testid="back-button" onClick={() => navigate("/DashboardPage")}>
+          <div
+            className="back-arr"
+            data-testid="back-button"
+            onClick={() => navigate("/DashboardPage")}
+          >
             <FaArrowLeft />
           </div>
           <h2>Summary</h2>
           <button className="download-summary">Download Summary</button>
-          <button className="view-graph" onClick={() => navigate("/UserGraphSummary")}>View Graph</button>
+          <button
+            className="view-graph"
+            onClick={() => navigate("/UserGraphSummary")}
+          >
+            View Graph
+          </button>
         </div>
 
         {/* Loading & Error Handling */}
@@ -190,7 +209,9 @@ const ClientSummaryPage: React.FC = () => {
                   <td>
                     {row.improvementActions ? (
                       <Link
-                        to={`/ClientImprovementDetail/${encodeURIComponent(row.category.replace(/&/g, "and"))}`}
+                        to={`/ClientImprovementDetail/${encodeURIComponent(
+                          row.category.replace(/&/g, "and")
+                        )}`}
                         state={{ improvementActions: row.improvementActions }}
                         className="view-link"
                       >

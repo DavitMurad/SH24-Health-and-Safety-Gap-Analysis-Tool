@@ -82,9 +82,11 @@ const ViewImprovementAction: React.FC = () => {
           id: item.id,
           category: item.category,
           point: item.point,
-          actionDescription: item.actionDescription || "No improvement action recorded",
+          actionDescription:
+            item.actionDescription || "No improvement action recorded",
           elementNumber: item.point?.pointNum || "N/A",
-          gapElementDescription: item.point?.title || "No description available",
+          gapElementDescription:
+            item.point?.title || "No description available",
         }));
 
         setImprovementActions(mappedData);
@@ -102,6 +104,11 @@ const ViewImprovementAction: React.FC = () => {
 
   if (loading) return <div className="loading">Loading...</div>;
   if (error) return <div className="error">{error}</div>;
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    navigate("/login");
+  };
 
   return (
     <>
@@ -137,7 +144,9 @@ const ViewImprovementAction: React.FC = () => {
               improvementActions.map((action) => (
                 <tr key={action.id}>
                   <td>{action.elementNumber || "N/A"}</td>
-                  <td>{action.gapElementDescription || "No description available"}</td>
+                  <td>
+                    {action.gapElementDescription || "No description available"}
+                  </td>
                   <td className="action-cell">
                     <pre 
                       className="action-content"
@@ -147,14 +156,18 @@ const ViewImprovementAction: React.FC = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={3} style={{ textAlign: "center" }}>No improvement actions found.</td>
+                <td colSpan={3} style={{ textAlign: "center" }}>
+                  No improvement actions found.
+                </td>
               </tr>
             )}
           </tbody>
         </table>
 
         <div className="button-container">
-          <button className="button back-btn" onClick={() => navigate(-1)}>Back</button>
+          <button className="button back-btn" onClick={() => navigate(-1)}>
+            Back
+          </button>
         </div>
       </div>
 

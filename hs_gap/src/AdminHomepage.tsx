@@ -12,7 +12,7 @@ interface Company {
   name: string;
   addedDate: string;
   hasSummary: boolean;
-  reportId: number | null
+  reportId: number | null;
 }
 
 interface Report {
@@ -38,11 +38,15 @@ const AdminHomepage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [listVisible, setListVisible] = useState(false);
   const navigate = useNavigate();
-  const gapAnalysisCompanies = companies.filter((company) => !company.hasSummary);
+  const gapAnalysisCompanies = companies.filter(
+    (company) => !company.hasSummary
+  );
 
   const popupRef = useRef<HTMLDivElement>(null);
-  const [companyReport, setCompanyReport] = useState<CompanyReport | null>(null);
-  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null); 
+  const [companyReport, setCompanyReport] = useState<CompanyReport | null>(
+    null
+  );
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
 
   const { companyName } = useParams();
   const location = useLocation();
@@ -108,6 +112,8 @@ const AdminHomepage: React.FC = () => {
     fetchCompanies();
   }, []);
 
+    fetchCompanies();
+  }, []);
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
@@ -174,37 +180,46 @@ const AdminHomepage: React.FC = () => {
     setListVisible(false);
   };
 
-  const createOrFetchCompanyReport = async (company: Company): Promise<CompanyReport | null> => {
+  const createOrFetchCompanyReport = async (
+    company: Company
+  ): Promise<CompanyReport | null> => {
     const token = sessionStorage.getItem("token");
-  
+
     if (!token) {
       console.error("❌ No token found in session storage");
       return null;
     }
-  
+
     try {
       let companyId = company.id;
-  
-      console.log(`📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`);
-  
-      const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ cid: companyId, user: user?.id }),
-      });
-  
+
+      console.log(
+        `📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`
+      );
+
+      const response = await fetch(
+        "http://localhost:8080/api/companyreports/newReport",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ cid: companyId, user: user?.id }),
+        }
+      );
+
       console.log("🔄 API Response Status:", response.status);
-  
+
       if (!response.ok) {
         const errorText = await response.text(); // Read response error message
-        console.error(`❌ Failed to create report: ${response.status} - ${errorText}`);
+        console.error(
+          `❌ Failed to create report: ${response.status} - ${errorText}`
+        );
         alert(`Failed to create report: ${errorText}`);
         return null;
       }
-  
+
       const companyReport = await response.json();
       console.log("✅ Successfully created report:", companyReport);
       return companyReport;
@@ -217,7 +232,7 @@ const AdminHomepage: React.FC = () => {
   
   const handleCompanySelect = async (company: Company) => {
     setShowPopup(false);
-    
+
     try {
       const cr = await createOrFetchCompanyReport(company); 
 
@@ -339,8 +354,8 @@ const AdminHomepage: React.FC = () => {
             <button className="dropdown-item" onClick={handleShowAllCompanies}>
               All Companies
             </button>
-            <Link className="dropdown-item" to="/settings">
-              Settings
+            <Link className="dropdown-item" to="/OverallHomepage">
+              Home Page
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
