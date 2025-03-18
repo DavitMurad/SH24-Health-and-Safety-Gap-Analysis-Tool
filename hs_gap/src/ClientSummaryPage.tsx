@@ -4,7 +4,7 @@ import Navbar from "./Component/Navbar";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/ClientSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const ClientSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{ id: number; username: string; companyId?: number } | null>(
@@ -70,7 +70,7 @@ const ClientSummaryPage: React.FC = () => {
       const token = sessionStorage.getItem("token");
   
       try {
-        const response = await fetch(buildApiUrl(API_ENDPOINTS.UNIFIEDCATDETAILS), {
+        const response = await fetch(`${API_BASE_URL}/api/unified/categories-with-details/${user.companyId}`, {
           method: "GET",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         });

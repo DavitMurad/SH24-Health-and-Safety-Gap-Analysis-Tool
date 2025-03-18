@@ -141,7 +141,7 @@ import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import "./css/CategoryPage.css";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface User {
   companyId: number;
@@ -190,7 +190,7 @@ const CategoryPage: React.FC = () => {
 
       try {
         const response = await fetch(
-          buildApiUrl(API_ENDPOINTS.UNIFIEDCATDETAILS),
+          `${API_BASE_URL}/api/unified/categories-with-details/${user.companyId}`,
           {
             method: "GET",
             headers: {

@@ -95,7 +95,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import "./css/ViewEvidence.css";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface EvidenceFile {
   evidenceId: number;
@@ -139,7 +139,7 @@ const ViewEvidence: React.FC = () => {
   try {
     const token = sessionStorage.getItem("token");
     const response = await fetch(
-      buildApiUrl(API_ENDPOINTS.EVIDENCEEVAL),
+      `${API_BASE_URL}/api/evidence/point/${user.companyId}/${evaluationPointId}`,
       {
         method: "GET",
         headers: {
@@ -200,7 +200,7 @@ const handleFileDownload = (fileUrl: string) => {
   }
 
   // Correct API call to your backend download endpoint
-  const downloadUrl = buildApiUrl(API_ENDPOINTS.EVIDENCEDOWNLOAD);
+  const downloadUrl = `${API_BASE_URL}/api/evidence/download/${fileName}`;
 
   console.log("📥 Downloading file from:", downloadUrl);
 

@@ -2,7 +2,7 @@ import React from "react";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import "./css/VerifyEmail.css";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 
 const VerifyEmail: React.FC = () => {
@@ -23,7 +23,7 @@ const VerifyEmail: React.FC = () => {
 
       try {
         const response = await fetch(
-          buildApiUrl(API_ENDPOINTS.VERIFYEMAIL),
+          `${API_BASE_URL}/api/client/verify-email?token=${token}`,
           { method: "GET" }
         );
 

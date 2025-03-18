@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/AppliedCompanies.css";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 // Define the Client interface
 interface Client {
@@ -88,7 +88,7 @@ const AppliedCompaniesPage: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        buildApiUrl(API_ENDPOINTS.CLIENTAPPROVE),
+        `${API_BASE_URL}/api/client/approve/${clientId}`,
         {
           method: "POST",
           headers: {
@@ -124,7 +124,7 @@ const AppliedCompaniesPage: React.FC = () => {
     if (!token) return;
     try {
       const response = await fetch(
-        buildApiUrl(API_ENDPOINTS.CLIENTREJECT),
+        `${API_BASE_URL}/api/client/reject/${clientId}`,
         {
           method: "POST",
           headers: {

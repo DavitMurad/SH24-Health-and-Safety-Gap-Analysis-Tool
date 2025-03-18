@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import "./css/AdminHomepage.css";
 import { StringLiteral } from "typescript";
 import { setComponentTypeToKeyInfo } from "echarts/types/src/util/model.js";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Company {
   id: number;
@@ -73,7 +73,7 @@ useEffect(() => {
       // 🔹 Fetch `reportId` for each company
       const updatedCompanies = await Promise.all(
         companiesData.map(async (company) => {
-          const reportUrl = buildApiUrl(API_ENDPOINTS.REPORT);
+          const reportUrl = `${API_BASE_URL}/api/companyreports/company/${company.id}/reportId`;
           console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
   
           try {

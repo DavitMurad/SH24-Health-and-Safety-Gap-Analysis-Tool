@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/ApplicationReject.css";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 // Define the Client interface with an optional rejectedAt field for the 30-day grace period
 interface Client {
@@ -98,7 +98,7 @@ const ApplicationReject: React.FC = () => {
     }
     try {
       const response = await fetch(
-        buildApiUrl(API_ENDPOINTS.CLIENTREINSTATE),
+       `${API_BASE_URL}/api/client/reinstate/${clientId}`,
         {
           method: "POST",
           headers: {
@@ -141,7 +141,7 @@ const ApplicationReject: React.FC = () => {
     }
     try {
       const response = await fetch(
-        buildApiUrl(API_ENDPOINTS.CLIENTPERMREJECT),
+       `${API_BASE_URL}/api/client/permanent-reject/${clientId}`,
         {
           method: "DELETE",
           headers: {

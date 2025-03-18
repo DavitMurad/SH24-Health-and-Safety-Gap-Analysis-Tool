@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface ImprovementAction {
   id: number;
@@ -45,7 +45,7 @@ const ViewImprovementAction: React.FC = () => {
 
         const token = sessionStorage.getItem("token");
         const response = await fetch(
-          buildApiUrl(API_ENDPOINTS.IMPROVEMENTACTION),
+          `${API_BASE_URL}/api/improvement/point/${user.companyId}/${evaluationPointId}`,
           {
             method: "GET",
             headers: {

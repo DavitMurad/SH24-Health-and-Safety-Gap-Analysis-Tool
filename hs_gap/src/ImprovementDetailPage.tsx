@@ -4,7 +4,7 @@ import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
 // import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 const ImprovementDetailPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; email: string } | null>(null);
@@ -52,7 +52,7 @@ const ImprovementDetailPage: React.FC = () => {
 
 
 
-      const url = buildApiUrl(API_ENDPOINTS.IMPROVEMENTPOINT);
+      const url = `${API_BASE_URL}/api/improvement/point/${companyId}/${selectedPointId}`;
       console.log(`📡 Fetching improvement actions from: ${url}`);
 
       try {

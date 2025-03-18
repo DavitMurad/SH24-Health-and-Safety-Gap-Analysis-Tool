@@ -5,7 +5,7 @@ import Navbar from "./Component/Navbar";
 import "./css/AdminCategories.css";
 import CategoryList from "./Component/CategoryList";
 import EvaluationTable from "./Component/EvaluationTable";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Company {
   name: string;
@@ -120,7 +120,7 @@ const AdminCategories: React.FC = () => {
     if (!token || !category?.id || !user?.id) return;
 
     setIsLoading(true);
-    const url = buildApiUrl(API_ENDPOINTS.SCORES);
+    const url = `${API_BASE_URL}/api/point/${user.id}/${companyId}/${reportId}/${category.id}/scores`;
 
     console.log("🔹 Fetching scores from:", url);
 
@@ -216,7 +216,7 @@ const AdminCategories: React.FC = () => {
       JSON.stringify(convertedScores, null, 2)
     );
 
-    const url = buildApiUrl(API_ENDPOINTS.SUBMIT);
+    const url = `${API_BASE_URL}/api/point/${user?.id}/${companyId}/${reportId}/${category.id}/submit`;
 
     try {
       const response = await fetch(url, {
