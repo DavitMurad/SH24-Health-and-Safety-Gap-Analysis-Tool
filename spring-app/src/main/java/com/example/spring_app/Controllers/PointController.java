@@ -479,7 +479,7 @@ public class PointController {
         // ✅ Set `hasSummary` to true
         if (!company.getHasSummary()) {
             System.out.println("🔹 Updating hasSummary to true for Company ID: " + companyId);
-            // company.setHasSummary(true);
+            company.setHasSummary(true);
             companyRepository.save(company);
         }
     

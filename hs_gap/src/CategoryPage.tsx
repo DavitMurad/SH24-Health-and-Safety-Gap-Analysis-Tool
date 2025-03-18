@@ -227,7 +227,6 @@
 
 // export default CategoryPage;
 
-
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
@@ -268,6 +267,7 @@ const CategoryPage: React.FC = () => {
     return storedUser ? JSON.parse(storedUser) : null;
   });
 
+  // Fetch latest report ID first
   useEffect(() => {
     if (!user?.companyId) {
       setError("❌ No Company ID found. Please log in.");
@@ -304,6 +304,7 @@ const CategoryPage: React.FC = () => {
     fetchLatestReportId();
   }, [user, navigate]);
 
+  // Then fetch category data with the report ID
   useEffect(() => {
     if (!user?.companyId || !reportId) return;
 
@@ -363,7 +364,7 @@ const CategoryPage: React.FC = () => {
     fetchCategoryData();
   }, [slug, user, reportId]);
 
-  // Function to handle logout ✅
+  // Function to handle logout
   const handleLogout = () => {
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
@@ -438,25 +439,49 @@ const CategoryPage: React.FC = () => {
           {categoryData?.points.map((point, index) => (
             <div key={index} className="client-rating-row">
               <div className="client-rating-description">{point.title}</div>
-              <div className="client-rating-cell">{point.overallPointScore}</div>
+
+              <div className="client-rating-cell exceptional">
+                {point.overallPointScore === 5 ? '5' : ''}
+              </div>
+              <div className="client-rating-cell good">
+                {point.overallPointScore === 4 ? '4' : ''}
+              </div>
+              <div className="client-rating-cell basic">
+                {point.overallPointScore === 3 ? '3' : ''}
+              </div>
+              <div className="client-rating-cell needs-improvement">
+                {point.overallPointScore === 2 ? '2' : ''}
+              </div>
+              <div className="client-rating-cell unsatisfactory">
+                {point.overallPointScore === 1 ? '1' : ''}
+              </div>
+
               <div className="client-rating-cell evidence">
                 {point.evidence.length > 0 ? (
-                  <Link to={`/view-evidence/${selectedCategory}/${point.pointId}/${reportId}`} className="btn evidence-btn">
+                  <Link 
+                    to={`/view-evidence/${selectedCategory}/${point.pointId}/${reportId}`} 
+                    className="btn evidence-btn"
+                    state={{ reportId }}
+                  >
                     View
                   </Link>
-                ) : "N/A"}
+                ) : (
+                  "N/A"
+                )}
               </div>
+
               <div className="client-rating-cell summary">
                 {point.improvementActions.length > 0 ? (
-                 <Link 
-                 to={`/view-improvement-action/${selectedCategory}/${point.pointId}/${reportId}`} 
-                 className="btn improvement-btn"
-                 state={{ reportId }} // ✅ Pass reportId in state
-               >
-                 View
-               </Link>
-               
-                ) : "N/A"}
+                  <Link 
+                    to={`/view-improvement-action/${selectedCategory}/${point.pointId}/${reportId}`} 
+                    className="btn improvement-btn"
+                    state={{ reportId }}
+                  >
+                    View
+                  </Link>
+                ) : (
+                  "N/A"
+                )}
               </div>
             </div>
           ))}
@@ -466,6 +491,8 @@ const CategoryPage: React.FC = () => {
   );
 };
 
-const normalizeCategoryName = (name: string) => name.replace(/\s+/g, "-").toLowerCase();
+// Normalize category names for URL slugs
+const normalizeCategoryName = (name: string) =>
+  name.replace(/\s+/g, "-").toLowerCase();
 
 export default CategoryPage;

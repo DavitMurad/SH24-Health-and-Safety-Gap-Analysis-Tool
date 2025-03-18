@@ -174,56 +174,71 @@ public class EvaluationController {
         return ResponseEntity.ok(evidenceList);
     }
 
-    // ✅ Submit evidence for a specific report
     @PostMapping("/submit")
     public ResponseEntity<?> submitEvidence(
             @RequestParam("companyId") Long companyId,
             @RequestParam("categoryId") Long categoryId,
             @RequestParam("pointId") Long pointId,
-            @RequestParam("reportId") Long reportId, // ✅ Now properly setting report
+            @RequestParam("reportId") Long reportId,
             @RequestParam("adminComment") String adminComment,
             @RequestParam(value = "file", required = false) MultipartFile file) {
-
+    
         try {
-            // ✅ Fetch entities using their IDs
+            // Fetch entities using their IDs
             Company company = companyRepository.findById(companyId)
                     .orElseThrow(() -> new IllegalArgumentException("Company not found with ID: " + companyId));
-
+    
             Category category = categoryRepository.findById(categoryId)
                     .orElseThrow(() -> new IllegalArgumentException("Category not found with ID: " + categoryId));
-
+    
             Point point = pointRepository.findById(pointId)
                     .orElseThrow(() -> new IllegalArgumentException("Point not found with ID: " + pointId));
-
+    
             Report report = (Report) reportRepository.findById(reportId)
                     .orElseThrow(() -> new IllegalArgumentException("Report not found with ID: " + reportId));
-
+    
             EvidenceBy evidence = new EvidenceBy();
             evidence.setCompany(company);
             evidence.setCategory(category);
             evidence.setPoint(point);
             evidence.setReport(report);
             evidence.setAdminComment(adminComment);
-
-            String filePath = null;
+    
             if (file != null && !file.isEmpty()) {
                 Path uploadPath = Paths.get(UPLOAD_DIR);
                 if (!Files.exists(uploadPath)) {
                     Files.createDirectories(uploadPath);
                 }
-
+    
                 String filename = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
                 Path fileLocation = uploadPath.resolve(filename);
                 Files.copy(file.getInputStream(), fileLocation, StandardCopyOption.REPLACE_EXISTING);
-
-                filePath = UPLOAD_DIR + filename;
+    
+                String filePath = UPLOAD_DIR + filename;
+                
+                // Set the file URL on the evidence object
+                evidence.setEvidenceFileUrl(filePath);
+                
+                // Log file information for debugging
+                System.out.println("✅ File saved to: " + filePath);
+                System.out.println("✅ Original filename: " + file.getOriginalFilename());
+                System.out.println("✅ Generated filename: " + filename);
+            } else {
+                System.out.println("ℹ️ No file was uploaded");
             }
-
-            evidenceByRepository.save(evidence);
+    
+            // Save and log the evidence object
+            EvidenceBy savedEvidence = evidenceByRepository.save(evidence);
+            System.out.println("✅ Evidence saved with ID: " + savedEvidence.getId());
+            
+            // Log what was actually saved to the database
+            System.out.println("✅ Evidence file URL saved: " + savedEvidence.getEvidenceFileUrl());
+    
             return ResponseEntity.status(HttpStatus.CREATED).body("✅ Evidence submitted successfully!");
-
+    
         } catch (Exception e) {
             System.err.println("❌ Error submitting evidence: " + e.getMessage());
+            e.printStackTrace();  // Add this to see the full stack trace in logs
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error: " + e.getMessage());
         }
     }

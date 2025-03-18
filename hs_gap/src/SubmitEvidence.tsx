@@ -37,10 +37,10 @@ const SubmitEvidence: React.FC = () => {
                 console.warn("⚠️ Missing required data for fetching evidence.");
                 return;
             }
-
+        
             const url = `http://localhost:8080/api/evidence/point/${companyId}/${pointId}/${reportId}`;
             console.log(`📡 Fetching latest evidence from: ${url}`);
-
+        
             try {
                 const response = await fetch(url, {
                     method: "GET",
@@ -49,25 +49,40 @@ const SubmitEvidence: React.FC = () => {
                         "Content-Type": "application/json" 
                     },
                 });
-
+        
                 if (response.status === 404) {
                     console.warn("⚠️ No previous evidence found.");
                     setExistingFile(null); 
                     return;
                 }
-
+        
                 if (!response.ok) {
                     console.error(`❌ HTTP error ${response.status}:`, await response.text());
                     return;
                 }
-
+        
                 const data = await response.json();
                 console.log("✅ Evidence found:", data);
-
+                
+                // Add detailed logging of the evidence object structure
                 if (Array.isArray(data) && data.length > 0) {
                     const latestEvidence = data[data.length - 1]; // Get most recent evidence
+                    console.log("🔍 Latest evidence object keys:", Object.keys(latestEvidence));
+                    console.log("🔍 Latest evidence object values:", latestEvidence);
+                    
                     setAdminComment(latestEvidence.adminComment || "");
-                    setExistingFile(latestEvidence.evidenceFileUrl || null);
+                    
+                    // Check what property contains the file URL
+                    if (latestEvidence.evidenceFileUrl) {
+                        console.log("✅ Found evidenceFileUrl:", latestEvidence.evidenceFileUrl);
+                        setExistingFile(latestEvidence.evidenceFileUrl);
+                    } else if (latestEvidence.filePath) {
+                        console.log("✅ Found filePath instead:", latestEvidence.filePath);
+                        setExistingFile(latestEvidence.filePath);
+                    } else {
+                        console.warn("⚠️ No file URL found in evidence object");
+                        setExistingFile(null);
+                    }
                 } else {
                     console.warn("⚠️ Evidence array was empty.");
                     setExistingFile(null);
@@ -119,7 +134,7 @@ const SubmitEvidence: React.FC = () => {
         console.log("✅ companyId:", companyId);
         console.log("✅ categoryId:", categoryId);
         console.log("✅ pointId:", pointId);
-        console.log("✅ reportId:", reportId); // ✅ Include reportId
+        console.log("✅ reportId:", reportId);
         console.log("✅ adminComment:", adminComment);
         console.log("✅ selectedFile:", selectedFile ? selectedFile.name : "No file selected");
 

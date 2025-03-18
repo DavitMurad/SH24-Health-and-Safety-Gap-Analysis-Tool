@@ -31,9 +31,6 @@ const AdminHomepage: React.FC = () => {
   const [companies, setCompanies] = useState<Company[]>([]);
   const [filteredData, setFilteredData] = useState<Company[]>([]);
   const [user, setUser] = useState<{ id:number; username: string; role: string } | null>(null);
-  // const [user, setUser] = useState<{ username: string; role: string } | null>(
-  //   null
-  // );
   const [showPopup, setShowPopup] = useState(false);
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
@@ -47,69 +44,69 @@ const AdminHomepage: React.FC = () => {
   const [companyReport, setCompanyReport] = useState<CompanyReport | null>(null);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null); 
 
-const { companyName } = useParams();
-const location = useLocation();
-const { companyId, reportId } = location.state || {};
-useEffect(() => {
-  const fetchCompanies = async () => {
-    setLoading(true);
-    const token = sessionStorage.getItem("token");
+  const { companyName } = useParams();
+  const location = useLocation();
+  const { companyId, reportId } = location.state || {};
   
-    console.log("🔹 Fetching companies with token:", token);
-  
-    try {
-      const response = await fetch("http://localhost:8080/api/companies", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-  
-      if (!response.ok) {
-        console.error(`❌ Error fetching companies: ${response.status}`);
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-  
-      const companiesData: Company[] = await response.json();
-  
-      // 🔹 Fetch `reportId` for each company
-      const updatedCompanies = await Promise.all(
-        companiesData.map(async (company) => {
-          const reportUrl = `http://localhost:8080/api/companyreports/company/${company.id}/reportId`;
-          console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
-  
-          try {
-            const reportResponse = await fetch(reportUrl, {
-              headers: { Authorization: `Bearer ${token}` },
-            });
-  
-            console.log(`📌 Response status for ${company.id}:`, reportResponse.status);
-  
-            if (!reportResponse.ok) {
-              throw new Error(`Report not found for company ID ${company.id}`);
+  useEffect(() => {
+    const fetchCompanies = async () => {
+      setLoading(true);
+      const token = sessionStorage.getItem("token");
+    
+      console.log("🔹 Fetching companies with token:", token);
+    
+      try {
+        const response = await fetch("http://localhost:8080/api/companies", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+    
+        if (!response.ok) {
+          console.error(`❌ Error fetching companies: ${response.status}`);
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+    
+        const companiesData: Company[] = await response.json();
+    
+        // 🔹 Fetch `reportId` for each company
+        const updatedCompanies = await Promise.all(
+          companiesData.map(async (company) => {
+            const reportUrl = `http://localhost:8080/api/companyreports/company/${company.id}/reportId`;
+            console.log(`📡 Fetching report ID for company ID ${company.id} → ${reportUrl}`);
+    
+            try {
+              const reportResponse = await fetch(reportUrl, {
+                headers: { Authorization: `Bearer ${token}` },
+              });
+    
+              console.log(`📌 Response status for ${company.id}:`, reportResponse.status);
+    
+              if (!reportResponse.ok) {
+                throw new Error(`Report not found for company ID ${company.id}`);
+              }
+    
+              const { reportId } = await reportResponse.json();
+              console.log(`✅ Report ID for company ${company.name}:`, reportId);
+    
+              return { ...company, reportId };
+            } catch (error) {
+              console.warn(`⚠️ No report found for company ID ${company.id}, setting reportId to null`);
+              return { ...company, reportId: null };
             }
-  
-            const { reportId } = await reportResponse.json();
-            console.log(`✅ Report ID for company ${company.name}:`, reportId);
-  
-            return { ...company, reportId };
-          } catch (error) {
-            console.warn(`⚠️ No report found for company ID ${company.id}, setting reportId to null`);
-            return { ...company, reportId: null };
-          }
-        })
-      );
-  
-      console.log("📌 Updated API Response with reportId:", updatedCompanies);
-      setCompanies(updatedCompanies);
-    } catch (err) {
-      setError((err as Error).message);
-      console.error("❌ Failed to fetch companies:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-  
-
-  fetchCompanies();
-}, []);
+          })
+        );
+    
+        console.log("📌 Updated API Response with reportId:", updatedCompanies);
+        setCompanies(updatedCompanies);
+      } catch (err) {
+        setError((err as Error).message);
+        console.error("❌ Failed to fetch companies:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchCompanies();
+  }, []);
 
 
   useEffect(() => {
@@ -177,97 +174,76 @@ useEffect(() => {
     setListVisible(false);
   };
 
-  const createOrFetchCompanyReport = async (company: Company, year?: number): Promise<CompanyReport | null> => {
+  const createOrFetchCompanyReport = async (company: Company): Promise<CompanyReport | null> => {
     const token = sessionStorage.getItem("token");
   
     if (!token) {
-        console.error("❌ No token found in session storage");
-        return null;
+      console.error("❌ No token found in session storage");
+      return null;
     }
   
     try {
-        let companyId = company.id;
+      let companyId = company.id;
   
-        console.log(`📡 Sending request to API with companyId: ${companyId}, userId: ${user?.id}, and year: ${year}`);
+      console.log(`📡 Sending request to API with companyId: ${companyId} and userId: ${user?.id}`);
   
-        const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
-            method: "POST",
-            headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ 
-                cid: companyId, 
-                user: user?.id,
-                year: year || new Date().getFullYear()  // Send year if provided, otherwise use current year
-            }),
-        });
+      const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ cid: companyId, user: user?.id }),
+      });
   
-        console.log("🔄 API Response Status:", response.status);
+      console.log("🔄 API Response Status:", response.status);
   
-        if (!response.ok) {
-            const errorText = await response.text();
-            console.error(`❌ Failed to create report: ${response.status} - ${errorText}`);
-            alert(`Failed to create report: ${errorText}`);
-            return null;
-        }
-  
-        const companyReport = await response.json();
-        console.log("✅ Successfully created report:", companyReport);
-        return companyReport;
-    } catch (error) {
-        console.error("❌ Error creating company report:", error);
-        alert("Something went wrong. Please try again.");
+      if (!response.ok) {
+        const errorText = await response.text(); // Read response error message
+        console.error(`❌ Failed to create report: ${response.status} - ${errorText}`);
+        alert(`Failed to create report: ${errorText}`);
         return null;
+      }
+  
+      const companyReport = await response.json();
+      console.log("✅ Successfully created report:", companyReport);
+      return companyReport;
+    } catch (error) {
+      console.error("❌ Error creating company report:", error);
+      alert("Something went wrong. Please try again.");
+      return null;
     }
-};
+  };
   
   const handleCompanySelect = async (company: Company) => {
     setShowPopup(false);
     
-    // Get current year
-    const currentYear = new Date().getFullYear();
-    
-    // Ask the user for which year they want to create the report
-    const yearOptions = [currentYear, currentYear + 1];  // Current year and next year
-    
-    // You can implement this with a dropdown or another modal
-    // For simplicity, I'll use a prompt
-    const selectedYear = prompt(
-        `Select year for the report:
-         ${yearOptions.join(', ')}`,
-        currentYear.toString()
-    );
-    
-    if (!selectedYear) return;  // User cancelled
-    
     try {
-        const cr = await createOrFetchCompanyReport(company, parseInt(selectedYear)); 
+      const cr = await createOrFetchCompanyReport(company); 
 
-        if (cr) {
-            console.log("✅ Company Report Data:", cr);
-            let companyId = cr.company.id;
-            let reportId = cr.report.id;
+      if (cr) {
+        console.log("✅ Company Report Data:", cr);
+        let companyId = cr.company.id;
+        let reportId = cr.report.id;
 
-            if (!companyId || companyId <= 0) {
-                console.error("❌ Invalid Company ID received:", companyId);
-                return;
-            }
-
-            const encodedCompanyName = encodeURIComponent(company.name);
-            navigate(`/AdminCategories/company/${encodedCompanyName}`, { 
-                state: { companyId, reportId } 
-            });
-        } else {
-            alert("Something went wrong while fetching the report.");
+        if (!companyId || companyId <= 0) {
+          console.error("❌ Invalid Company ID received:", companyId);
+          return;
         }
-    } catch (error) {
-        console.error("Error selecting company:", error);
-        alert("Something went wrong. Please try again.");
-    }
-};
-  
 
+        const encodedCompanyName = encodeURIComponent(company.name);
+        navigate(`/AdminCategories/company/${encodedCompanyName}`, { 
+          state: { companyId, reportId } 
+        });
+      } else {
+        alert("Something went wrong while fetching the report.");
+      }
+    } catch (error) {
+      console.error("Error selecting company:", error);
+      alert("Something went wrong. Please try again.");
+    }
+  };
+  
   const handleOutsideClick = (e: MouseEvent) => {
     if (popupRef.current && !popupRef.current.contains(e.target as Node)) {
       setShowPopup(false);
@@ -283,8 +259,72 @@ useEffect(() => {
     };
   }, [showPopup]);
   
+  // Function to ensure we have a valid report ID before navigation
+  const ensureReportId = async (company: Company): Promise<number | null> => {
+    if (company.reportId) return company.reportId;
+    
+    const token = sessionStorage.getItem("token");
+    if (!token) return null;
+    
+    try {
+      // Try to get the latest report for this company
+      const response = await fetch(
+        `http://localhost:8080/api/companyreports/company/${company.id}/latest-report`,
+        {
+          headers: { Authorization: `Bearer ${token}` }
+        }
+      );
+      
+      if (!response.ok) return null;
+      
+      const data = await response.json();
+      console.log(`✅ Fetched latest report ID for company ${company.name}:`, data.reportId);
+      return data.reportId;
+    } catch (error) {
+      console.error(`❌ Error fetching latest report for company ${company.id}:`, error);
+      return null;
+    }
+  };
 
-
+  // Handle click on company item
+  const handleCompanyClick = async (company: Company, event: React.MouseEvent) => {
+    event.preventDefault(); // Prevent the default Link behavior
+    
+    // Show loading indicator
+    setLoading(true);
+    
+    try {
+      // Try to get a report ID if not already available
+      if (!company.reportId) {
+        console.log(`🔍 No reportId for company ${company.name}, trying to fetch latest report`);
+        const latestReportId = await ensureReportId(company);
+        
+        if (!latestReportId) {
+          alert("No report available for this company. Please create a report first.");
+          setLoading(false);
+          return;
+        }
+        
+        company.reportId = latestReportId;
+      }
+      
+      console.log(`✅ Navigating to company ${company.name} with reportId ${company.reportId}`);
+      
+      // Now navigate with the guaranteed report ID
+      navigate(`/admin/${encodeURIComponent(company.name)}`, {
+        state: {
+          companyId: company.id,
+          reportId: company.reportId,
+          name: company.name,
+        }
+      });
+    } catch (error) {
+      console.error(`❌ Error preparing navigation for company ${company.id}:`, error);
+      alert("Error loading company summary. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <>
@@ -293,7 +333,6 @@ useEffect(() => {
         <Navbar />
         <div className="dropdown">
           <button className="dropdown-btn">
-            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
@@ -323,30 +362,30 @@ useEffect(() => {
           />
         </div>
         <div style={{ position: "relative", display: "inline-block" }}>
-  <button
-    className="btn new-summary"
-    onClick={() => setShowPopup(true)}
-  >
-    New Summary +
-  </button>
-  {gapAnalysisCompanies.length > 0 && (
-    <span
-      style={{
-        position: "absolute",
-        top: "-8px",
-        right: "-8px",
-        backgroundColor: "red",
-        color: "white",
-        borderRadius: "50%",
-        padding: "4px 8px",
-        fontSize: "12px",
-        fontWeight: "bold",
-      }}
-    >
-      {gapAnalysisCompanies.length > 9 ? "9+" : gapAnalysisCompanies.length}
-    </span>
-  )}
-</div>
+          <button
+            className="btn new-summary"
+            onClick={() => setShowPopup(true)}
+          >
+            New Summary +
+          </button>
+          {gapAnalysisCompanies.length > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-8px",
+                right: "-8px",
+                backgroundColor: "red",
+                color: "white",
+                borderRadius: "50%",
+                padding: "4px 8px",
+                fontSize: "12px",
+                fontWeight: "bold",
+              }}
+            >
+              {gapAnalysisCompanies.length > 9 ? "9+" : gapAnalysisCompanies.length}
+            </span>
+          )}
+        </div>
 
         <div style={{ position: "relative", display: "inline-block" }}>
           <Link className="btn new-summary" to="/admin/applied-companies">
@@ -404,26 +443,22 @@ useEffect(() => {
           <p>Error: {error}</p>
         ) : listVisible || allCompaniesView || filteredData.length > 0 ? (
           <>
-           <ul className="company-list">
-  {companies
-    .filter((company) => company.hasSummary) // ✅ Show only companies with summaries
-    .map((company) => (
-      <li key={company.id} className="company-item">
-        <Link
-          to={`/admin/${encodeURIComponent(company.name)}`}
-          state={{
-            companyId: company.id,
-            reportId: company.reportId || null,
-            name: company.name,
-          }}
-          className="company-link"
-        >
-          <span className="company-name">{company.name}</span>
-          <span className="company-date">{company.addedDate}</span>
-        </Link>
-      </li>
-    ))}
-</ul>
+            <ul className="company-list">
+              {companies
+                .filter((company) => company.hasSummary)
+                .map((company) => (
+                  <li key={company.id} className="company-item">
+                    <a
+                      href="#"
+                      onClick={(e) => handleCompanyClick(company, e)}
+                      className="company-link"
+                    >
+                      <span className="company-name">{company.name}</span>
+                      <span className="company-date">{company.addedDate}</span>
+                    </a>
+                  </li>
+                ))}
+            </ul>
 
             {filteredData.length === 0 && query.trim() !== "" && (
               <p>No results found.</p>
