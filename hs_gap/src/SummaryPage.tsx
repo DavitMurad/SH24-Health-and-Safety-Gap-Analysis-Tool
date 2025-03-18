@@ -96,8 +96,8 @@ const SummaryPage: React.FC = () => {
         <div className="dropdown" style={{ marginLeft: "auto" }}>
           <button className="dropdown-btn">{user?.username || "Client"}</button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
+            <Link className="dropdown-item" to="/DashboardPage">
+              Dashboard
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
               Past Summaries

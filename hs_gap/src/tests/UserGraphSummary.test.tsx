@@ -104,8 +104,8 @@ describe("UserGraphSummary Component", () => {
       </MemoryRouter>
     );
 
-    const homeLink = screen.getByRole("link", { name: /Home Page/i });
-    expect(homeLink).toHaveAttribute("href", "/OverallHomepage");
+    const homeLink = screen.getByRole("link", { name: /Dashboard/i });
+    expect(homeLink).toHaveAttribute("href", "/DashboardPage");
 
     const pastSummariesLink = screen.getByRole("link", {
       name: /Past Summaries/i,

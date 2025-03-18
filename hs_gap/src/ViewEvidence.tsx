@@ -121,11 +121,15 @@ const ViewEvidence: React.FC = () => {
   const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
-  const formattedCategoryName = categoryName ? formatCategoryName(decodeURIComponent(categoryName)) : "";
+
+  const formattedCategoryName = categoryName
+    ? formatCategoryName(decodeURIComponent(categoryName))
+    : "";
 
   // Get stored user session
-  const user = sessionStorage.getItem("user") ? JSON.parse(sessionStorage.getItem("user")!) : null;
+  const user = sessionStorage.getItem("user")
+    ? JSON.parse(sessionStorage.getItem("user")!)
+    : null;
 
   useEffect(() => {
     if (!user?.companyId) {
@@ -134,84 +138,92 @@ const ViewEvidence: React.FC = () => {
       return;
     }
 
-  const fetchEvidence = async () => {
-  try {
-    const token = sessionStorage.getItem("token");
-    const response = await fetch(
-      `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+    const fetchEvidence = async () => {
+      try {
+        const token = sessionStorage.getItem("token");
+        const response = await fetch(
+          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data: EvidenceFile[] = await response.json();
+
+        // ✅ Process files safely
+        // In your ViewEvidence component's data processing:
+        const processedData = data.map((item) => {
+          let fileName = "";
+
+          if (item.evidenceFileUrl) {
+            const urlParts = item.evidenceFileUrl.split("/");
+            const filenameFromUrl = urlParts[urlParts.length - 1];
+
+            // Split filename into parts after first underscore (if exists)
+            const splitParts = filenameFromUrl.split("_");
+
+            // Use original filename if no underscore exists
+            fileName =
+              splitParts.length > 1
+                ? splitParts.slice(1).join("_")
+                : filenameFromUrl;
+
+            // Final fallback
+            fileName = fileName || "Unknown file";
+          }
+
+          return { ...item, fileName };
+        });
+
+        setEvidence(processedData);
+        setLoading(false);
+      } catch (error: any) {
+        console.error("❌ Error fetching evidence:", error.message);
+        setError("Failed to fetch evidence.");
+        setLoading(false);
       }
-    );
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data: EvidenceFile[] = await response.json();
-
-    // ✅ Process files safely
-    const processedData = data.map((item) => {
-      let fileName = ""; // Default to null if no file
-
-      if (item.evidenceFileUrl) {
-        const urlParts = item.evidenceFileUrl.split("/");
-        fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
-      }
-
-      return {
-        ...item,
-        fileName: fileName,
-      };
-    });
-
-    setEvidence(processedData);
-    setLoading(false);
-  } catch (error: any) {
-    console.error("❌ Error fetching evidence:", error.message);
-    setError("Failed to fetch evidence.");
-    setLoading(false);
-  }
-};
-
+    };
 
     fetchEvidence();
   }, [evaluationPointId, user, navigate]);
 
   // Handle file download
   // Ensure the correct API call for downloading files
-const handleFileDownload = (fileUrl: string) => {
-  if (!fileUrl) {
-    console.error("❌ No file URL provided.");
-    return;
-  }
+  const handleFileDownload = (fileUrl: string) => {
+    if (!fileUrl) {
+      console.error("❌ No file URL provided.");
+      return;
+    }
 
-  // Extract the file name from the stored file URL
-  const fileName = fileUrl.split("/").pop(); // Get the actual filename
+    // Extract the file name from the stored file URL
+    const fileName = fileUrl.split("/").pop(); // Get the actual filename
 
-  if (!fileName) {
-    console.error("❌ Invalid file URL:", fileUrl);
-    return;
-  }
+    if (!fileName) {
+      console.error("❌ Invalid file URL:", fileUrl);
+      return;
+    }
 
-  // Correct API call to your backend download endpoint
-  const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
+    // Correct API call to your backend download endpoint
+    const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
 
-  console.log("📥 Downloading file from:", downloadUrl);
+    console.log("📥 Downloading file from:", downloadUrl);
 
-  // Create an anchor tag programmatically to trigger the download
-  const link = document.createElement("a");
-  link.href = downloadUrl;
-  link.setAttribute("download", fileName);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
-
+    // Create an anchor tag programmatically to trigger the download
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   if (loading) return <div className="loading">Loading...</div>;
   if (error) return <div className="error">{error}</div>;
@@ -219,7 +231,8 @@ const handleFileDownload = (fileUrl: string) => {
   return (
     <div className="view-evidence-container">
       <h2 className="view-evidence-title">
-        View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
+        View Evidence - {formattedCategoryName} (Evaluation Point{" "}
+        {evaluationPointId})
       </h2>
 
       {/* Back Button */}
@@ -231,35 +244,38 @@ const handleFileDownload = (fileUrl: string) => {
 
       {/* Text Evidence Section */}
       <div className="text-evidence-section">
-  <h3 className="section-header">Text Evidence:</h3>
-  <div className="text-evidence-content">
-    {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
-      <p>{evidence[evidence.length - 1].adminComment}</p>
-    ) : (
-      <p>No text evidence available.</p>
-    )}
-  </div>
-</div>
+        <h3 className="section-header">Text Evidence:</h3>
+        <div className="text-evidence-content">
+          {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
+            <p>{evidence[evidence.length - 1].adminComment}</p>
+          ) : (
+            <p>No text evidence available.</p>
+          )}
+        </div>
+      </div>
 
-<div className="files-section">
-  <h3 className="section-header">Files:</h3>
-  {evidence.some(file => file.fileName) ? (  // ✅ Only show if at least one file exists
-    <div className="files-list">
-      {evidence.map((file, index) =>
-        file.fileName ? ( // ✅ Ensure fileName exists before rendering
-          <div key={file.evidenceId || index} className="file-item">
-            <span className="file-name">{file.fileName}</span>
-            <button onClick={() => handleFileDownload(file.evidenceFileUrl)} className="download-button">
-              Download
-            </button>
+      <div className="files-section">
+        <h3 className="section-header">Files:</h3>
+        {evidence.some((file) => file.fileName) ? ( // ✅ Only show if at least one file exists
+          <div className="files-list">
+            {evidence.map((file, index) =>
+              file.fileName ? ( // ✅ Ensure fileName exists before rendering
+                <div key={file.evidenceId || index} className="file-item">
+                  <span className="file-name">{file.fileName}</span>
+                  <button
+                    onClick={() => handleFileDownload(file.evidenceFileUrl)}
+                    className="download-button"
+                  >
+                    Download
+                  </button>
+                </div>
+              ) : null
+            )}
           </div>
-        ) : null
-      )}
-    </div>
-  ) : (
-    <p>No files available.</p> // ✅ Only show this if no files exist
-  )}
-</div>
+        ) : (
+          <p>No files available.</p> // ✅ Only show this if no files exist
+        )}
+      </div>
     </div>
   );
 };
