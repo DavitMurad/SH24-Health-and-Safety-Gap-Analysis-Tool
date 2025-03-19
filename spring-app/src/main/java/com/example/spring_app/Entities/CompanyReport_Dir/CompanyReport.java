@@ -123,8 +123,5 @@ public class CompanyReport{
     public void setId(CompanyReportKey id) {
         this.id = id;
     }
-
-
-    
     
 }

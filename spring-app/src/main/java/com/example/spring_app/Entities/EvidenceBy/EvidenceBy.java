@@ -1,13 +1,11 @@
 package com.example.spring_app.Entities.EvidenceBy;
 
 import java.time.LocalDateTime;
-import java.util.Optional;
 
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Point_Dir.Point;
-import com.example.spring_app.Entities.Report_Dir.Report;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -47,10 +45,6 @@ public class EvidenceBy {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime submittedAt;
-   
-    @ManyToOne
-    @JoinColumn(name = "report_id", nullable = true)
-    private Report report;
 
     @PrePersist
     protected void onCreate() {
@@ -105,9 +99,4 @@ public class EvidenceBy {
     public Company getCompany() {
         return company;
     }
-
-    public void setCompany(Company company) { this.company = company; }
-    public void setCategory(Category category) { this.category = category; }
-    public void setPoint(Point point) { this.point = point; }
-    public void setReport(Report report) { this.report = report; }
 }

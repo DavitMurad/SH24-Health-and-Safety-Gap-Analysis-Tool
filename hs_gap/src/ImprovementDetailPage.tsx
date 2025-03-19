@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import "./css/ImprovementDetailPage.css";
+// import { FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 
 const ImprovementDetailPage: React.FC = () => {
@@ -15,15 +16,13 @@ const ImprovementDetailPage: React.FC = () => {
   const selectedPointId: string | null = location.state?.ruleId || null;
   const categoryId = location.state?.categoryId || null;
   const clientId = location.state?.clientId || null;
-  const companyId = location.state?.companyId || null;
-  const reportId = location.state?.reportId || null; 
+  const companyId = location.state?.companyId || null; // ✅ ADD THIS!
 
-  // Single state for the existing improvement action text
-  const [existingAction, setExistingAction] = useState<string>("");
-  // State for the new action to be added
+  // States for improvement actions
+  const [improvementActions, setImprovementActions] = useState<{ id: number; action: string }[]>([]);
   const [newImprovementAction, setNewImprovementAction] = useState<string>("");
   const [fetchedCategory, setFetchedCategory] = useState<string>("");
-  const [pointTitle, setPointTitle] = useState<string>("");
+
 
   // Fetch user data
   useEffect(() => {
@@ -35,137 +34,106 @@ const ImprovementDetailPage: React.FC = () => {
     }
   }, [navigate]);
 
+  // Fetch existing improvement actions and category name
   useEffect(() => {
     const fetchImprovementActions = async () => {
       const token = sessionStorage.getItem("token");
-      if (!token || !companyId || !selectedPointId || !reportId) {
+      if (!token || !companyId || !selectedPointId) {  // ✅ Ensure companyId is present
         console.warn("⚠️ Missing required data for fetching improvement actions");
         return;
       }
-  
-      console.log("🔍 Fetching data with:", {
-        companyId,
-        pointId: selectedPointId,
-        reportId
-      });
-  
-      const url = `http://localhost:8080/api/improvement/point/${companyId}/${selectedPointId}/${reportId}`;
-      console.log(`📡 Fetching from URL: ${url}`);
-  
+
+      console.log("🔍 Extracted State Data:");
+      console.log("   - Company ID:", location.state?.companyId);
+      console.log("   - Client ID:", location.state?.clientId);
+      console.log("   - Category ID:", location.state?.categoryId);
+      console.log("   - Point ID:", location.state?.ruleId);
+
+
+
+      const url = `http://localhost:8080/api/improvement/point/${companyId}/${selectedPointId}`;
+      console.log(`📡 Fetching improvement actions from: ${url}`);
+
       try {
         const response = await fetch(url, {
           method: "GET",
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         });
-  
+
         if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`);
+          if (response.status === 403) {
+            console.error("❌ 403 Forbidden: Ensure user is an ADMIN and backend allows access.");
+            throw new Error("Access forbidden. Please check your permissions or try logging in again.");
+          }
+          throw new Error(`Failed to fetch improvement actions: ${response.status}`);
         }
-  
+
         const data = await response.json();
-        console.log("✅ Retrieved data:", data);
-  
+        console.log("✅ Previously submitted improvement actions:", data);
+
         if (Array.isArray(data) && data.length > 0) {
-          // Combine all action descriptions from the history
-          const combinedActionDescription = data
-            .map(item => item.actionDescription || "")
-            .filter(desc => desc.trim() !== "")
-            .join("\n\n");
-  
-          setExistingAction(combinedActionDescription);
-  
-          // Ensure Category always has a value
-          const categoryName =
-            data[0].category?.name || location.state?.categoryName || "Uncategorized";
-          setFetchedCategory(categoryName);
-  
-          // Ensure Point Title always has a value
-          const fetchedPointTitle = data[0].point?.title || location.state?.pointTitle;
-          setPointTitle(fetchedPointTitle);
-  
-          console.log("✅ Category:", categoryName);
-          console.log("✅ Point Title:", fetchedPointTitle);
+          setImprovementActions(data.map((item: any) => ({
+            id: item.id,
+            action: item.actionDescription,
+          })));
+          setFetchedCategory(data[0].categoryName || formattedCategoryName);
         } else {
-          console.log("⚠️ No existing improvement actions found");
-  
-          // If no data is found, still ensure defaults
-          setExistingAction("");
-          setFetchedCategory(location.state?.categoryName || "Uncategorized");
-          setPointTitle(location.state?.pointTitle || `Evaluation Point ${selectedPointId}`);
+          console.warn("⚠️ No previous improvement actions found.");
         }
       } catch (error) {
-        console.error("❌ Error fetching improvement actions:", error);
-  
-        // If an error occurs, set default values to avoid empty fields
-        setFetchedCategory(location.state?.categoryName || "Uncategorized");
-        setPointTitle(location.state?.pointTitle || `Evaluation Point ${selectedPointId}`);
+        console.error("❌ Error fetching improvement actions:", error.message);
       }
     };
-  
+
     fetchImprovementActions();
-  }, [companyId, selectedPointId, reportId]);
-  
-  
+  }, [companyId, selectedPointId]);
+
   // Handle Improvement Action Submission
   const handleSave = async () => {
-    if (!companyId || !selectedPointId || !reportId || !newImprovementAction.trim()) {
-      alert("❌ Please enter an improvement action before saving.");
-      return;
+    if (!companyId || !selectedPointId || !newImprovementAction.trim()) {  // ✅ Ensure companyId is passed!
+        alert("❌ Please enter an improvement action before saving.");
+        return;
     }
   
     const token = sessionStorage.getItem("token");
     if (!token) {
-      alert("❌ No authentication token found. Please log in.");
-      return;
+        alert("❌ No authentication token found. Please log in.");
+        return;
     }
   
-    console.log("🔹 Submitting new action:", {
-      companyId,
-      categoryId,
-      pointId: selectedPointId,
-      reportId,
-      actionDescription: newImprovementAction
+    console.log("🔹 Submitting Improvement Action with:", {
+        clientId, categoryId, companyId, selectedPointId, newImprovementAction
     });
   
     const formData = new FormData();
+    // formData.append("clientId", clientId);
     formData.append("categoryId", categoryId);
-    formData.append("companyId", companyId);
+    formData.append("companyId", companyId);  // ✅ Add Company ID
     formData.append("pointId", selectedPointId);
-    formData.append("reportId", reportId);
     formData.append("actionDescription", newImprovementAction);
   
     try {
-      const response = await fetch("http://localhost:8080/api/improvement/submit", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Accept": "application/json" }, 
-        body: formData,
-      });
+        const response = await fetch("http://localhost:8080/api/improvement/submit", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}`,  "Accept": "application/json" }, 
+            body: formData,
+        });
   
       if (!response.ok) {
         const errorText = await response.text();
         throw new Error(`HTTP error! Status: ${response.status} - ${errorText}`);
       }
   
-      console.log("✅ Submission successful:", await response.text());
+      console.log("✅ Improvement Action submission result:", await response.text());
       alert("✅ Improvement Action submitted successfully!");
-      
-      // Update the UI to show combined action
-      if (existingAction) {
-        setExistingAction(existingAction + "\n\n" + newImprovementAction);
-      } else {
-        setExistingAction(newImprovementAction);
-      }
-      
-      // Clear the input field
-      setNewImprovementAction("");
-      
-      // Navigate back
+      setNewImprovementAction(""); // Clear input field
       navigate(-1);
     } catch (error) {
       console.error("❌ Error submitting improvement action:", error);
       alert(`Failed to submit improvement action. ${error.message}`);
     }
   };
+
 
   return (
     <>
@@ -174,6 +142,7 @@ const ImprovementDetailPage: React.FC = () => {
         <div className="dropdown-container">
           <div className="dropdown">
             <button className="dropdown-btn">
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Admin"}
             </button>
             <div className="dropdown-content">
@@ -201,19 +170,22 @@ const ImprovementDetailPage: React.FC = () => {
           </thead>
           <tbody>
             <tr>
-              <td>{fetchedCategory}</td>
-              <td>{pointTitle}</td>
+              <td>{fetchedCategory || formattedCategoryName}</td>
+              <td>{selectedPointId ? `Evaluation Point ${selectedPointId}` : "Unknown"}</td>
               <td>{selectedPointId}</td>
               <td>
-                {/* Show existing improvement action */}
-                {existingAction && (
-                  <div className="previous-actions">
-                    <pre className="improvement-text">{existingAction}</pre>
-                  </div>
-                )}
-
-                {/* Divider if there's existing content */}
-                {existingAction && <hr className="action-divider" />}
+                {/* Show previously submitted improvement actions */}
+                <div className="previous-actions">
+                  {improvementActions.length > 0 ? (
+                    improvementActions.map((entry, index) => (
+                      <div key={index} className="improvement-text">
+                        {entry.action}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="improvement-text">No previous actions recorded</div>
+                  )}
+                </div>
 
                 {/* Editable Text Area for New Entry */}
                 <textarea
@@ -223,7 +195,7 @@ const ImprovementDetailPage: React.FC = () => {
                   wrap="soft"
                   rows={5}
                   cols={50}
-                  placeholder="Enter a new improvement action to append to the existing one..."
+                  placeholder="Enter a new improvement action..."
                 />
               </td>
             </tr>
@@ -235,29 +207,6 @@ const ImprovementDetailPage: React.FC = () => {
           <button className="button back-btn" onClick={() => navigate(-1)}>Back</button>
         </div>
       </div>
-
-      <style>
-        {`
-          .previous-actions {
-            background-color: #f9f9f9;
-            padding: 10px;
-            border-radius: 4px;
-            margin-bottom: 10px;
-          }
-          
-          .improvement-text {
-            white-space: pre-wrap;
-            margin: 0;
-            font-family: inherit;
-            font-size: inherit;
-          }
-          
-          .action-divider {
-            border-top: 1px dashed #ccc;
-            margin: 10px 0;
-          }
-        `}
-      </style>
     </>
   );
 };

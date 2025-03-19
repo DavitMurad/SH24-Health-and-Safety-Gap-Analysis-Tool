@@ -7,7 +7,6 @@ import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Point_Dir.Point;
-import com.example.spring_app.Entities.Report_Dir.Report;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -44,12 +43,6 @@ public class ImprovementAction {
     private String actionDescription;
 
     private LocalDateTime submittedAt;
-
-
-    @ManyToOne
-    @JoinColumn(name = "report_id", nullable = true)
-    private Report report;
-    
 
     public Long getId() {
         return id;
@@ -101,13 +94,11 @@ public class ImprovementAction {
 
     public ImprovementAction() {}
 
-    public ImprovementAction(Company company, Category category, Point point, Report report, String actionDescription) {
+    public ImprovementAction(Company company, Category category, Point point, String actionDescription) {
         this.category = category;
         this.point = point;
-        this.report = report;
         this.actionDescription = actionDescription;
         this.submittedAt = LocalDateTime.now();
         this.company = company;
     }
-
 }
