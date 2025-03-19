@@ -1,3 +1,21 @@
+.summary-header {
+  margin-left: 50px;
+  margin-top: 20px;
+}
+
+.category-name-container {
+  display: flex;
+  margin-left: 10px;
+}
+
+.category-name {
+  font-family: Montserrat, sans-serif;
+  font-weight: bold;
+  font-size: 30px;
+  padding-left: 20px;
+  padding-top: 23px;
+}
+
 .client-categories-container {
   display: flex;
   flex-direction: row;
@@ -36,7 +54,7 @@
   transform: scale(1.02);
 }
 
-.client-category-item.active {
+.client-category-item.selected {
   background-color: #2aa9d7;
   color: #fff;
   font-weight: bold;

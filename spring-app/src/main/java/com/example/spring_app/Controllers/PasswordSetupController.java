@@ -14,8 +14,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.spring_app.Email.EmailService;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
+
+import jakarta.mail.MessagingException;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +35,9 @@ public class PasswordSetupController {
     private ClientRepository clientRepository;
 
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+
+    @Autowired
+    private EmailService emailService;
 
     @GetMapping("/generate-password-token/{email}")
     public ResponseEntity<?> generatePasswordToken(@PathVariable String email) {
@@ -101,5 +107,28 @@ public class PasswordSetupController {
         return exists
                 ? ResponseEntity.ok(Map.of("exists", true))
                 : ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Email not found"));
+    }
+     
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+
+        Client client = clientRepository.findByEmail(email);
+        if (client == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Client not found"));
+        }
+
+        String resetToken = UUID.randomUUID().toString();
+        client.setPasswordSetupToken(resetToken);
+        client.setTokenExpiration(Instant.now().plus(Duration.ofHours(1)));
+        clientRepository.save(client);
+
+        try {
+            emailService.sendResetPasswordEmail(email, resetToken);
+        } catch (MessagingException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to send email"));
+        }
+
+        return ResponseEntity.ok(Map.of("message", "Password reset email sent"));
     }
 }

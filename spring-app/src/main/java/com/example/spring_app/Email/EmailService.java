@@ -71,4 +71,32 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    public void sendResetPasswordEmail(String toEmail, String resetToken) throws MessagingException {
+        String subject = "Reset Your Password";
+        String resetLink = "http://localhost:3000/reset-password?token=" + resetToken;
+
+        String content = "<p>Dear User,</p>"
+                + "<p>You have requested to reset your password. Click the link below to set a new password:</p>"
+                + "<p><a href=\"" + resetLink + "\">Reset Password</a></p>"
+                + "<p>If you did not request this, please ignore this email.</p>";
+
+        System.out.println("Sending reset email to: " + toEmail);
+        System.out.println("Reset link: " + resetLink);
+
+        sendHtmlEmail(toEmail, subject, content);
+    }
+    
+    public void sendSubmissionNotificationEmail(String toEmail, String clientName, String companyName) throws MessagingException {
+        String subject = "Gap Analysis Report Update";
+        String link = "http://localhost:3000/login";
+    
+        String content = "<p>Dear " + clientName + ",</p>"
+                + "<p>We're pleased to inform you that a new Gap Analysis report for <strong>" + companyName + "</strong> has been completed and submitted.</p>"
+                + "<p>You can <a href=http://localhost:3000/login>log in to your account</a> to view the analysis results.</p>"
+                + "<p>Thank you for your partnership.</p>"
+                + "<p>Best regards,<br/>The Gap Analysis Team</p>";
+    
+        sendHtmlEmail(toEmail, subject, content);
+    }
 }

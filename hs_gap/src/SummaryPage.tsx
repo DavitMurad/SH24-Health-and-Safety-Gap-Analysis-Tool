@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from 'react-icons/fa';
+// import { FaUserCircle } from 'react-icons/fa';
 import { Link } from "react-router-dom";
 import "./css/SummaryPage.css";
 
@@ -16,7 +16,7 @@ type SummaryData = {
 
 // Type for the yearData object with dynamic keys ("2022", "2023", etc.)
 type YearData = {
-  [key: string]: SummaryData[];  // This allows any string (like "2022", "2023") to index the object
+  [key: string]: SummaryData[]; // This allows any string (like "2022", "2023") to index the object
 };
 
 // Define the yearData object with different years
@@ -62,12 +62,14 @@ const yearData: YearData = {
     { id: 11.0, element: "H&S Improvement Plan", score: "32/50" },
     { id: 12.0, element: "Risk Management Process", score: "26/50" },
     { id: 13.0, element: "Audit & Inspection Process", score: "27/50" },
-  ]
+  ],
 };
 
 const SummaryPage: React.FC = () => {
   const { year } = useParams<{ year: string }>(); // Retrieve year from URL
-  const [user, setUser] = useState<{ username: string; email: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; email: string } | null>(
+    null
+  );
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -80,12 +82,11 @@ const SummaryPage: React.FC = () => {
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
+    sessionStorage.removeItem("user");
     navigate("/login");
   };
 
   const summaryData = year ? yearData[year] : [];
-
 
   return (
     <>
@@ -93,13 +94,17 @@ const SummaryPage: React.FC = () => {
       <div className="navbar">
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
-        <button className="dropdown-btn">
-            {user?.username || "Client"}
-          </button>
+          <button className="dropdown-btn">{user?.username || "Client"}</button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-            <Link className="dropdown-item" to="/PastSummaries">Past Summaries</Link>
-            <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+            <Link className="dropdown-item" to="/DashboardPage">
+              Dashboard
+            </Link>
+            <Link className="dropdown-item" to="/PastSummaries">
+              Past Summaries
+            </Link>
+            <button className="dropdown-item" onClick={handleLogout}>
+              Logout
+            </button>
           </div>
         </div>
       </div>
@@ -107,7 +112,9 @@ const SummaryPage: React.FC = () => {
       {/* Summary Page Content */}
       <div className="summary-container">
         <div className="summary-header">
-          <Link to="/PastSummaries" className="summary-back-button">← {year} Summary</Link>
+          <Link to="/PastSummaries" className="summary-back-button">
+            ← {year} Summary
+          </Link>
           <button className="summary-download-summary">Download Summary</button>
         </div>
 
@@ -127,7 +134,12 @@ const SummaryPage: React.FC = () => {
                 <td>{item.id}</td>
                 <td>{item.element}</td>
                 <td>
-                  <Link to={`/improvement/${item.id}`} className="summary-view-link">View</Link>
+                  <Link
+                    to={`/improvement/${item.id}`}
+                    className="summary-view-link"
+                  >
+                    View
+                  </Link>
                 </td>
                 <td>{item.score}</td>
               </tr>
@@ -137,6 +149,6 @@ const SummaryPage: React.FC = () => {
       </div>
     </>
   );
-}
+};
 
 export default SummaryPage;

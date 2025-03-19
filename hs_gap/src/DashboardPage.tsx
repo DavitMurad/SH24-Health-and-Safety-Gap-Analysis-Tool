@@ -6,7 +6,7 @@ import Loader from "./Component/Loader"; // Import Loader
 import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 
 interface Category {
   id: number;
@@ -21,6 +21,13 @@ function Dashboard() {
   const [cats, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true); // ✅ Add loading state
   const navigate = useNavigate();
+
+  const normalizeSlug = (name: string) => {
+    return name
+      .replace(/H&S/gi, "") // Remove "H&S" (case insensitive)
+      .replace(/\s+/g, "") // Remove all whitespace
+      .toLowerCase(); // Convert to lowercase
+  };
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
@@ -91,6 +98,46 @@ function Dashboard() {
     navigate("/login", { replace: true });
   };
 
+  const handleViewSummary = () => {
+    const token = sessionStorage.getItem("token");
+    const storedUser = sessionStorage.getItem("user");
+    
+    if (!token || !storedUser) {
+      navigate("/login");
+      return;
+    }
+    
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      const companyId = parsedUser.companyId;
+      
+
+      fetch(`http://localhost:8080/api/companyreports/company/${companyId}/latest-report`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then((data) => {
+          // Navigate to the summary page with the latest report ID
+          navigate(`/ClientSummaryPage/${companyId}/${data.reportId}`);
+        })
+        .catch((error) => {
+          console.error("Error fetching latest report:", error);
+          alert("Could not fetch the latest report. Please try again.");
+        });
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      navigate("/login");
+    }
+  };
+
   return (
     <>
       {/* Show Loader while fetching */}
@@ -103,7 +150,7 @@ function Dashboard() {
           <Navbar />
           <div className="dropdown" style={{ marginLeft: "auto" }}>
             <button className="dropdown-btn">
-              <FaUserCircle size={20} className="user-icon-margin" />
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Guest"}
             </button>
             <div className="dropdown-content">
@@ -124,7 +171,9 @@ function Dashboard() {
         <div className="welcome-heading">
           Welcome to your dashboard, {user?.username || "Guest"}!
         </div>
-        <div className="welcome-message">Click on a category to view results</div>
+        <div className="welcome-message">
+          Click on a category to view results
+        </div>
 
         {/* Category Buttons */}
         {cats.length === 0 ? (
@@ -136,7 +185,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -147,7 +198,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -158,7 +211,9 @@ function Dashboard() {
                 <button
                   className="btn btn-primary"
                   key={index}
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
+                  onClick={() =>
+                    navigate(`/categories/${normalizeSlug(cat.categoryName)}`)
+                  }
                 >
                   {cat.categoryName}
                 </button>
@@ -169,13 +224,13 @@ function Dashboard() {
 
         {/* Summary Options */}
         <div className="summary-options">
-          <Link className="btn-summary" to="/ClientSummaryPage">
-            View Summary
-          </Link>
-          <Link className="btn-summary" to="#">
-            Download Summary
-          </Link>
-        </div>
+  <button className="btn-summary" onClick={handleViewSummary}>
+    View Summary
+  </button>
+  <Link className="btn-summary" to="#">
+    Download Summary
+  </Link>
+</div>
       </div>
     </>
   );

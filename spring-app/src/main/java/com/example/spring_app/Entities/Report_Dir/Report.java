@@ -91,4 +91,7 @@ public class Report {
     public void setInformation(String information) {
         this.information = information;
     }
+
+    
+
 }

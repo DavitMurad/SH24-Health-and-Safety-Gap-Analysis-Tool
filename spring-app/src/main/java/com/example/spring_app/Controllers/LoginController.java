@@ -39,18 +39,22 @@ public class LoginController {
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         String email = loginRequest.getEmail();
         String password = loginRequest.getPassword();
-
+    
         Client client = clientRepository.findByEmail(email);
         if (client != null && passwordEncoder.matches(password, client.getPassword())) {
             String token = jwtUtil.generateToken(client.getEmail(), "CLIENT");
+    
+            Long companyId = (client.getCompany() != null) ? client.getCompany().getId() : null;
+    
             return ResponseEntity.ok(Map.of(
                     "id", client.getId(),
                     "username", client.getUsername(),
                     "role", "CLIENT",
-                    "token", token));
+                    "token", token,
+                    "companyId", companyId 
+            ));
         }
-
-        // Check if the user is an admin
+    
         Admin admin = adminRepository.findByEmail(email);
         if (admin != null && passwordEncoder.matches(password, admin.getPassword())) {
             String token = jwtUtil.generateToken(admin.getEmail(), "ADMIN");
@@ -58,9 +62,11 @@ public class LoginController {
                     "id", admin.getId(),
                     "username", admin.getUsername(),
                     "role", "ADMIN",
-                    "token", token));
+                    "token", token
+            ));
         }
-
+    
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password"));
     }
+    
 }

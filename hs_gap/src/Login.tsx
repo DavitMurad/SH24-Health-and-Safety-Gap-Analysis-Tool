@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "./css/LoginPage.css";
 import Navbar from "./Component/Navbar";
-import Loader from "./Component/Loader"; // ✅ Import Loader
+import Loader from "./Component/Loader"; 
 import { Link, useNavigate } from "react-router-dom";
 
 const Login: React.FC = () => {
@@ -11,7 +11,7 @@ const Login: React.FC = () => {
     const [errorMessage, setErrorMessage] = useState<string>(""); 
     const [username, setUsername] = useState<string>(""); 
     const [id, setId] = useState<number>(0); 
-    const [loading, setLoading] = useState(false); // ✅ Add loading state
+    const [loading, setLoading] = useState(false); 
     const navigate = useNavigate();
     
     useEffect(() => {
@@ -21,30 +21,35 @@ const Login: React.FC = () => {
             navigate(userData.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
         }
     }, [navigate]); 
-
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-        setLoading(true); // ✅ Start loading
+        setLoading(true);
         setErrorMessage("");
-
+    
         try {
             const response = await fetch("http://localhost:8080/api/auth/login", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email, password }),
             });
-
+    
             if (response.ok) {
                 const user = await response.json();
-                sessionStorage.setItem("user", JSON.stringify(user));
+                console.log("✅ Login Response:", user); // Log the response
+    
+                sessionStorage.setItem("user", JSON.stringify({
+                    id: user.id,
+                    username: user.username,
+                    role: user.role,
+                    companyId: user.companyId || null, // ✅ Store companyId for CLIENTS
+                }));
+    
                 sessionStorage.setItem("token", user.token);
-
+    
                 setUsername(user.username);
                 setId(user.id);
                 setIsModalOpen(true);
-
+    
                 setTimeout(() => {
                     setIsModalOpen(false);
                     navigate(user.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
@@ -53,13 +58,13 @@ const Login: React.FC = () => {
                 setErrorMessage("Invalid email or password");
             }
         } catch (error) {
-            console.error("Error during login:", error);
+            console.error("❌ Login Error:", error);
             setErrorMessage("Something went wrong. Please try again.");
         } finally {
-            setLoading(false); // ✅ Stop loading
+            setLoading(false);
         }
     };
-
+    
     const handleCloseModal = () => {
         setIsModalOpen(false);
         const storedUser = sessionStorage.getItem("user");
@@ -71,7 +76,7 @@ const Login: React.FC = () => {
 
     return (
         <>
-            {loading && <Loader />} {/* ✅ Show loader while logging in */}
+            {loading && <Loader />} {/*  Show loader while logging in */}
 
             <div className="navbar">
                 <Navbar />
@@ -120,6 +125,11 @@ const Login: React.FC = () => {
                             <div className="login-partner-link text-center mt-3">
                                 Don’t have an account? <Link to="/ApplicationPage">Apply</Link>
                             </div>
+
+                            <div className="forgot-password-link text-center mt-3">
+                            <Link to="/forgot-password">Forgot Password?</Link> 
+                            </div>
+
 
                             <div className="login-text-center">
                                 <button type="submit" className="login-submit-button mt-4" disabled={loading}>

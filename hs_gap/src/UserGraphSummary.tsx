@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import { FaUserCircle } from "react-icons/fa";
+// import { FaUserCircle } from "react-icons/fa";
 import "./css//UserGraphSummary.css";
 
 // Import Recharts components
@@ -101,12 +101,12 @@ const UserGraphSummary: React.FC = () => {
         <Navbar />
         <div className="dropdown" style={{ marginLeft: "auto" }}>
           <button className="dropdown-btn">
-            <FaUserCircle size={20} className="user-icon-margin" />
+            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
+            <Link className="dropdown-item" to="/DashboardPage">
+              Dashboard
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
               Past Summaries

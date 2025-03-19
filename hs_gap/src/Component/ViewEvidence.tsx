@@ -11,9 +11,10 @@ interface ViewEvidenceProps {
   clientId: number;
   categoryId: number;
   pointId: number;
+  companyId: number
 }
 
-const ViewEvidence: React.FC<ViewEvidenceProps> = ({ clientId, categoryId, pointId }) => {
+const ViewEvidence: React.FC<ViewEvidenceProps> = ({ companyId, categoryId, pointId }) => {
   const [evidenceList, setEvidenceList] = useState<EvidenceBy[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +22,7 @@ const ViewEvidence: React.FC<ViewEvidenceProps> = ({ clientId, categoryId, point
   useEffect(() => {
     const fetchEvidence = async () => {
       try {
-        const response = await fetch(`http://localhost:8080/api/evidence/${clientId}/${categoryId}/${pointId}`);
+        const response = await fetch(`http://localhost:8080/api/evidence/${companyId}/${categoryId}/${pointId}`);
   
         if (!response.ok) throw new Error("Failed to fetch evidence.");
   
@@ -39,7 +40,7 @@ const ViewEvidence: React.FC<ViewEvidenceProps> = ({ clientId, categoryId, point
     };
   
     fetchEvidence();
-  }, [clientId, categoryId, pointId]);
+  }, [companyId, categoryId, pointId]);
 
   if (loading) return <p>Loading evidence...</p>;
   if (error) return <p>Error: {error}</p>;

@@ -38,13 +38,19 @@ public class SecurityConfig {
                     "/api/auth/check-email",
                     "/api/auth/setup-password",
                     "/api/auth/generate-password-token",
+                    "/api/client/forgot-password", 
+                    "/api/client/reset-password",
                     "/api/client/verify-email",
                     "/api/client/applied",
                     "/api/public/**",
                     "/api/companies/find/**",
                     "/api/categories/**",
-                    "api/point/{companyId}/scores"
-                   
+                    // "api/point/{companyId}/scores",
+                    "api/evidence/download/{fileName:.+}",
+                    // "/api/unified/categories-with-details/{companyId}",
+                    "/api/client/{companyId}/scores",
+                    "api/evidence/point/{companyId}/{pointId}"
+
                 ).permitAll()
     
                 .requestMatchers(
@@ -52,13 +58,27 @@ public class SecurityConfig {
                     "/api/client/approved",
                     "/api/client/reject/**",
                     "/api/client/rejected",
-                    "/api/client/reinstate/**"
+                    "/api/client/reinstate/**",
+                    "api/evidence/submit",
+                    "api/evidence/client/{clientId}",
+                    "api/improvement/submit",
+                    "api/improvement/point/{pointId}",
+                    "/api/companyreports/newReport"
+
                 ).hasAuthority("ADMIN")
     
                 .requestMatchers("/api/point/{adminId}/{companyId}/{reportId}/{categoryId}/submit").hasAuthority("ADMIN")
                 // .requestMatchers("/api/point/**").hasAuthority("ADMIN")
-                
-    
+                // .requestMatchers("/api/evidence/**").hasAuthority("ADMIN") 
+                .requestMatchers("/api/improvement/**").hasAnyAuthority("ADMIN", "CLIENT")
+                .requestMatchers("api/companyreports/company/{companyId}/reportId").hasAnyAuthority("ADMIN")
+                .requestMatchers("/api/evidence/point/{companyId}/{pointId}").hasAnyAuthority("ADMIN", "CLIENT") 
+                .requestMatchers("/api/evidence/point/{companyId}/{pointId}/{reportId}").hasAnyAuthority("ADMIN", "CLIENT")
+                .requestMatchers("/api/companyreports/company/{companyId}/latest-report").hasAnyAuthority("ADMIN", "CLIENT")
+                // .requestMatchers("/api/unified/categories-with-details/{companyId}/{reportId}").hasAnyAuthority("ADMIN", "CLIENT")
+                .requestMatchers("/api/unified/categories-with-details/**").hasAnyAuthority("ADMIN", "CLIENT")
+                .requestMatchers("/api/categories/details/**").hasAnyAuthority("ADMIN")
+
                 // ALL OTHER ROUTES REQUIRE AUTHENTICATION
                 .anyRequest().authenticated()
             )
@@ -71,4 +91,6 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
+
+    
 }
