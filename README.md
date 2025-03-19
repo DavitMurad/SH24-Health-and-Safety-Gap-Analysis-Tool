@@ -1,93 +1,166 @@
-# sh24-main
+# SH24 Health and Safety Gap Analysis Tool
 
+## Project Description
 
+We are collaborating with [<u>Gordon-foley Consulting</u>](https://gordon-foley.com) to develop a Health and Safety Gap Analysis Tool for evaluating and providing feedback on their customers' health and safety compliance. Previously, Gordon-Foley relied on Excel-based assessments, which were manual and time-consuming.
 
-## Getting started
+To improve efficiency, we are building a web-based solution that digitizes their process, allowing for automated scoring, detailed commenting, and structured reporting. This new platform enhances usability, reduces errors, and provides a more seamless experience for both assessors and customers.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Running the service
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+### Installation (If using the source code)
 
-## Add your files
+#### Prerequisites
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+Ensure you have the following installed on your machine:
+- Docker
+- Docker Compose
+
+#### Clone the Repository
 
 ```
-cd existing_repo
-git remote add origin https://stgit.dcs.gla.ac.uk/team-project-h/2024/sh24/sh24-main.git
-git branch -M main
-git push -uf origin main
+git clone https://stgit.dcs.gla.ac.uk/team-project-h/2024/sh24/sh24-main.git
+cd sh24-main
 ```
 
-## Integrate with your tools
+#### Build & Start the Website
 
-- [ ] [Set up project integrations](https://stgit.dcs.gla.ac.uk/team-project-h/2024/sh24/sh24-main/-/settings/integrations)
+Run the following command to build and start both the backend (spring-app) and frontend (hs_gap):
+```
+docker-compose up --build
+```
 
-## Collaborate with your team
+#### Stop running the Website
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+Run the following command:
+```
+docker-compose down
+```
 
-## Test and Deploy
+### Using direct link
 
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### 1. Running the project
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+#### Running with source code
+
+Once the installation is complete, start the project using:
+```
+docker-compose up --build
+```
+This will:
+- Start the Spring Boot backend at http://localhost:8080
+- Start the frontend application at http://localhost:3000
+
+You can now open the frontend in your browser and interact with the system.
+
+#### Enter through link
+
+Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
+
+### 2. Workflow
+
+#### Work as admin
+
+STEP 1: Login as admin
+- Navigate to Login page.
+- Login with admin email address and password.
+
+STEP 2: Approve or reject applied clients
+- Navigate to AdminHomePage
+- Click 'Applied Companies' on the right top corner.
+- Approved or rejected applied companies.
+
+STEP 3: Scoring the approved companies
+- Navigate to AdminHomePage
+- Click 'New Summary' on the right top corner.
+- Click the company name you want to score.
+- Go to company's evaluation page and put score for each category.
+- Admin can also write improvement actions or upload files as evidences for scoring.
+- Click submit to finish the evaluation.
+
+STEP 4: View evaluation for existing companies
+- Navigate to AdminHomePage
+- Enter the full company name in the search bar and click the company name shows.
+- Can also click 'All Companies' in the dropdown menu at right top corner which shows with the admin name to see all companies.
+
+#### Work as client
+
+STEP 1: (If not applied before) Apply for evaluation and setup account
+- Navigate to ApplicationPage
+- Fill the table and submit.
+- Click the link inside the email send to the applied email address to verify your email address.
+- If your application has been approved, client will receive another email to setup password.
+
+STEP 2: Login and see the scores
+- Navigate to Login
+- Enter the registered email address and password.
+- Navigate to DashboardPage
+- Click each category to see detailed scores, improvement actions and evidence files.
+- Can also see overall score summary by clicking 'View Summary' in Dashboard.
+- Click 'View Graph' to see score distribution graphs.
+
+STEP 3: Download report
+- Click 'Download Summary' in either Dashboard page or view summary page to download the score report.
+
+STEP 4: (If have) See summaries for past years
+- Click 'Past Summaries' in the dropdown menu on the right top corner which shows as client name.
+- See scores trend for past years or click left buttons to see past score summary.
+
+### 3. API Endpoints
+This project includes multiple API endpoints to handle authentication, reports, evaluations, and user interactions.
+
+#### Common API Calls:
+- **Login:** `POST /api/login`
+- **Get Categories:** `GET /api/categories`
+- **Fetch Scores:** `GET /api/point/{userId}/{companyId}/{reportId}/{categoryId}/scores`
+- **Submit Scores:** `POST /api/point/{userId}/{companyId}/{reportId}/{categoryId}/submit`
+
+📖 **[View Full API Documentation](API_DOCUMENTATION.md)**
+
+## Deploy
+
+
+## Project File Structure
+```
+/sh24-main
+│── README.md                  # Project documentation
+│── API_DOCUMENTATION.md       # API full documentation
+│── CONTRIBUTING.md            # Instructions for contributing
+│── docker-compose.yaml        # Docker configuration
+│── /spring-app                # Backend (Spring Boot)
+│   │── Dockerfile             # Backend Docker configuration
+│   │── pom.xml                # Maven configuration
+│   ├── src/
+│   │   ├── main/java/com/example/
+│   │   │   ├── spring_app
+│   │   │   │   ├── Controllers/        # REST API Controllers
+│   │   │   │   ├── repository/        # Database access
+│   │   │   ├── CorsConfig.java   # Main Spring Boot application
+│   │   ├── resources/
+│   │   │   ├── application.properties  # Configuration file
+│   ├── test/                      # Unit tests for backend
+│── /hs_gap                         # Frontend (React)
+│   │── Dockerfile                 # Frontend Docker configuration
+│   │── package.json               # Node.js dependencies
+│   ├── public/                    # Static assets
+│   ├── src/                        # Frontend source code
+│   │   ├── components/             # UI components
+│   │   ├── css/                    # CSS files
+│   │   ├── tests/                  # Unit tests for frontend
+│   │   ├── App.tsx                  # Main entry point
+│   │   ├── index.tsx                # React/Vue entry
+│   │   ├── page1.tsx               # All the pages
+│── .gitignore                       # Files to exclude from Git
+```
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+**[See CONTRIBUTING.md](CONTRIBUTING.md)**
 
 ## License
-For open source projects, say how it is licensed.
+**[See LICENSE](LICENSE)**
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.

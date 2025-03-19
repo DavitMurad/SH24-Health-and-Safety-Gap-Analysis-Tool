@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "./css/ClientSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
 
@@ -22,8 +22,6 @@ const ClientSummaryPage: React.FC = () => {
       totalScore: string;
     }[]
   >([]);
-  const { companyId, reportId } = useParams<{ companyId: string; reportId: string }>();
-
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,38 +57,33 @@ const ClientSummaryPage: React.FC = () => {
       navigate("/login");
     }
   }, [navigate]);
+
   useEffect(() => {
     const fetchEvaluationData = async () => {
-      if (!companyId || !reportId) {
-        console.error("❌ Missing companyId or reportId. Cannot fetch scores.");
-        setError("Required parameters missing. Unable to fetch scores.");
+      if (!user?.companyId) {
+        console.error("❌ No company ID found. Cannot fetch scores.");
+        setError("Company ID missing. Unable to fetch scores.");
         setLoading(false);
         return;
       }
-    
+
       setLoading(true);
       const token = sessionStorage.getItem("token");
-      
-      console.log("🔑 Token being used:", token ? "Token exists" : "No token found");
-    
+
       try {
         const response = await fetch(
-          `http://localhost:8080/api/unified/categories-with-details/${companyId}/${reportId}`, 
+          `http://localhost:8080/api/unified/categories-with-details/${user.companyId}`,
           {
             method: "GET",
-            headers: { 
-              Authorization: `Bearer ${token}`, 
-              "Content-Type": "application/json" 
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
             },
           }
         );
-    
-        console.log("📡 Response status:", response.status);
-        
+
         if (!response.ok) {
-          const errorText = await response.text();
-          console.error(`❌ HTTP error! Status: ${response.status}, Response: ${errorText}`);
-          throw new Error(`HTTP error! Status: ${response.status}`);
+          throw new Error(`❌ HTTP error! Status: ${response.status}`);
         }
 
         const data = await response.json();
@@ -105,23 +98,27 @@ const ClientSummaryPage: React.FC = () => {
 
         // ✅ Extract and format improvement actions & scores
         const mappedData = data.map((category: any) => {
-          const improvementActions = category.points
-            ?.flatMap((point: any) => point.improvementActions?.map((action: any) => ({
-              pointId: point.pointId,
-              pointTitle: point.title || "No Description Available",
-              description: action.description || "No Action Provided",
-            })))
-            .filter(Boolean) || [];
-        
+          const improvementActions =
+            category.points
+              ?.flatMap((point: any) =>
+                point.improvementActions?.map((action: any) => ({
+                  pointId: point.pointId, // ✅ Ensures we have the correct point ID
+                  pointTitle: point.title || "No Description Available", // ✅ Attach the correct point title
+                  description: action.description || "No Action Provided",
+                }))
+              )
+              .filter(Boolean) || [];
+
           return {
             category: category.categoryName || "Unknown Category",
-            improvementActions: improvementActions.length > 0 ? improvementActions : undefined,
-            totalScore: category.overallCategoryScore 
-              ? `${Math.round(category.overallCategoryScore * 10)}/50` 
-              : "N/A",
+            improvementActions:
+              improvementActions.length > 0 ? improvementActions : undefined, // ✅ Only include when available
+            totalScore: category.overallCategoryScore
+              ? `${Math.round(category.overallCategoryScore * 10)}/50`
+              : "N/A", // ✅ Fix score display
           };
         });
-  
+
         console.log("✅ Mapped Evaluation Data:", mappedData);
         setEvaluationData(mappedData);
       } catch (error) {
@@ -133,7 +130,7 @@ const ClientSummaryPage: React.FC = () => {
     };
 
     fetchEvaluationData();
-  }, [companyId, reportId]);
+  }, [user]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("user");

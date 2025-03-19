@@ -7,40 +7,38 @@ const SubmitEvidence: React.FC = () => {
     const location = useLocation();
     const navigate = useNavigate();
 
-    const { categoryId = "", pointId = "", companyId = "", reportId = "" } =
-    (location.state as {
-        categoryId: string;
-        pointId: string;
-        companyId: string;
-        reportId: string;  // ✅ Include reportId
-    }) || {};
+    const { categoryId = "", pointId = "", companyId = "" } =
+        (location.state as {
+            categoryId: string;
+            pointId: string;
+            companyId: string;
+        }) || {};
 
         console.log("🔍 Received Navigation State:", location.state);
         console.log("✅ Extracted companyId:", companyId);
         console.log("✅ Extracted categoryId:", categoryId);
         console.log("✅ Extracted pointId:", pointId);
-        console.log("✅ Extracted reportId:", reportId); 
 
     const [adminComment, setAdminComment] = useState<string>("");
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const [existingFile, setExistingFile] = useState<string | null>(null);
 
-    useEffect(() => {
-        if (!companyId || !categoryId || !pointId || !reportId) {
+  useEffect(() => {
+        if (!companyId || !categoryId || !pointId) {
             console.error("❌ Missing required IDs in SubmitEvidence.");
             alert("❌ Missing required IDs. Please go back and try again.");
-            return;
+            return; // Prevent further execution
         }
         const fetchEvidence = async () => {
             const token = sessionStorage.getItem("token");
-            if (!token || !companyId || !categoryId || !pointId || !reportId) {
+            if (!token || !companyId || !categoryId || !pointId) {
                 console.warn("⚠️ Missing required data for fetching evidence.");
                 return;
             }
-
-            const url = `http://localhost:8080/api/evidence/point/${companyId}/${pointId}/${reportId}`;
+        
+            const url = `http://localhost:8080/api/evidence/point/${companyId}/${pointId}`;
             console.log(`📡 Fetching latest evidence from: ${url}`);
-
+        
             try {
                 const response = await fetch(url, {
                     method: "GET",
@@ -49,21 +47,22 @@ const SubmitEvidence: React.FC = () => {
                         "Content-Type": "application/json" 
                     },
                 });
-
+        
                 if (response.status === 404) {
                     console.warn("⚠️ No previous evidence found.");
                     setExistingFile(null); 
                     return;
                 }
-
+        
                 if (!response.ok) {
                     console.error(`❌ HTTP error ${response.status}:`, await response.text());
                     return;
                 }
-
+        
                 const data = await response.json();
                 console.log("✅ Evidence found:", data);
-
+        
+                // 🛠 If data is an array, set the latest evidence
                 if (Array.isArray(data) && data.length > 0) {
                     const latestEvidence = data[data.length - 1]; // Get most recent evidence
                     setAdminComment(latestEvidence.adminComment || "");
@@ -77,10 +76,10 @@ const SubmitEvidence: React.FC = () => {
                 console.error("❌ Error fetching evidence:", error.message);
             }
         };
+        
 
-        fetchEvidence();
-    }, [companyId, categoryId, pointId, reportId]); // ✅ Added reportId to dependencies
-
+    fetchEvidence();
+}, [companyId, categoryId, pointId]);
     
 
     // Handle changes in text area
@@ -114,58 +113,59 @@ const SubmitEvidence: React.FC = () => {
     const handleRemoveFile = () => {
         setSelectedFile(null);
     };
+
+    // Handle submission
     const handleSubmit = async () => {
+
         console.log("🧐 Submitting Evidence...");
         console.log("✅ companyId:", companyId);
         console.log("✅ categoryId:", categoryId);
         console.log("✅ pointId:", pointId);
-        console.log("✅ reportId:", reportId); // ✅ Include reportId
         console.log("✅ adminComment:", adminComment);
         console.log("✅ selectedFile:", selectedFile ? selectedFile.name : "No file selected");
-
-        if (!companyId || !categoryId || !pointId || !reportId) {
+        if (!companyId || !categoryId || !pointId) {
             alert("❌ Missing required IDs.");
             return;
         }
-
+    
         if (!adminComment.trim() && !selectedFile) {
             alert("❌ Please provide either a comment or upload a file before submitting.");
             return;
         }
-
+    
         const formData = new FormData();
         formData.append("companyId", companyId);
         formData.append("categoryId", categoryId);
         formData.append("pointId", pointId);
-        formData.append("reportId", reportId); // ✅ Send reportId
         formData.append("adminComment", adminComment);
-
+    
         if (selectedFile) {
             formData.append("file", selectedFile);
         } else {
             formData.append("file", new Blob()); 
         }
-
+    
         const token = sessionStorage.getItem("token");
         if (!token) {
             alert("❌ No authentication token found. Please log in.");
             return;
         }
-
+    
         try {
             const response = await fetch("http://localhost:8080/api/evidence/submit", {
                 method: "POST",
                 headers: {
                     Authorization: `Bearer ${token}`, // ✅ Include token
+                    // ❌ DO NOT manually set Content-Type, let FormData handle it
                 },
                 body: formData,
             });
-
+    
             if (!response.ok) {
                 const errorText = await response.text();
                 throw new Error(`HTTP error! Status: ${response.status} - ${errorText}`);
             }
-
+    
             console.log("✅ Evidence submission result:", await response.text());
             alert("✅ Evidence submitted successfully!");
             navigate(-1);
@@ -173,8 +173,7 @@ const SubmitEvidence: React.FC = () => {
             console.error("❌ Error submitting evidence:", error);
             alert(`Failed to submit evidence. ${error.message}`);
         }
-    };
-    return (
+    };return (
         <div className="submit-evidence-container">
             <h2 className="submit-evidence-title">
                 Submit Evidence - {categoryId}{" "}

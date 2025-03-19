@@ -1,28 +1,347 @@
+// import React, { useState, useEffect } from "react";
+// import "bootstrap/dist/css/bootstrap.min.css";
+// import Navbar from "./Component/Navbar";
+// import PieChart from "./Component/PieChart";
+// import { Link, useNavigate, useParams } from "react-router-dom";
+// import "./css/AdminSummaryPage.css";
+// // import { FaArrowLeft, FaUserCircle } from "react-icons/fa";
+
+// const AdminSummaryPage: React.FC = () => {
+//   const [user, setUser] = useState<{ username: string; role: string } | null>(
+//     null
+//   );
+//   const [loading, setLoading] = useState(true);
+//   const { companyName } = useParams();
+//   const navigate = useNavigate();
+
+//   useEffect(() => {
+//     console.log("AdminSummaryPage - Extracted Company Name:", companyName);
+
+//     const storedUser = sessionStorage.getItem("user");
+//     if (!storedUser) {
+//       navigate("/login");
+//       return;
+//     }
+
+//     try {
+//       const parsedUser = JSON.parse(storedUser);
+
+//       if (parsedUser.role !== "ADMIN") {
+//         navigate("/dashboard");
+//       }
+//     } catch (error) {
+//       sessionStorage.clear();
+//       navigate("/login");
+//     }
+//   }, [navigate, companyName]);
+
+//   const handleLogout = () => {
+//     sessionStorage.removeItem("user");
+//     sessionStorage.removeItem("token");
+//     navigate("/login");
+//   };
+
+//   const handleBackNavigation = () => {
+//     navigate("/adminhomepage");
+//   };
+
+//   const [activeTab, setActiveTab] = useState("overallScore");
+
+//   const tableData = [
+//     {
+//       category: "H&S Policy",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Management",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Documented System",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Meetings",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Performance Measurement",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Committee & Representatives",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Investigation Process",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Incident Reporting",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Training Plan",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "Risk Management Process",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Audit & Inspection Process",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//     {
+//       category: "H&S Improvement Planning",
+//       exceptional: 10,
+//       good: 8,
+//       basic: 6,
+//       needsImprovement: 4,
+//       unsatisfactory: 2,
+//       totalScore: "30/50",
+//       link: "#",
+//     },
+//   ];
+
+//   const getComplianceLevelTotals = () => {
+//     const levelTotals = {
+//       Exceptional: 0,
+//       Good: 0,
+//       Basic: 0,
+//       NeedsImprovement: 0,
+//       Unsatisfactory: 0,
+//     };
+
+//     tableData.forEach((row) => {
+//       levelTotals.Exceptional += row.exceptional;
+//       levelTotals.Good += row.good;
+//       levelTotals.Basic += row.basic;
+//       levelTotals.NeedsImprovement += row.needsImprovement;
+//       levelTotals.Unsatisfactory += row.unsatisfactory;
+//     });
+
+//     return levelTotals;
+//   };
+
+//   const complianceLevelData = Object.entries(getComplianceLevelTotals()).map(
+//     ([name, value]) => ({
+//       name,
+//       value,
+//     })
+//   );
+
+//   const renderContent = () => {
+//     if (activeTab === "overallScore") {
+//       return (
+//         <div className="tab-content">
+//           <table className="score-table">
+//             <thead>
+//               <tr>
+//                 <th></th>
+//                 <th className="ec">Exceptional Compliance</th>
+//                 <th className="gc">Good Compliance</th>
+//                 <th className="bc">Basic Compliance</th>
+//                 <th className="ni">Needs Improvement</th>
+//                 <th className="u">Unsatisfactory</th>
+//                 <th>Total Score</th>
+//               </tr>
+//             </thead>
+//             <tbody>
+//               {tableData.map((row, index) => (
+//                 <tr key={index}>
+//                   <td>
+//                     <Link to={row.link} className="category-link">
+//                       {row.category}
+//                     </Link>
+//                   </td>
+//                   <td>{row.exceptional}</td>
+//                   <td>{row.good}</td>
+//                   <td>{row.basic}</td>
+//                   <td>{row.needsImprovement}</td>
+//                   <td>{row.unsatisfactory}</td>
+//                   <td>{row.totalScore}</td>
+//                 </tr>
+//               ))}
+//             </tbody>
+//           </table>
+//         </div>
+//       );
+//     } else if (activeTab === "graphs") {
+//       return (
+//         <>
+//           <h3 className="graph-title">Scores Breakdown</h3>
+//           <div className="chart-container">
+//           {/* <PieChart width={1000} height={400} data={complianceLevelData} /> */}
+//           </div>
+//         </>
+//       );
+//     }
+//   };
+
+//   return (
+//     <>
+//       <div className="navbar">
+//         <Navbar />
+//         <div className="dropdown-container">
+//           <div className="dropdown">
+//             <button className="dropdown-btn">
+//               {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
+//               {user?.username || "Admin"}
+//             </button>
+//             <div className="dropdown-content">
+//               <Link className="dropdown-item" to="/OverallHomepage">
+//                 Home Page
+//               </Link>
+//               <Link className="dropdown-item" to="/DashboardPage">
+//                 Dashboard
+//               </Link>
+//               <button className="dropdown-item" onClick={handleLogout}>
+//                 Logout
+//               </button>
+//             </div>
+//           </div>
+//         </div>
+//       </div>
+//       <div className="header">
+//         <div className="back-arrow" onClick={handleBackNavigation}>
+//           {/* <FaArrowLeft /> */}
+//         </div>
+//         <h2 className="name">{companyName}</h2>
+//       </div>
+//       <div className="tabs">
+//         <button
+//           className={`overallscore-btn ${
+//             activeTab === "overallScore" ? "active" : ""
+//           }`}
+//           onClick={() => setActiveTab("overallScore")}
+//         >
+//           Overall Score
+//         </button>
+//         <button
+//           className={`graphs-btn ${activeTab === "graphs" ? "active" : ""}`}
+//           onClick={() => setActiveTab("graphs")}
+//         >
+//           Graphs
+//         </button>
+//         <button
+//     className="edit-summary-btn"
+//     onClick={() => navigate(`/AdminCategories/company/:${companyName}`)}
+//   >
+//     Edit Summary
+//   </button>
+//       </div>
+//       {renderContent()}
+//     </>
+//   );
+// };
+
+// export default AdminSummaryPage;
+
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
+import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
-import { FaArrowLeft } from "react-icons/fa";
+import PieChart from "./Component/PieChart";
+import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import "./css/AdminSummaryPage.css";
+import { FaArrowLeft } from "react-icons/fa";
 
 const AdminSummaryPage: React.FC = () => {
-  const [user, setUser] = useState<{ id?: number; username: string; role: string } | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(
+    null
+  );
   const navigate = useNavigate();
   const { companyName } = useParams();
   const location = useLocation();
-  
-  // Extract state from location
-  const { companyId, reportId: initialReportId } = location.state || {};
-  const [reportId, setReportId] = useState<number | null>(initialReportId);
-  
-  const [currentYear] = useState<number>(new Date().getFullYear());
-  const [reportYear, setReportYear] = useState<number | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [evaluationData, setEvaluationData] = useState<any[]>([]);
+  const { companyId, reportId, name } = location.state || {};
 
-  // User and auth effect
+  const [evaluationData, setEvaluationData] = useState<
+    {
+      category: string;
+      exceptional: number;
+      good: number;
+      basic: number;
+      needsImprovement: number;
+      unsatisfactory: number;
+      totalScore: string;
+    }[]
+  >([]);
+
   useEffect(() => {
-    console.log("AdminSummaryPage - Initial State:", { companyName, companyId, reportId: initialReportId });
+    console.log(
+      "AdminSummaryPage - Extracted Company:",
+      companyName,
+      "ID:",
+      companyId,
+      "Report ID:",
+      reportId
+    );
 
     const storedUser = sessionStorage.getItem("user");
     if (!storedUser) {
@@ -37,216 +356,79 @@ const AdminSummaryPage: React.FC = () => {
       } else {
         setUser(parsedUser);
       }
+      setUser(parsedUser);
     } catch (error) {
-      console.error("Error parsing user data:", error);
       sessionStorage.clear();
       navigate("/login");
     }
-  }, [navigate, companyName, companyId, initialReportId]);
+  }, [navigate, companyName, companyId, reportId]);
 
-  // Fetch latest report ID if none provided
-  useEffect(() => {
-    const fetchLatestReportId = async () => {
-      if (reportId || !companyId) return;
-      
-      const token = sessionStorage.getItem("token");
-      if (!token) return;
-      
-      try {
-        console.log("Fetching latest report ID for company:", companyId);
-        const response = await fetch(
-          `http://localhost:8080/api/companyreports/company/${companyId}/latest-report`,
-          {
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        );
-        
-        if (!response.ok) {
-          console.error("Failed to fetch latest report ID:", response.status);
-          return;
-        }
-        
-        const data = await response.json();
-        if (data.reportId) {
-          console.log("Latest report ID found:", data.reportId);
-          setReportId(data.reportId);
-        }
-      } catch (error) {
-        console.error("Error fetching latest report ID:", error);
-      }
-    };
-    
-    fetchLatestReportId();
-  }, [companyId, reportId]);
-
-  // Fetch report year
-  useEffect(() => {
-    const fetchReportYear = async () => {
-      if (!reportId) {
-        console.warn("No reportId found!");
-        return;
-      }
-
-      const token = sessionStorage.getItem("token");
-      if (!token) return;
-
-      try {
-        const response = await fetch(
-          `http://localhost:8080/api/companyreports/reports/${reportId}`,
-          {
-            headers: { Authorization: `Bearer ${token}` }
-          }
-        );
-
-        if (!response.ok) return;
-
-        const data = await response.json();
-        if (data.year) {
-          console.log("Report Year:", data.year);
-          setReportYear(data.year);
-        }
-      } catch (error) {
-        console.error("Error fetching report year:", error);
-      }
-    };
-
-    fetchReportYear();
-  }, [reportId]);
-
-  // Fetch Evaluation Data
   useEffect(() => {
     const fetchEvaluationData = async () => {
       if (!companyId || !reportId) {
-        setLoading(false);
+        console.error("❌ Missing companyId or reportId for fetching data.");
         return;
       }
 
-      setLoading(true);
       const token = sessionStorage.getItem("token");
-      if (!token) return;
+      if (!token) {
+        console.error("❌ No authentication token found.");
+        return;
+      }
 
       try {
-        console.log(`Trying to fetch data for company ${companyId} and report ${reportId}`);
-        const endpoint = `http://localhost:8080/api/categories/details/${companyId}/${reportId}`;
-        
-        const response = await fetch(endpoint, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
+        const response = await fetch(
+          `http://localhost:8080/api/categories/details/${companyId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) {
-          // Try fallback endpoint if available
-          const fallbackEndpoint = `http://localhost:8080/api/categories/details/${companyId}`;
-          const fallbackResponse = await fetch(fallbackEndpoint, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          
-          if (!fallbackResponse.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
-          
-          const data = await fallbackResponse.json();
-          processData(data);
-        } else {
-          const data = await response.json();
-          processData(data);
+          throw new Error(`❌ HTTP error! Status: ${response.status}`);
         }
-      } catch (error) {
-        console.error("Error fetching evaluation data:", error);
-        setError("Failed to load evaluation data. Please try again.");
-      } finally {
-        setLoading(false);
-      }
-    };
 
-    const processData = (data: any) => {
-      if (!Array.isArray(data)) {
-        setError("Invalid data format received from server");
-        return;
-      }
-    
-      const mappedData = data.map(item => {
-        // Get the scores object
-        const scores = item.scores || {};
-        
-        // Count the number of items in each category instead of sum
-        return {
+        const data = await response.json();
+        console.log("✅ Fetched Evaluation Data:", data); // Log response
+
+        if (!data || !Array.isArray(data)) {
+          console.error("❌ Unexpected data format:", data);
+          return;
+        }
+
+        // Convert API response to UI-friendly format
+        const mappedData = data.map((item: any) => ({
           category: item.categoryName || "Unknown",
-          exceptional: scores.exceptionalCount || 0, // Number of exceptional items
-          good: scores.goodCount || 0,               // Number of good items
-          basic: scores.basicCount || 0,             // Number of basic items
-          needsImprovement: scores.needsImprovementCount || 0, // Number of needs improvement items
-          unsatisfactory: scores.unsatisfactoryCount || 0,     // Number of unsatisfactory items
-          totalScore: `${item.totalScore || 0}/50`,  // Total score remains the same
-        };
-      });
-    
-      setEvaluationData(mappedData);
-      console.log("Processed data:", mappedData);
+          exceptional: item.scores?.exceptional || 0,
+          good: item.scores?.good || 0,
+          basic: item.scores?.basic || 0,
+          needsImprovement: item.scores?.needsImprovement || 0,
+          unsatisfactory: item.scores?.unsatisfactory || 0,
+          totalScore: `${item.totalScore || 0}/50`,
+        }));
+
+        console.log("✅ Mapped Evaluation Data:", mappedData);
+        setEvaluationData(mappedData);
+      } catch (error) {
+        console.error("❌ Error fetching evaluation data:", error);
+      }
     };
 
     fetchEvaluationData();
   }, [companyId, reportId]);
 
-  const handleEditSummary = async () => {
-    if (!companyId) {
-      alert("Missing company ID. Cannot proceed.");
+  const navigateToEditSummary = () => {
+    if (!companyId || !reportId) {
+      alert("Missing companyId or reportId. Cannot proceed.");
       return;
     }
-
-    const token = sessionStorage.getItem("token");
-    if (!token) {
-      alert("Not authenticated. Please log in again.");
-      navigate("/login");
-      return;
-    }
-
-    try {
-      const storedUser = sessionStorage.getItem("user");
-      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
-      const userId = parsedUser?.id;
-
-      if (!userId) {
-        alert("User information is incomplete. Please log in again.");
-        navigate("/login");
-        return;
-      }
-
-      let targetReportId = reportId;
-      
-
-      if (reportYear && reportYear < currentYear) {
-        console.log("Creating new report for current year");
-        
-        const response = await fetch("http://localhost:8080/api/companyreports/newReport", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            cid: companyId,
-            user: userId,
-            year: currentYear
-          }),
-        });
-        
-        if (!response.ok) {
-          throw new Error("Failed to create new report");
-        }
-        
-        const newReport = await response.json();
-        console.log("New report created:", newReport);
-        targetReportId = newReport.report.id;
-      }
-      
-      // Navigate to edit page
-      navigate(`/AdminCategories/company/${companyName}`, {
-        state: { companyId, reportId: targetReportId }
-      });
-    } catch (error) {
-      console.error("Error preparing to edit summary:", error);
-      alert("An error occurred. Please try again.");
-    }
+    navigate(`/AdminCategories/company/${companyName}`, {
+      state: { companyId, reportId },
+    });
   };
 
   return (
@@ -259,13 +441,20 @@ const AdminSummaryPage: React.FC = () => {
               {user?.username || "Admin"}
             </button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={() => {
-                sessionStorage.removeItem("user");
-                sessionStorage.removeItem("token");
-                navigate("/login");
-              }}>
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button
+                className="dropdown-item"
+                onClick={() => {
+                  sessionStorage.removeItem("user");
+                  sessionStorage.removeItem("token");
+                  navigate("/login");
+                }}
+              >
                 Logout
               </button>
             </div>
@@ -274,80 +463,71 @@ const AdminSummaryPage: React.FC = () => {
       </div>
 
       <div className="header">
-        <div className="back-arrow" onClick={() => navigate("/adminhomepage")} data-testid="back">
+        <div
+          className="back-arrow"
+          onClick={() => navigate("/adminhomepage")}
+          data-testid="back"
+        >
           <FaArrowLeft />
         </div>
-        <h2 className="name">
-          {companyName}
-          {reportYear && reportYear < currentYear && 
-            <span style={{ fontSize: '14px', color: '#d9534f', marginLeft: '10px', fontStyle: 'italic' }}>
-              (Report from {reportYear})
-            </span>
-          }
-        </h2>
+        <h2 className="name">{companyName}</h2>
       </div>
 
       <div className="tabs">
         <button className="overallscore-btn active">Overall Score</button>
         <button className="graphs-btn">Graphs</button>
-        <button className="edit-summary-btn" onClick={handleEditSummary}>
-          {reportYear && reportYear < currentYear 
-            ? "Create New Year Report" 
-            : "Edit Summary"}
+        <button
+          className="edit-summary-btn"
+          onClick={() =>
+            navigate(`/AdminCategories/company/${companyName}`, {
+              state: { companyId, reportId }, // ✅ Pass correct IDs
+            })
+          }
+        >
+          Edit Summary
         </button>
       </div>
 
-      {loading ? (
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p>Loading data...</p>
-        </div>
-      ) : error ? (
-        <div className="error-container">
-          <p className="error-message">{error}</p>
-        </div>
-      ) : (
-        <div className="tab-content">
-          <table className="score-table">
-            <thead>
-              <tr>
-                <th></th>
-                <th className="ec">Exceptional Compliance</th>
-                <th className="gc">Good Compliance</th>
-                <th className="bc">Basic Compliance</th>
-                <th className="ni">Needs Improvement</th>
-                <th className="u">Unsatisfactory</th>
-                <th>Total Score</th>
-              </tr>
-            </thead>
-            <tbody>
-              {evaluationData.length > 0 ? (
-                evaluationData.map((row, index) => (
-                  <tr key={index}>
-                    <td>
-                      <Link to="#" className="category-link">
-                        {row.category}
-                      </Link>
-                    </td>
-                    <td>{row.exceptional}</td>
-                    <td>{row.good}</td>
-                    <td>{row.basic}</td>
-                    <td>{row.needsImprovement}</td>
-                    <td>{row.unsatisfactory}</td>
-                    <td>{row.totalScore}</td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={7}>
-                    No evaluation data available. Please submit a summary.
+      <div className="tab-content">
+        <table className="score-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th className="ec">Exceptional Compliance</th>
+              <th className="gc">Good Compliance</th>
+              <th className="bc">Basic Compliance</th>
+              <th className="ni">Needs Improvement</th>
+              <th className="u">Unsatisfactory</th>
+              <th>Total Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {evaluationData.length > 0 ? (
+              evaluationData.map((row, index) => (
+                <tr key={index}>
+                  <td>
+                    <Link to="#" className="category-link">
+                      {row.category}
+                    </Link>
                   </td>
+                  <td>{row.exceptional}</td>
+                  <td>{row.good}</td>
+                  <td>{row.basic}</td>
+                  <td>{row.needsImprovement}</td>
+                  <td>{row.unsatisfactory}</td>
+                  <td>{row.totalScore}</td>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+              ))
+            ) : (
+              <tr>
+                <td colSpan={7}>
+                  ⚠️ No evaluation data available. Please submit a summary.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 };

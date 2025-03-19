@@ -98,46 +98,6 @@ function Dashboard() {
     navigate("/login", { replace: true });
   };
 
-  const handleViewSummary = () => {
-    const token = sessionStorage.getItem("token");
-    const storedUser = sessionStorage.getItem("user");
-    
-    if (!token || !storedUser) {
-      navigate("/login");
-      return;
-    }
-    
-    try {
-      const parsedUser = JSON.parse(storedUser);
-      const companyId = parsedUser.companyId;
-      
-
-      fetch(`http://localhost:8080/api/companyreports/company/${companyId}/latest-report`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
-      })
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error(`HTTP error! Status: ${response.status}`);
-          }
-          return response.json();
-        })
-        .then((data) => {
-          // Navigate to the summary page with the latest report ID
-          navigate(`/ClientSummaryPage/${companyId}/${data.reportId}`);
-        })
-        .catch((error) => {
-          console.error("Error fetching latest report:", error);
-          alert("Could not fetch the latest report. Please try again.");
-        });
-    } catch (error) {
-      console.error("Error parsing user data:", error);
-      navigate("/login");
-    }
-  };
-
   return (
     <>
       {/* Show Loader while fetching */}
@@ -224,13 +184,13 @@ function Dashboard() {
 
         {/* Summary Options */}
         <div className="summary-options">
-  <button className="btn-summary" onClick={handleViewSummary}>
-    View Summary
-  </button>
-  <Link className="btn-summary" to="#">
-    Download Summary
-  </Link>
-</div>
+          <Link className="btn-summary" to="/ClientSummaryPage">
+            View Summary
+          </Link>
+          <Link className="btn-summary" to="#">
+            Download Summary
+          </Link>
+        </div>
       </div>
     </>
   );

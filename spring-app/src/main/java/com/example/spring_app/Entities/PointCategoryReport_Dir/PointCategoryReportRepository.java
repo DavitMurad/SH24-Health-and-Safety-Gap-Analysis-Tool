@@ -59,6 +59,7 @@ public interface PointCategoryReportRepository extends JpaRepository<PointCatego
     @Query("SELECT pcr.score FROM PointCategoryReport pcr WHERE pcr.point.id = :pointId AND pcr.company.id = :companyId")
     List<Integer> findScoresByPointIdAndCompanyId(@Param("pointId") Long pointId, @Param("companyId") Long companyId);
 
+
     @Query("SELECT p FROM PointCategoryReport p WHERE p.company.id = :companyId AND p.report.id = :reportId AND p.category.id = :categoryId")
     List<PointCategoryReport> findByCompanyIdAndReportIdAndCategoryId(
             @Param("companyId") Long companyId,
@@ -66,11 +67,5 @@ public interface PointCategoryReportRepository extends JpaRepository<PointCatego
             @Param("categoryId") Long categoryId);
 
     List<PointCategoryReport> findByCompanyIdAndReportId(Long companyId, Long reportId);
-
-    @Query("SELECT p.score FROM PointCategoryReport p WHERE p.point.id = :pointId AND p.company.id = :companyId AND p.report.id = :reportId")
-    List<Integer> findScoresByPointIdAndCompanyIdAndReportId(
-            @Param("pointId") Long pointId,
-            @Param("companyId") Long companyId,
-            @Param("reportId") Long reportId);
-
+        
 }
