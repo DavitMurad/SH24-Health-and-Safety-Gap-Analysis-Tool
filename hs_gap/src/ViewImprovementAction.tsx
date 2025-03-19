@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
+import "./css/ImprovementDetailPage.css";
 
 interface ImprovementAction {
   id: number;
@@ -12,9 +13,8 @@ interface ImprovementAction {
 }
 
 const ViewImprovementAction: React.FC = () => {
-  const { categoryName } = useParams();
+  const { categoryName, id: evaluationPointId } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
   const [user, setUser] = useState<{
     username: string;
     companyId: number;
@@ -24,12 +24,6 @@ const ViewImprovementAction: React.FC = () => {
   >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Extract the evaluation point ID from params
-  const evaluationPointId = useParams().id;
-
-  // Extract reportId from location state or set a default value
-  const reportId = location.state?.reportId || null;
 
   // Get stored user session on mount
   useEffect(() => {
@@ -47,35 +41,27 @@ const ViewImprovementAction: React.FC = () => {
 
     const fetchImprovementActions = async () => {
       try {
-        if (!user.companyId || !evaluationPointId || !reportId) {
-          console.error("❌ Missing required data:", {
-            companyId: user.companyId,
-            evaluationPointId,
-            reportId,
-          });
-          throw new Error(
-            "Missing Company ID, Evaluation Point ID, or Report ID"
-          );
+        if (!user.companyId || !evaluationPointId) {
+          throw new Error("Missing Company ID or Evaluation Point ID");
         }
 
-        console.log("📡 Fetching Improvement Actions for:", {
-          companyId: user.companyId,
-          pointId: evaluationPointId,
-          reportId: reportId,
-        });
+        console.log(
+          "📡 Fetching Improvement Actions for:",
+          user.companyId,
+          evaluationPointId
+        );
 
         const token = sessionStorage.getItem("token");
-        const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
-
-        console.log(`📡 Fetching from URL: ${url}`);
-
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
@@ -83,8 +69,7 @@ const ViewImprovementAction: React.FC = () => {
 
         const data = await response.json();
 
-        // ✅ Map backend data - we should only display one action per point
-        // If multiple actions exist for the same point, they should be combined in the backend
+        // ✅ Map backend data properly
         const mappedData = data.map((item: any) => ({
           id: item.id,
           category: item.category,
@@ -107,7 +92,7 @@ const ViewImprovementAction: React.FC = () => {
     };
 
     fetchImprovementActions();
-  }, [user, evaluationPointId, reportId]);
+  }, [user, evaluationPointId]);
 
   if (loading) return <div className="loading">Loading...</div>;
   if (error) return <div className="error">{error}</div>;
@@ -131,13 +116,7 @@ const ViewImprovementAction: React.FC = () => {
               <Link className="dropdown-item" to="/DashboardPage">
                 Dashboard
               </Link>
-              <button
-                className="dropdown-item"
-                onClick={() => {
-                  sessionStorage.removeItem("user");
-                  navigate("/login");
-                }}
-              >
+              <button className="dropdown-item" onClick={handleLogout}>
                 Logout
               </button>
             </div>
@@ -164,9 +143,11 @@ const ViewImprovementAction: React.FC = () => {
                     {action.gapElementDescription || "No description available"}
                   </td>
                   <td className="action-cell">
-                    <pre className="action-content" data-testid="action-cell">
-                      {action.actionDescription}
-                    </pre>
+                    <textarea
+                      className="action-textarea"
+                      value={action.actionDescription}
+                      readOnly
+                    />
                   </td>
                 </tr>
               ))
@@ -187,7 +168,7 @@ const ViewImprovementAction: React.FC = () => {
         </div>
       </div>
 
-      {/* Enhance styling for pre-formatted text */}
+      {/* Add these styles to your component or CSS file */}
       <style>
         {`
           .improvement-table {
@@ -212,18 +193,21 @@ const ViewImprovementAction: React.FC = () => {
             padding: 0 !important;
           }
           
-          .action-content {
+          .action-textarea {
             width: 100%;
             min-height: 40px;
+            border: none;
             padding: 8px;
-            margin: 0;
-            white-space: pre-wrap;
-            word-wrap: break-word;
+            resize: none;
+            background: transparent;
             font-family: inherit;
             font-size: inherit;
-            background: transparent;
-            border: none;
-            overflow: auto;
+            overflow: hidden;
+          }
+          
+          .action-textarea:focus {
+            outline: none;
+            background-color: #f9f9f9;
           }
         `}
       </style>

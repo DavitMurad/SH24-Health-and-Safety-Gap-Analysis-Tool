@@ -26,6 +26,8 @@ public class CompanyReportKey implements Serializable{
         this.adminId = adminId;
     }
 
+
+
     public Long getCompanyId() {
         return companyId;
     }

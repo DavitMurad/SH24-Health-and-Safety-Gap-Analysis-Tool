@@ -22,8 +22,6 @@ import com.example.spring_app.Entities.Admin_Dir.Admin;
 import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
-import com.example.spring_app.Entities.Client_Dir.Client;
-import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
@@ -34,7 +32,6 @@ import com.example.spring_app.Entities.Point_Dir.PointRepository;
 import com.example.spring_app.Entities.Report_Dir.ReportRepository;
 import com.example.spring_app.Entities.Report_Dir.Report;
 import com.example.spring_app.Controllers.CompanyController;
-import com.example.spring_app.Email.EmailService;
 
 import jakarta.annotation.PostConstruct;
 
@@ -214,12 +211,6 @@ public class PointController {
 
     @Autowired
     private ReportRepository reportRepository;
-
-    @Autowired
-    private ClientRepository clientRepository;
-
-    @Autowired
-    private EmailService emailService;
 
     // ✅ Fetch score for a specific PointCategoryReport
     // @GetMapping("{adminId}/{companyId}/{reportId}/{catId}/{pointId}")
@@ -435,6 +426,7 @@ public class PointController {
     // successfully");
     // }
     // }
+
     @PostMapping("/{adminId}/{companyId}/{reportId}/{categoryId}/submit")
     public ResponseEntity<?> submitScores(
             @PathVariable Long adminId,
@@ -446,32 +438,28 @@ public class PointController {
         System.out.println("🔹 Processing Scores Submission");
         System.out.println("🔹 Scores Received: " + scores);
     
-        Optional<Admin> adminOpt = adminRepository.findById(adminId);
-        Optional<Company> companyOpt = companyRepository.findById(companyId);
-        Optional<Report> reportOpt = reportRepository.findById(reportId);
-        Optional<Category> categoryOpt = catRepository.findById(categoryId);
+        Optional<Admin> admin = adminRepository.findById(adminId);
+        Optional<Company> companyOptional = companyRepository.findById(companyId);
+        Optional<Report> report = reportRepository.findById(reportId);
+        Optional<Category> category = catRepository.findById(categoryId);
     
-        if (adminOpt.isEmpty() || companyOpt.isEmpty() || reportOpt.isEmpty() || categoryOpt.isEmpty()) {
+        if (admin.isEmpty() || companyOptional.isEmpty() || report.isEmpty() || category.isEmpty()) {
             System.out.println("Invalid IDs provided.");
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Invalid IDs provided");
         }
     
-        Admin admin = adminOpt.get();
-        Company company = companyOpt.get();
-        Report report = reportOpt.get();
-        Category category = categoryOpt.get();
+        Company company = companyOptional.get();
     
         for (Map.Entry<Long, Integer> entry : scores.entrySet()) {
             Long pointId = entry.getKey();
             int score = entry.getValue();
     
-            Optional<Point> pointOpt = pointRepository.findById(pointId);
-            if (pointOpt.isEmpty()) {
+            Optional<Point> point = pointRepository.findById(pointId);
+            if (point.isEmpty()) {
                 System.out.println("Skipping invalid point ID: " + pointId);
                 continue;
             }
     
-            Point point = pointOpt.get();
             PointCategoryReportKey key = new PointCategoryReportKey(companyId, reportId, categoryId, adminId, pointId);
             Optional<PointCategoryReport> existingScore = pcrRepository.findById(key);
     
@@ -482,7 +470,8 @@ public class PointController {
                 pcrRepository.save(pcr);
             } else {
                 System.out.println("No existing score found. Inserting new record...");
-                PointCategoryReport newScore = new PointCategoryReport(company, report, category, admin, point, score);
+                PointCategoryReport newScore = new PointCategoryReport(
+                    company, report.get(), category.get(), admin.get(), point.get(), score);
                 pcrRepository.save(newScore);
             }
         }
@@ -494,30 +483,9 @@ public class PointController {
             companyRepository.save(company);
         }
     
-        // ✅ Find client associated with this company and send email notification
-        try {
-            Optional<Client> clientOpt = clientRepository.findByCompanyId(companyId);
-            
-            if (clientOpt.isPresent()) {
-                Client client = clientOpt.get();
-                emailService.sendSubmissionNotificationEmail(
-                    client.getEmail(),
-                    client.getUsername(),  // Ensure Client has `getUsername()`
-                    company.getName()
-                );
-                System.out.println("📧 Email notification sent to client: " + client.getEmail());
-            } else {
-                System.out.println("⚠️ No client found for company ID: " + companyId);
-            }
-        } catch (Exception e) {
-            System.out.println("❌ Failed to send email notification: " + e.getMessage());
-            // Do not return an error; continue with success response
-        }
-    
-        System.out.println("✅ Scores processed successfully.");
+        System.out.println("Scores processed successfully.");
         return ResponseEntity.status(HttpStatus.CREATED).body("Scores submitted successfully and hasSummary updated.");
     }
-    
     
     
 
