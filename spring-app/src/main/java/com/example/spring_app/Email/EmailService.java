@@ -51,6 +51,7 @@ public class EmailService {
 
         sendHtmlEmail(email, subject, body);
     }
+
     public void sendRejectionEmail(String to, String clientName, String companyName) throws MessagingException {
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
@@ -60,12 +61,12 @@ public class EmailService {
         String emailContent = String.format(
                 "<h1>Application Status</h1>" +
                         "<p>Dear %s,</p>" +
-                        "<p>We regret to inform you that your application for partnering with <strong>%s</strong> has been rejected.</p>" +
+                        "<p>We regret to inform you that your application for partnering with <strong>%s</strong> has been rejected.</p>"
+                        +
                         "<p>If you have any questions or require further information, feel free to contact us.</p>" +
                         "<p>Best Regards,</p>" +
                         "<p>The Team</p>",
-                clientName, companyName
-        );
+                clientName, companyName);
 
         helper.setText(emailContent, true);
 
@@ -86,6 +87,19 @@ public class EmailService {
 
         sendHtmlEmail(toEmail, subject, content);
     }
-    
-    
+
+    public void sendSubmissionNotificationEmail(String toEmail, String clientName, String companyName)
+            throws MessagingException {
+        String subject = "Gap Analysis Report Update";
+        String link = "http://localhost:3000/login";
+
+        String content = "<p>Dear " + clientName + ",</p>"
+                + "<p>We're pleased to inform you that a new Gap Analysis report for <strong>" + companyName
+                + "</strong> has been completed and submitted.</p>"
+                + "<p>You can <a href=http://localhost:3000/login>log in to your account</a> to view the analysis results.</p>"
+                + "<p>Thank you for your partnership.</p>"
+                + "<p>Best regards,<br/>The Gap Analysis Team</p>";
+
+        sendHtmlEmail(toEmail, subject, content);
+    }
 }
