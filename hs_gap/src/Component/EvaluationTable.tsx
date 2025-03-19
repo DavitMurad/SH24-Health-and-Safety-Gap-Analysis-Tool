@@ -101,7 +101,9 @@ console.log("🔍 EvaluationTable Debug - Point ID:", evaluationPoints.map(p => 
     categoryId: category?.id || 0,
     pointId: point.id,
     categoryName: category?.categoryName || "Unknown",
-    reportId: reportId || 0  // Replace report with reportId
+    reportId: reportId || 0 , // Replace report with reportId
+    pointTitle: point.title, // ✅ Pass the evaluation point title
+
   }}
   className="evidence-link"
 >

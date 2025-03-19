@@ -35,64 +35,77 @@ const ImprovementDetailPage: React.FC = () => {
     }
   }, [navigate]);
 
-  // Fetch existing improvement action
-  // Fetch existing improvement action
-useEffect(() => {
-  const fetchImprovementActions = async () => {
-    const token = sessionStorage.getItem("token");
-    if (!token || !companyId || !selectedPointId || !reportId) {
-      console.warn("⚠️ Missing required data for fetching improvement actions");
-      return;
-    }
-
-    console.log("🔍 Fetching data with:", {
-      companyId,
-      pointId: selectedPointId,
-      reportId
-    });
-
-    const url = `http://localhost:8080/api/improvement/point/${companyId}/${selectedPointId}/${reportId}`;
-    console.log(`📡 Fetching from URL: ${url}`);
-
-    try {
-      const response = await fetch(url, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+  useEffect(() => {
+    const fetchImprovementActions = async () => {
+      const token = sessionStorage.getItem("token");
+      if (!token || !companyId || !selectedPointId || !reportId) {
+        console.warn("⚠️ Missing required data for fetching improvement actions");
+        return;
+      }
+  
+      console.log("🔍 Fetching data with:", {
+        companyId,
+        pointId: selectedPointId,
+        reportId
       });
-
-      if (!response.ok) {
-        throw new Error(`Failed to fetch: ${response.status}`);
+  
+      const url = `http://localhost:8080/api/improvement/point/${companyId}/${selectedPointId}/${reportId}`;
+      console.log(`📡 Fetching from URL: ${url}`);
+  
+      try {
+        const response = await fetch(url, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        });
+  
+        if (!response.ok) {
+          throw new Error(`Failed to fetch: ${response.status}`);
+        }
+  
+        const data = await response.json();
+        console.log("✅ Retrieved data:", data);
+  
+        if (Array.isArray(data) && data.length > 0) {
+          // Combine all action descriptions from the history
+          const combinedActionDescription = data
+            .map(item => item.actionDescription || "")
+            .filter(desc => desc.trim() !== "")
+            .join("\n\n");
+  
+          setExistingAction(combinedActionDescription);
+  
+          // Ensure Category always has a value
+          const categoryName =
+            data[0].category?.name || location.state?.categoryName || "Uncategorized";
+          setFetchedCategory(categoryName);
+  
+          // Ensure Point Title always has a value
+          const fetchedPointTitle = data[0].point?.title || location.state?.pointTitle;
+          setPointTitle(fetchedPointTitle);
+  
+          console.log("✅ Category:", categoryName);
+          console.log("✅ Point Title:", fetchedPointTitle);
+        } else {
+          console.log("⚠️ No existing improvement actions found");
+  
+          // If no data is found, still ensure defaults
+          setExistingAction("");
+          setFetchedCategory(location.state?.categoryName || "Uncategorized");
+          setPointTitle(location.state?.pointTitle || `Evaluation Point ${selectedPointId}`);
+        }
+      } catch (error) {
+        console.error("❌ Error fetching improvement actions:", error);
+  
+        // If an error occurs, set default values to avoid empty fields
+        setFetchedCategory(location.state?.categoryName || "Uncategorized");
+        setPointTitle(location.state?.pointTitle || `Evaluation Point ${selectedPointId}`);
       }
-
-      const data = await response.json();
-      console.log("✅ Retrieved data:", data);
-
-      if (Array.isArray(data) && data.length > 0) {
-        // Combine all action descriptions from the history
-        const combinedActionDescription = data
-          .map(item => item.actionDescription || "")
-          .filter(desc => desc.trim() !== "")
-          .join("\n\n");
-        
-        setExistingAction(combinedActionDescription);
-        
-        // Use the category name and point title from the first item
-        // (These should be the same for all items with the same pointId)
-        setFetchedCategory(data[0].category?.name || formattedCategoryName);
-        setPointTitle(data[0].point?.title || `Evaluation Point ${selectedPointId}`);
-        
-        console.log("✅ Combined all action descriptions:", combinedActionDescription);
-      } else {
-        console.log("⚠️ No existing improvement actions found");
-        setExistingAction("");
-      }
-    } catch (error) {
-      console.error("❌ Error fetching improvement actions:", error);
-    }
-  };
-
-  fetchImprovementActions();
-}, [companyId, selectedPointId, reportId]);
+    };
+  
+    fetchImprovementActions();
+  }, [companyId, selectedPointId, reportId]);
+  
+  
   // Handle Improvement Action Submission
   const handleSave = async () => {
     if (!companyId || !selectedPointId || !reportId || !newImprovementAction.trim()) {

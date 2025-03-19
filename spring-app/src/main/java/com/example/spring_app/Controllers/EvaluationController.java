@@ -167,9 +167,9 @@ public class EvaluationController {
         List<EvidenceBy> evidenceList = evidenceByRepository.findByCompanyIdAndPointIdAndReportId(companyId, pointId,
                 reportId);
 
-        if (evidenceList.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No evidence found for this report.");
-        }
+                if (evidenceList.isEmpty()) {
+                    return ResponseEntity.ok(Collections.emptyList()); // ✅ Return an empty array instead of an error
+                }
 
         return ResponseEntity.ok(evidenceList);
     }
