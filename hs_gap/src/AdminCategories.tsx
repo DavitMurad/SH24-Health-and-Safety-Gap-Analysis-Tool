@@ -345,6 +345,7 @@ const AdminCategories: React.FC = () => {
             ratingTotals={ratingTotals}
             overallTotal={overallTotal}
             companyId={companyId}
+            reportId={reportId} // Add this line
           />
         </div>
       )}
