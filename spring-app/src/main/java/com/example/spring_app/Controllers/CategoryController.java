@@ -63,7 +63,7 @@ public class CategoryController {
     }
 
     @GetMapping("/{slug}/{companyId}/{reportId}/scores")
-    public List<Integer> getScoresForCategpry(@PathVariable String slug, @PathVariable Long companyId, @PathVariable Long reportId) {
+    public List<Integer> getScoresForCategory(@PathVariable String slug, @PathVariable Long companyId, @PathVariable Long reportId) {
         Category category = categoryRepository.findBySlug(slug);
         if (category == null) {
             System.out.println("here");
