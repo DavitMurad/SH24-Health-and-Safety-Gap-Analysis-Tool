@@ -68,5 +68,4 @@ public class LoginController {
     
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid email or password"));
     }
-    
 }
