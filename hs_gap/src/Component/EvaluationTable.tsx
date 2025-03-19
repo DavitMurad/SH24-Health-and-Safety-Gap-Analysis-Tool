@@ -14,8 +14,7 @@ interface EvaluationTableProps {
   ratingTotals: { [key: string]: number };
   overallTotal: number;
   companyId: number;
-
-
+  reportId: number;  // Add this line
 }
 
 const EvaluationTable: React.FC<EvaluationTableProps> = ({
@@ -28,7 +27,8 @@ const EvaluationTable: React.FC<EvaluationTableProps> = ({
   category,
   ratingTotals,
   overallTotal,
-  companyId
+  companyId,
+  reportId
 
 }) => {
   // Rating labels based on scoring system
@@ -94,36 +94,39 @@ console.log("🔍 EvaluationTable Debug - Point ID:", evaluationPoints.map(p => 
           
           {/* Submit Evidence Link */}
           <div className="rating-cell evidence">
-            <Link
-              to="/submitEvidence"
-              state={{
-                companyId: companyId || 0,
-                categoryId: category?.id || 0,
-                pointId: point.id,
-                categoryName: category?.categoryName || "Unknown",
-              }}
-              className="evidence-link"
-            >
-              Submit Evidence
-            </Link>
+          <Link
+  to="/submitEvidence"
+  state={{
+    companyId: companyId || 0,
+    categoryId: category?.id || 0,
+    pointId: point.id,
+    categoryName: category?.categoryName || "Unknown",
+    reportId: reportId || 0 , // Replace report with reportId
+    pointTitle: point.title, // ✅ Pass the evaluation point title
+
+  }}
+  className="evidence-link"
+>
+  Submit Evidence
+</Link>
           </div>
           
           {/* Improvement Action Link */}
           <div className="rating-cell summary">
-            <Link
-              to="/ImprovementDetailPage"
-              state={{
-                ruleId: point.id,
-                categoryId: category?.id || 0,
-                companyId: companyId || 0,
-                categoryName: currentCategory,
-              }}
-              className="summary-link"
-            >
-              Write a Summary
-            </Link>
-
-          </div>
+  <Link
+    to="/ImprovementDetailPage"
+    state={{
+      ruleId: point.id,
+      categoryId: category?.id || 0,
+      companyId: companyId || 0,
+      categoryName: currentCategory,
+      reportId: reportId || 0  // Add the reportId
+    }}
+    className="summary-link"
+  >
+    Write a Summary
+  </Link>
+</div>
         </div>
       ))}
       

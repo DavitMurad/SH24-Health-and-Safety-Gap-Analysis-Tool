@@ -304,17 +304,17 @@ const AdminCategories: React.FC = () => {
         </div>
       </div>
 
-      {/* Back Button */}
-      <div className="back-button-container">
-        <Link to="/AdminHomepage" className="back-button">
-          ← Back to Admin Homepage
-        </Link>
-      </div>
-
       <h2 className="evaluation-title">
         Evaluation: {category?.categoryName || "Select a Category"} for{" "}
         {decodedCompanyName}
       </h2>
+
+      {/* Back Button */}
+      <div className="back-homepage-container">
+        <Link to="/AdminHomepage" className="back-homepage">
+          ← Back to Admin Homepage
+        </Link>
+      </div>
 
       {isLoading ? (
         <div className="loading-container">
@@ -334,17 +334,19 @@ const AdminCategories: React.FC = () => {
             }}
           />
 
-          <EvaluationTable
-              currentCategory={category?.categoryName || ""}
-              evaluationPoints={category?.questions || []}
-              adminScores={adminScores}
-              onScoreChange={handleRatingChange}
-              onSubmit={submitChanges}
-              user={user}
-              category={category}
-              ratingTotals={ratingTotals}
-              overallTotal={overallTotal} 
-              companyId={companyId}      />
+<EvaluationTable
+  currentCategory={category?.categoryName || ""}
+  evaluationPoints={category?.questions || []}
+  adminScores={adminScores}
+  onScoreChange={handleRatingChange}
+  onSubmit={submitChanges}
+  user={user}
+  category={category}
+  ratingTotals={ratingTotals}
+  overallTotal={overallTotal} 
+  companyId={companyId}
+  reportId={reportId}  // Add this line
+/>
         </div>
       )}
 

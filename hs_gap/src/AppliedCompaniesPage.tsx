@@ -160,11 +160,11 @@ const AppliedCompaniesPage: React.FC = () => {
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/profile">
-              Profile
+            <Link className="dropdown-item" to="/OverallHomepage">
+              Home Page
             </Link>
-            <Link className="dropdown-item" to="/PastSummaries">
-              Past Summaries
+            <Link className="dropdown-item" to="/DashboardPage">
+              Dashboard
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
