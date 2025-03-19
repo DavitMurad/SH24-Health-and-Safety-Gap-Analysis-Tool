@@ -15,14 +15,19 @@ const ViewImprovementAction: React.FC = () => {
   const { categoryName } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState<{ username: string; companyId: number } | null>(null);
-  const [improvementActions, setImprovementActions] = useState<ImprovementAction[]>([]);
+  const [user, setUser] = useState<{
+    username: string;
+    companyId: number;
+  } | null>(null);
+  const [improvementActions, setImprovementActions] = useState<
+    ImprovementAction[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Extract the evaluation point ID from params
   const evaluationPointId = useParams().id;
-  
+
   // Extract reportId from location state or set a default value
   const reportId = location.state?.reportId || null;
 
@@ -46,22 +51,24 @@ const ViewImprovementAction: React.FC = () => {
           console.error("❌ Missing required data:", {
             companyId: user.companyId,
             evaluationPointId,
-            reportId
+            reportId,
           });
-          throw new Error("Missing Company ID, Evaluation Point ID, or Report ID");
+          throw new Error(
+            "Missing Company ID, Evaluation Point ID, or Report ID"
+          );
         }
 
         console.log("📡 Fetching Improvement Actions for:", {
           companyId: user.companyId,
           pointId: evaluationPointId,
-          reportId: reportId
+          reportId: reportId,
         });
 
         const token = sessionStorage.getItem("token");
         const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
-        
+
         console.log(`📡 Fetching from URL: ${url}`);
-        
+
         const response = await fetch(url, {
           method: "GET",
           headers: {
@@ -118,12 +125,21 @@ const ViewImprovementAction: React.FC = () => {
           <div className="dropdown">
             <button className="dropdown-btn">{user?.username || "User"}</button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={() => {
-                sessionStorage.removeItem("user");
-                navigate("/login");
-              }}>Logout</button>
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button
+                className="dropdown-item"
+                onClick={() => {
+                  sessionStorage.removeItem("user");
+                  navigate("/login");
+                }}
+              >
+                Logout
+              </button>
             </div>
           </div>
         </div>
@@ -148,9 +164,9 @@ const ViewImprovementAction: React.FC = () => {
                     {action.gapElementDescription || "No description available"}
                   </td>
                   <td className="action-cell">
-                    <pre 
-                      className="action-content"
-                    >{action.actionDescription}</pre>
+                    <pre className="action-content" data-testid="action-cell">
+                      {action.actionDescription}
+                    </pre>
                   </td>
                 </tr>
               ))

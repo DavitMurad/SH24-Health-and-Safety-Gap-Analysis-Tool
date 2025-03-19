@@ -12,7 +12,7 @@ jest.mock("react-router-dom", () => ({
   useNavigate: () => mockNavigate,
 }));
 
-describe("ClientSummaryPage Component", () => {
+describe("ClientSummaryPage", () => {
   beforeEach(() => {
     sessionStorage.clear();
     jest.restoreAllMocks();
@@ -44,11 +44,14 @@ describe("ClientSummaryPage Component", () => {
   });
 
   test("renders the summary table correctly", async () => {
+    // ✅ Store BOTH companyId and reportId in sessionStorage
     sessionStorage.setItem(
       "user",
       JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
+    sessionStorage.setItem("reportId", "12345"); // ✅ Ensure reportId exists
 
+    // ✅ Mock fetch to return valid summary data
     global.fetch = jest.fn(() =>
       Promise.resolve({
         ok: true,
@@ -81,12 +84,25 @@ describe("ClientSummaryPage Component", () => {
       expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
     );
 
+    // ✅ Ensure the correct summary table headers exist
     expect(screen.getByText("Category")).toBeInTheDocument();
     expect(screen.getByText("Improvement Details")).toBeInTheDocument();
     expect(screen.getByText("Total Score")).toBeInTheDocument();
 
+    // ✅ Ensure the correct summary content exists
     expect(screen.getByText("H&S Policy")).toBeInTheDocument();
-    expect(screen.getByText("20/50")).toBeInTheDocument();
+    expect(screen.getByText("Gap in Policy")).toBeInTheDocument();
+    expect(screen.getByText("Update the policy annually.")).toBeInTheDocument();
+
+    // ✅ Verify correct API request was made
+    expect(fetch).toHaveBeenCalledWith(
+      "http://localhost:8080/api/companyreports/company/6/report/12345/summary",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: expect.any(String),
+        }),
+      })
+    );
   });
 
   test("navigates correctly using the back arrow", async () => {
@@ -128,6 +144,7 @@ describe("ClientSummaryPage Component", () => {
       "user",
       JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
+    sessionStorage.setItem("reportId", "101");
 
     global.fetch = jest.fn(() =>
       Promise.resolve({

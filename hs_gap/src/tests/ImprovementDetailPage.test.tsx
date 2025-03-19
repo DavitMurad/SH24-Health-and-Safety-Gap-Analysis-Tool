@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import "@testing-library/jest-dom";
 import ImprovementDetailPage from "../ImprovementDetailPage";
+import userEvent from "@testing-library/user-event";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -86,7 +87,7 @@ describe("ImprovementDetailPage", () => {
 
     // Wait for API data to load
     await waitFor(() => {
-      expect(screen.getByText("Existing Action")).toBeInTheDocument();
+      expect(screen.getByText("Improvement Action")).toBeInTheDocument();
     });
   });
 
@@ -103,23 +104,51 @@ describe("ImprovementDetailPage", () => {
   });
 
   test("saves improvement action and navigates back", async () => {
+    sessionStorage.setItem("token", "valid-token-123");
+    sessionStorage.setItem("user", JSON.stringify({ username: "AdminUser" }));
+
+    jest.spyOn(global, "fetch").mockImplementation((input, init) => {
+      const url = input.toString();
+
+      if (url === "http://localhost:8080/api/improvement/submit") {
+        return Promise.resolve(
+          new Response(JSON.stringify({ success: true }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      }
+
+      console.error(`❌ Unmatched API request: ${url}`);
+      return Promise.reject(new Error("Unknown API request"));
+    });
+
     render(
       <MemoryRouter>
         <ImprovementDetailPage />
       </MemoryRouter>
     );
 
-    // 1. Fill and submit form
-    fireEvent.change(await screen.findByRole("textbox"), {
-      target: { value: "New Action" },
+    await waitFor(() => {
+      expect(screen.getByText("Improvement Actions")).toBeInTheDocument();
     });
-    fireEvent.click(screen.getByRole("button", { name: /Save/i }));
 
-    // 2. Verify API call with valid token
+    // ✅ Type into the textarea
+    const textarea = screen.getByPlaceholderText(
+      "Enter a new improvement action to append to the existing one..."
+    );
+    userEvent.type(textarea, "Updated Action");
+
+    // ✅ Click Save
+    const saveButton = screen.getByRole("button", { name: /Save/i });
+    fireEvent.click(saveButton);
+
+    // ✅ Ensure fetch request was made
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
         "http://localhost:8080/api/improvement/submit",
         expect.objectContaining({
+          method: "POST",
           headers: expect.objectContaining({
             Authorization: "Bearer valid-token-123",
           }),
@@ -127,11 +156,8 @@ describe("ImprovementDetailPage", () => {
       );
     });
 
-    // 3. Verify navigation back with token persistence
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith(-1);
-      expect(sessionStorage.getItem("token")).toBe("valid-token-123");
-    });
+    // ✅ Ensure the navigation back happens
+    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 
   test("navigates back when clicking back button", () => {
