@@ -61,6 +61,10 @@ function AppComponent() {
         <Route path="/Loader" element={<UserGraphSummary />} />
         <Route path="/admin/rejected-applications" element={<ApplicationReject />} />
         <Route path="/view-improvement-action/:categoryName/:id/:reportId" element={<ViewImprovementAction />} />
+        <Route path ="forgot-password" element = {<ForgotPassword/>}/>
+        <Route path="/reset-password" element={<ResetPassword />} />
+
+
       </Routes>
     </Router>
   );
