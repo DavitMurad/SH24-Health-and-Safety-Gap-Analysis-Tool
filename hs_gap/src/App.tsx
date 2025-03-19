@@ -41,25 +41,49 @@ function AppComponent() {
         <Route path="/categories/:slug" element={<CategoryPage />} />
         <Route path="/AdminHomepage" element={<AdminHomepage />} />
         <Route path="/admin/:companyName" element={<AdminSummaryPage />} />
-        <Route path="/ImprovementDetailPage" element={<ImprovementDetailPage />} />
+        <Route
+          path="/ImprovementDetailPage"
+          element={<ImprovementDetailPage />}
+        />
         <Route path="/PieChart" element={<PieChart />} />
         <Route path="/DonutChart" element={<DonutChart />} />
         <Route path="/SubmitEvidence" element={<SubmitEvidence />} />
         <Route path="/NightingaleChart" element={<NightingaleChart />} />
         <Route path="/password-setup" element={<PasswordSetup />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
-        <Route path="/admin/applied-companies" element={<AppliedCompaniesPage />} />
+        <Route
+          path="/admin/applied-companies"
+          element={<AppliedCompaniesPage />}
+        />
         <Route path="/PasswordSetup" element={<PasswordSetup />} />
-        <Route path="/AdminCategories/company/:companyName" element={<AdminCategories />} />
+        <Route
+          path="/AdminCategories/company/:companyName"
+          element={<AdminCategories />}
+        />
         <Route path="/SummaryPage/:year" element={<SummaryPage />} />
-        <Route path="/view-evidence/:categoryName/:evaluationPointId" element={<ViewEvidence />} />
-        <Route path="/ClientSummaryPage" element={<ClientSummaryPage />} />
-        <Route path="/ClientImprovementDetail/:category" element={<CategoryImprovementDetail />} />
+        <Route
+          path="/view-evidence/:categoryName/:evaluationPointId/:reportId"
+          element={<ViewEvidence />}
+        />
+        <Route
+          path="/ClientSummaryPage/:companyId/:reportId"
+          element={<ClientSummaryPage />}
+        />
+        <Route
+          path="/ClientImprovementDetail/:category"
+          element={<CategoryImprovementDetail />}
+        />
         <Route path="/UserGraphSummary" element={<UserGraphSummary />} />
         <Route path="/Loader" element={<UserGraphSummary />} />
-        <Route path="/admin/rejected-applications" element={<ApplicationReject />} />
-        <Route path="/view-improvement-action/:categoryName/:id" element={<ViewImprovementAction />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route
+          path="/admin/rejected-applications"
+          element={<ApplicationReject />}
+        />
+        <Route
+          path="/view-improvement-action/:categoryName/:id/:reportId"
+          element={<ViewImprovementAction />}
+        />
+        <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/admin/company-graphs/:companyName" element={<AdminGraphSummary />} />
         

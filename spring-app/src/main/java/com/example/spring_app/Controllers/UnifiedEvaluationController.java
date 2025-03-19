@@ -1,5 +1,6 @@
 package com.example.spring_app.Controllers;
 
+import java.security.Principal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -121,56 +122,145 @@ public class UnifiedEvaluationController {
     // return scores.stream().mapToInt(Integer::intValue).average().orElse(0.0);
     // }
 
-    @GetMapping("/categories-with-details/{companyId}")
-    public ResponseEntity<List<CategoryResponse>> getCategoriesWithDetailsForCompany(@PathVariable Long companyId) {
-        System.out.println("🔍 Received companyId: " + companyId);
-    
-        if (companyId == null || companyId <= 0) {
-            System.err.println("❌ Invalid companyId received: " + companyId);
+    // @GetMapping("/categories-with-details/{companyId}")
+    // public ResponseEntity<List<CategoryResponse>>
+    // getCategoriesWithDetailsForCompany(@PathVariable Long companyId) {
+    // System.out.println("🔍 Received companyId: " + companyId);
+
+    // if (companyId == null || companyId <= 0) {
+    // System.err.println("❌ Invalid companyId received: " + companyId);
+    // return ResponseEntity.badRequest().build();
+    // }
+
+    // List<Category> categories = categoryRepository.findAll();
+    // List<CategoryResponse> response = categories.stream()
+    // .map(category -> mapToCategoryResponseForCompany(category, companyId))
+    // .toList();
+
+    // return ResponseEntity.ok(response);
+    // }
+
+    // // ✅ Map Category -> Points for a specific company
+    // private CategoryResponse mapToCategoryResponseForCompany(Category category,
+    // Long companyId) {
+    // List<PointResponse> pointResponses =
+    // pointRepository.findByCategoryId(category.getId()).stream()
+    // .map(point -> mapToPointResponseForCompany(point, companyId))
+    // .toList();
+
+    // double overallCategoryScore =
+    // calculateCategoryScoreForCompany(category.getId(), companyId);
+
+    // return new CategoryResponse(category.getId(), category.getCategoryName(),
+    // overallCategoryScore, pointResponses);
+    // }
+
+    // private PointResponse mapToPointResponseForCompany(Point point, Long
+    // companyId) {
+    // List<EvidenceResponse> evidenceResponses =
+    // evidenceByRepository.findByCompanyIdAndPointId(companyId,
+    // point.getId()).stream()
+    // .map(e -> new EvidenceResponse(e.getId(), e.getAdminComment(),
+    // e.getEvidenceFileUrl(), e.getSubmittedAt()))
+    // .toList();
+
+    // List<ImprovementActionResponse> improvementResponses =
+    // improvementActionRepository.findByCompanyIdAndPointId(companyId,
+    // point.getId()).stream()
+    // .map(i -> new ImprovementActionResponse(i.getId(), i.getActionDescription()))
+    // .toList();
+
+    // double overallPointScore = calculatePointScoreForCompany(point.getId(),
+    // companyId);
+
+    // return new PointResponse(point.getId(), point.getTitle(), point.getUiId(),
+    // point.getPointNum(), overallPointScore, evidenceResponses,
+    // improvementResponses);
+    // }
+
+    // // ✅ Calculate **Category Score** for a specific company
+    // private double calculateCategoryScoreForCompany(Long categoryId, Long
+    // companyId) {
+    // List<Point> points = pointRepository.findByCategoryId(categoryId);
+    // List<Double> scores = points.stream()
+    // .map(p -> calculatePointScoreForCompany(p.getId(), companyId))
+    // .filter(score -> score > 0.0)
+    // .toList();
+
+    // if (scores.isEmpty())
+    // return 0.0;
+    // return
+    // scores.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+    // }
+
+    // // ✅ Calculate **Point Score** for a specific company
+    // private double calculatePointScoreForCompany(Long pointId, Long companyId) {
+    // List<Integer> scores =
+    // pointCategoryReportRepository.findScoresByPointIdAndCompanyId(pointId,
+    // companyId);
+    // if (scores.isEmpty())
+    // return 0.0;
+
+    // return scores.stream().mapToInt(Integer::intValue).average().orElse(0.0);
+    // }
+
+    @GetMapping("/categories-with-details/{companyId}/{reportId}")
+    public ResponseEntity<List<CategoryResponse>> getCategoriesWithDetailsForCompany(
+            @PathVariable Long companyId,
+            @PathVariable Long reportId,
+            Principal principal) {
+
+        System.out.println("🔍 API HIT - User: " + principal.getName());
+        System.out.println("🔍 Received companyId: " + companyId + ", reportId: " + reportId);
+
+        if (companyId == null || companyId <= 0 || reportId == null || reportId <= 0) {
+            System.err.println("❌ Invalid parameters received. companyId: " + companyId + ", reportId: " + reportId);
             return ResponseEntity.badRequest().build();
         }
-    
+
         List<Category> categories = categoryRepository.findAll();
         List<CategoryResponse> response = categories.stream()
-                .map(category -> mapToCategoryResponseForCompany(category, companyId))
+                .map(category -> mapToCategoryResponseForCompanyAndReport(category, companyId, reportId))
                 .toList();
-    
+
         return ResponseEntity.ok(response);
     }
-    
 
-    // ✅ Map Category -> Points for a specific company
-    private CategoryResponse mapToCategoryResponseForCompany(Category category, Long companyId) {
+    // Update mapping method to include reportId
+    private CategoryResponse mapToCategoryResponseForCompanyAndReport(Category category, Long companyId,
+            Long reportId) {
         List<PointResponse> pointResponses = pointRepository.findByCategoryId(category.getId()).stream()
-                .map(point -> mapToPointResponseForCompany(point, companyId))
+                .map(point -> mapToPointResponseForCompanyAndReport(point, companyId, reportId))
                 .toList();
 
-        double overallCategoryScore = calculateCategoryScoreForCompany(category.getId(), companyId);
+        double overallCategoryScore = calculateCategoryScoreForCompanyAndReport(category.getId(), companyId, reportId);
 
         return new CategoryResponse(category.getId(), category.getCategoryName(), overallCategoryScore, pointResponses);
     }
 
-    private PointResponse mapToPointResponseForCompany(Point point, Long companyId) {
-        List<EvidenceResponse> evidenceResponses = evidenceByRepository.findByCompanyIdAndPointId(companyId, point.getId()).stream()
-                .map(e -> new EvidenceResponse(e.getId(), e.getAdminComment(), e.getEvidenceFileUrl(), e.getSubmittedAt()))
+    private PointResponse mapToPointResponseForCompanyAndReport(Point point, Long companyId, Long reportId) {
+        List<EvidenceResponse> evidenceResponses = evidenceByRepository
+                .findByCompanyIdAndPointIdAndReportId(companyId, point.getId(), reportId).stream()
+                .map(e -> new EvidenceResponse(e.getId(), e.getAdminComment(), e.getEvidenceFileUrl(),
+                        e.getSubmittedAt()))
                 .toList();
-    
-        List<ImprovementActionResponse> improvementResponses = improvementActionRepository.findByCompanyIdAndPointId(companyId, point.getId()).stream()
+
+        List<ImprovementActionResponse> improvementResponses = improvementActionRepository
+                .findByCompanyIdAndPointIdAndReportId(companyId, point.getId(), reportId).stream()
                 .map(i -> new ImprovementActionResponse(i.getId(), i.getActionDescription()))
                 .toList();
-    
-        double overallPointScore = calculatePointScoreForCompany(point.getId(), companyId);
-    
-        return new PointResponse(point.getId(), point.getTitle(), point.getUiId(), point.getPointNum(), overallPointScore, evidenceResponses, improvementResponses);
-    }
-    
-    
 
-    // ✅ Calculate **Category Score** for a specific company
-    private double calculateCategoryScoreForCompany(Long categoryId, Long companyId) {
+        double overallPointScore = calculatePointScoreForCompanyAndReport(point.getId(), companyId, reportId);
+
+        return new PointResponse(point.getId(), point.getTitle(), point.getUiId(), point.getPointNum(),
+                overallPointScore, evidenceResponses, improvementResponses);
+    }
+
+    // Update calculation methods to include reportId
+    private double calculateCategoryScoreForCompanyAndReport(Long categoryId, Long companyId, Long reportId) {
         List<Point> points = pointRepository.findByCategoryId(categoryId);
         List<Double> scores = points.stream()
-                .map(p -> calculatePointScoreForCompany(p.getId(), companyId))
+                .map(p -> calculatePointScoreForCompanyAndReport(p.getId(), companyId, reportId))
                 .filter(score -> score > 0.0)
                 .toList();
 
@@ -179,12 +269,13 @@ public class UnifiedEvaluationController {
         return scores.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
     }
 
-    // ✅ Calculate **Point Score** for a specific company
-    private double calculatePointScoreForCompany(Long pointId, Long companyId) {
-        List<Integer> scores = pointCategoryReportRepository.findScoresByPointIdAndCompanyId(pointId, companyId);
+    private double calculatePointScoreForCompanyAndReport(Long pointId, Long companyId, Long reportId) {
+        List<Integer> scores = pointCategoryReportRepository.findScoresByPointIdAndCompanyIdAndReportId(pointId,
+                companyId, reportId);
         if (scores.isEmpty())
             return 0.0;
 
         return scores.stream().mapToInt(Integer::intValue).average().orElse(0.0);
     }
+
 }

@@ -36,9 +36,6 @@ const AdminHomepage: React.FC = () => {
     username: string;
     role: string;
   } | null>(null);
-  // const [user, setUser] = useState<{ username: string; role: string } | null>(
-  //   null
-  // );
   const [showPopup, setShowPopup] = useState(false);
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
@@ -61,6 +58,7 @@ const AdminHomepage: React.FC = () => {
   const { companyName } = useParams();
   const location = useLocation();
   const { companyId, reportId } = location.state || {};
+
   useEffect(() => {
     const fetchCompanies = async () => {
       setLoading(true);
@@ -329,6 +327,91 @@ const AdminHomepage: React.FC = () => {
       document.removeEventListener("mousedown", handleOutsideClick);
     };
   }, [showPopup]);
+
+  // Function to ensure we have a valid report ID before navigation
+  const ensureReportId = async (company: Company): Promise<number | null> => {
+    if (company.reportId) return company.reportId;
+
+    const token = sessionStorage.getItem("token");
+    if (!token) return null;
+
+    try {
+      // Try to get the latest report for this company
+      const response = await fetch(
+        `http://localhost:8080/api/companyreports/company/${company.id}/latest-report`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      if (!response.ok) return null;
+
+      const data = await response.json();
+      console.log(
+        `✅ Fetched latest report ID for company ${company.name}:`,
+        data.reportId
+      );
+      return data.reportId;
+    } catch (error) {
+      console.error(
+        `❌ Error fetching latest report for company ${company.id}:`,
+        error
+      );
+      return null;
+    }
+  };
+
+  // Handle click on company item
+  const handleCompanyClick = async (
+    company: Company,
+    event: React.MouseEvent
+  ) => {
+    event.preventDefault(); // Prevent the default Link behavior
+
+    // Show loading indicator
+    setLoading(true);
+
+    try {
+      // Try to get a report ID if not already available
+      if (!company.reportId) {
+        console.log(
+          `🔍 No reportId for company ${company.name}, trying to fetch latest report`
+        );
+        const latestReportId = await ensureReportId(company);
+
+        if (!latestReportId) {
+          alert(
+            "No report available for this company. Please create a report first."
+          );
+          setLoading(false);
+          return;
+        }
+
+        company.reportId = latestReportId;
+      }
+
+      console.log(
+        `✅ Navigating to company ${company.name} with reportId ${company.reportId}`
+      );
+
+      // Now navigate with the guaranteed report ID
+      navigate(`/admin/${encodeURIComponent(company.name)}`, {
+        state: {
+          companyId: company.id,
+          reportId: company.reportId,
+          name: company.name,
+        },
+      });
+    } catch (error) {
+      console.error(
+        `❌ Error preparing navigation for company ${company.id}:`,
+        error
+      );
+      alert("Error loading company summary. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <>

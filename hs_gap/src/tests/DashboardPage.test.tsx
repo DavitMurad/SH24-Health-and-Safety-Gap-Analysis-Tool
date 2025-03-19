@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { MemoryRouter, Routes, Route, useNavigate } from "react-router-dom";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "../DashboardPage";
@@ -91,12 +91,21 @@ describe("DashboardPage", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/categories/healthcare");
   });
 
-  test("direct to right page when view summary button is clicked", async () => {
+  test("navigates to the right page with company and latest report ID when 'View Summary' is clicked", async () => {
+    // ✅ Mock session storage
     sessionStorage.setItem(
       "user",
-      JSON.stringify({ username: "JohnDoe", role: "CLIENT" })
+      JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
     sessionStorage.setItem("token", "fake-token");
+
+    // ✅ Mock fetch to return a fake reportId
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ reportId: 6 }), // Simulated API response
+      })
+    ) as jest.Mock;
 
     render(
       <MemoryRouter>
@@ -104,10 +113,28 @@ describe("DashboardPage", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("View Summary")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("View Summary")).toBeInTheDocument();
+    });
 
-    const viewSummary = screen.getByRole("link", { name: /view summary/i });
-    expect(viewSummary).toHaveAttribute("href", "/ClientSummaryPage");
+    // Click the button
+    const viewSummary = screen.getByRole("button", { name: /view summary/i });
+    fireEvent.click(viewSummary);
+
+    // ✅ Verify fetch was called correctly
+    expect(fetch).toHaveBeenCalledWith(
+      "http://localhost:8080/api/companyreports/company/6/latest-report",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer fake-token",
+        }),
+      })
+    );
+
+    // ✅ Wait for navigation to be called
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/ClientSummaryPage/6/6");
+    });
   });
 
   test("opens dropdown menu and navigates correctly", async () => {

@@ -12,8 +12,12 @@ import com.example.spring_app.Controllers.UnifiedEvaluationController.Improvemen
 @Repository
 public interface ImprovementActionRepository extends JpaRepository<ImprovementAction, Long> {
     @Query("SELECT i FROM ImprovementAction i WHERE i.point.id = :pointId")
-    List<ImprovementAction> findByPointId(@Param("pointId") Long pointId);  
+    List<ImprovementAction> findByPointId(@Param("pointId") Long pointId);
+
     @Query("SELECT i FROM ImprovementAction i WHERE i.company.id = :companyId AND i.point.id = :pointId")
-    List<ImprovementAction> findByCompanyIdAndPointId(@Param("companyId") Long companyId, @Param("pointId") Long pointId);
- 
+    List<ImprovementAction> findByCompanyIdAndPointId(@Param("companyId") Long companyId,
+            @Param("pointId") Long pointId);
+
+    List<ImprovementAction> findByCompanyIdAndPointIdAndReportId(Long companyId, Long pointId, Long reportId);
+
 }
