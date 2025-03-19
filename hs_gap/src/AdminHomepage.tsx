@@ -62,7 +62,7 @@ const AdminHomepage: React.FC = () => {
     
       try {
         // Use the new endpoint that includes approval status
-        const response = await fetch("http://localhost:8080/api/companies/with-status", {
+        const response = await fetch("http://localhost:8080/api/companies/with-status-v2", {
           headers: { Authorization: `Bearer ${token}` },
         });
     
@@ -173,21 +173,34 @@ const AdminHomepage: React.FC = () => {
     navigate("/login", { replace: true });
   };
 
-  // Updated filtering: only return companies if query exactly matches the company name (case-insensitive)
+  // Handle form submission for search (only search on submit, not dynamically)
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (query.trim() === "") {
+      setFilteredData([]);
+      setListVisible(false);
+      setAllCompaniesView(false);
+      return;
+    }
+
+    const exactMatch = companies.filter(
+      company => company.name.toLowerCase() === query.trim().toLowerCase()
+    );
+
+    setFilteredData(sortCompaniesByDate(exactMatch));
+    setListVisible(true);
+    setAllCompaniesView(false);
+  };
+
+  // Clear the search effect on query change - removing dynamic filtering
   useEffect(() => {
     if (query.trim() === "") {
       setFilteredData([]);
       setListVisible(false);
       setAllCompaniesView(false);
-    } else {
-      const results = companies.filter(
-        (company) => company.name.toLowerCase() === query.trim().toLowerCase()
-      );
-      setFilteredData(sortCompaniesByDate(results));
-      setListVisible(true);
-      setAllCompaniesView(false);
     }
-  }, [query, companies]);
+  }, [query]);
 
   const handleShowAllCompanies = () => {
     setQuery("");
@@ -290,24 +303,39 @@ const AdminHomepage: React.FC = () => {
     };
   }, [showPopup]);
   
-
-
-
   return (
     <>
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown">
-          <button className="dropdown-btn">
+          <button 
+            className="dropdown-btn"
+            style={{
+              display: "flex",
+              visibility: "visible",
+              backgroundColor: "#2aa9d7",
+              color: "#ffffff",
+              padding: "6px",
+              border: "none",
+              fontFamily: "Montserrat, sans-serif",
+              fontWeight: "bold",
+              marginRight: "20px",
+              width: "200px",
+              borderRadius: "25px",
+              cursor: "pointer",
+              alignItems: "center",
+              justifyContent: "center"
+            }}
+          >
             {user?.username || "Admin"}
           </button>
           <div className="dropdown-content">
             <button className="dropdown-item" onClick={handleShowAllCompanies}>
               All Companies
             </button>
-            <Link className="dropdown-item" to="/settings">
-              Settings
+            <Link className="dropdown-item" to="/OverallHomepage">
+              Home Page
             </Link>
             <button className="dropdown-item" onClick={handleLogout}>
               Logout
@@ -319,7 +347,7 @@ const AdminHomepage: React.FC = () => {
       {/* Page Title & Search Bar */}
       <div className="title">
         <h2 className="summary">Company Summaries</h2>
-        <div className="search-group">
+        <form className="search-group" onSubmit={handleSearch}>
           <input
             type="text"
             className="search-bar"
@@ -327,32 +355,38 @@ const AdminHomepage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </div>
+          <button 
+            type="submit" 
+            className="search-btn"
+          >
+            Search
+          </button>
+        </form>
         <div style={{ position: "relative", display: "inline-block" }}>
-  <button
-    className="btn new-summary"
-    onClick={() => setShowPopup(true)}
-  >
-    New Summary +
-  </button>
-  {gapAnalysisCompanies.length > 0 && (
-    <span
-      style={{
-        position: "absolute",
-        top: "-8px",
-        right: "-8px",
-        backgroundColor: "red",
-        color: "white",
-        borderRadius: "50%",
-        padding: "4px 8px",
-        fontSize: "12px",
-        fontWeight: "bold",
-      }}
-    >
-      {gapAnalysisCompanies.length > 9 ? "9+" : gapAnalysisCompanies.length}
-    </span>
-  )}
-</div>
+          <button
+            className="btn new-summary"
+            onClick={() => setShowPopup(true)}
+          >
+            New Summary +
+          </button>
+          {gapAnalysisCompanies.length > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                top: "-8px",
+                right: "-8px",
+                backgroundColor: "red",
+                color: "white",
+                borderRadius: "50%",
+                padding: "4px 8px",
+                fontSize: "12px",
+                fontWeight: "bold",
+              }}
+            >
+              {gapAnalysisCompanies.length > 9 ? "9+" : gapAnalysisCompanies.length}
+            </span>
+          )}
+        </div>
 
         <div style={{ position: "relative", display: "inline-block" }}>
           <Link className="btn new-summary" to="/admin/applied-companies">
@@ -390,7 +424,7 @@ const AdminHomepage: React.FC = () => {
       )}
 
       {/* Render logo in white space under search bar when no search is active */}
-      {query.trim() === "" && !allCompaniesView && (
+      {query.trim() === "" && !allCompaniesView && !listVisible && (
         <div className="logo-container">
           <img src="/image/Logo.png" alt="Logo" className="logo" />
         </div>
@@ -410,28 +444,51 @@ const AdminHomepage: React.FC = () => {
           <p>Error: {error}</p>
         ) : listVisible || allCompaniesView || filteredData.length > 0 ? (
           <>
-           <ul className="company-list">
-  {companies
-    .filter((company) => company.hasSummary) // ✅ Show only companies with summaries
-    .map((company) => (
-      <li key={company.id} className="company-item">
-        <Link
-          to={`/admin/${encodeURIComponent(company.name)}`}
-          state={{
-            companyId: company.id,
-            reportId: company.reportId || null,
-            name: company.name,
-          }}
-          className="company-link"
-        >
-          <span className="company-name">{company.name}</span>
-          <span className="company-date">{company.addedDate}</span>
-        </Link>
-      </li>
-    ))}
-</ul>
+            <ul className="company-list">
+              {/* If in "All Companies" view, show all companies with summaries */}
+              {allCompaniesView ? (
+                companies
+                  .filter((company) => company.hasSummary)
+                  .map((company) => (
+                    <li key={company.id} className="company-item">
+                      <Link
+                        to={`/admin/${encodeURIComponent(company.name)}`}
+                        state={{
+                          companyId: company.id,
+                          reportId: company.reportId || null,
+                          name: company.name,
+                        }}
+                        className="company-link"
+                      >
+                        <span className="company-name">{company.name}</span>
+                        <span className="company-date">{company.addedDate}</span>
+                      </Link>
+                    </li>
+                  ))
+              ) : (
+                // Otherwise, show filtered results (from exact search)
+                filteredData
+                  .filter((company) => company.hasSummary)
+                  .map((company) => (
+                    <li key={company.id} className="company-item">
+                      <Link
+                        to={`/admin/${encodeURIComponent(company.name)}`}
+                        state={{
+                          companyId: company.id,
+                          reportId: company.reportId || null,
+                          name: company.name,
+                        }}
+                        className="company-link"
+                      >
+                        <span className="company-name">{company.name}</span>
+                        <span className="company-date">{company.addedDate}</span>
+                      </Link>
+                    </li>
+                  ))
+              )}
+            </ul>
 
-            {filteredData.length === 0 && query.trim() !== "" && (
+            {filteredData.length === 0 && query.trim() !== "" && listVisible && (
               <p>No results found.</p>
             )}
           </>

@@ -50,7 +50,8 @@ public class SecurityConfig {
                     "/api/unified/categories-with-details/{companyId}",
                     "api/categories/details/{companyId}",
                     "/api/client/{companyId}/scores",
-                    "api/evidence/point/{companyId}/{pointId}"
+                    "api/evidence/point/{companyId}/{pointId}",
+                    "/api/companies/with-status"
 
                 ).permitAll()
     
