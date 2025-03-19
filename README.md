@@ -128,7 +128,8 @@ This project includes multiple API endpoints to handle authentication, reports, 
 ```
 /sh24-main
 │── README.md                  # Project documentation
-│── API_DOCUMENTATION.md       # API documentation
+│── API_DOCUMENTATION.md       # API full documentation
+│── CONTRIBUTING.md            # Instructions for contributing
 │── docker-compose.yaml        # Docker configuration
 │── /spring-app                # Backend (Spring Boot)
 │   │── Dockerfile             # Backend Docker configuration
@@ -158,7 +159,7 @@ This project includes multiple API endpoints to handle authentication, reports, 
 
 ## Contributing
 
-See contributors.txt
+**[See CONTRIBUTING.md](CONTRIBUTING.md)**
 
 ## License
 
