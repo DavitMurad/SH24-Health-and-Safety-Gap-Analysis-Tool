@@ -28,7 +28,7 @@ describe("ViewImprovementAction", () => {
       id: "1.1",
     });
     (useLocation as jest.Mock).mockReturnValue({
-      state: { ruleId: "1.1" },
+      state: { reportId: "101", ruleId: "1.1" },
     });
 
     sessionStorage.setItem(
@@ -109,9 +109,8 @@ describe("ViewImprovementAction", () => {
 
     expect(screen.getByText("1.1")).toBeInTheDocument();
 
-    const textArea = await screen.findByRole("textbox");
-    expect(textArea).toHaveValue("Mocked Improvement Action");
-    expect(textArea).toHaveAttribute("readonly");
+    const textArea = screen.getByTestId("action-cell");
+    expect(textArea).toHaveTextContent("Mocked Improvement Action");
   });
 
   test("displays an empty textarea when no improvement action exists", async () => {

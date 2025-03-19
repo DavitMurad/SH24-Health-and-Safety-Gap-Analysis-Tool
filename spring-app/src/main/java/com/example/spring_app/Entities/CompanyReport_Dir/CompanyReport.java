@@ -17,11 +17,11 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
 
 @Entity
-public class CompanyReport{
+public class CompanyReport {
 
     @EmbeddedId
     CompanyReportKey id;
-    
+
     @ManyToOne
     @MapsId("companyId")
     @JoinColumn(name = "company_id")
@@ -40,14 +40,13 @@ public class CompanyReport{
     private int year;
     String slug;
 
-
     // public CompanyReport(Company company, int year) {
-    //     this.company = company;
-    //     this.year = year;
-    //     this.report = new Report();
-    //     this.slug = this.company.getSlug();
-    //     this.admin = new Admin();
-        
+    // this.company = company;
+    // this.year = year;
+    // this.report = new Report();
+    // this.slug = this.company.getSlug();
+    // this.admin = new Admin();
+
     // }
 
     public CompanyReport(Company company, int year, Admin admin) {
@@ -56,7 +55,7 @@ public class CompanyReport{
         this.report = new Report();
         this.slug = this.company.getSlug();
         this.admin = admin;
-        
+
     }
 
     public CompanyReport(Company company, int year, Admin admin, Report report) {
@@ -65,14 +64,11 @@ public class CompanyReport{
         this.report = report;
         this.slug = this.company.getSlug();
         this.admin = admin;
-        
-    }
 
+    }
 
     public CompanyReport() {
     }
-
-
 
     public Company getCompany() {
         return company;
@@ -82,35 +78,25 @@ public class CompanyReport{
         this.company = company;
     }
 
-
-
     public Report getReport() {
         return report;
     }
-
-
 
     public void setReport(Report report) {
         this.report = report;
     }
 
-
-
     public int getYear() {
         return year;
     }
-
-
 
     public void setYear(int year) {
         this.year = year;
     }
 
-
     public Admin getAdmin() {
         return admin;
     }
-
 
     public void setAdmin(Admin admin) {
         this.admin = admin;
@@ -123,5 +109,5 @@ public class CompanyReport{
     public void setId(CompanyReportKey id) {
         this.id = id;
     }
-    
+
 }

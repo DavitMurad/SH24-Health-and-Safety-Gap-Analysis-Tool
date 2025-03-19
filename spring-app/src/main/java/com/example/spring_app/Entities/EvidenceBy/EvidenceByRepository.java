@@ -26,4 +26,6 @@ public interface EvidenceByRepository extends JpaRepository<EvidenceBy, Long> {
     @Query("SELECT e FROM EvidenceBy e WHERE e.company.id = :companyId AND e.point.id = :pointId")
     List<EvidenceBy> findByCompanyIdAndPointId(@Param("companyId") Long companyId, @Param("pointId") Long pointId);
 
+    List<EvidenceBy> findByCompanyIdAndPointIdAndReportId(Long companyId, Long pointId, Long reportId);
+
 }

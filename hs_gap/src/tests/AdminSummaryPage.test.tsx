@@ -73,11 +73,7 @@ describe("AdminSummaryPage", () => {
 
     // ✅ Wait for the loading message to disappear
     await waitFor(() =>
-      expect(
-        screen.queryByText(
-          "⚠️ No evaluation data available. Please submit a summary."
-        )
-      ).not.toBeInTheDocument()
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
     );
 
     // ✅ Ensure headers exist
