@@ -162,5 +162,5 @@ This project includes multiple API endpoints to handle authentication, reports, 
 **[See CONTRIBUTING.md](CONTRIBUTING.md)**
 
 ## License
-
+**[See LICENSE](LICENSE)**
 
