@@ -1,6 +1,12 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { MemoryRouter, Routes, Route, useNavigate } from "react-router-dom";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "../DashboardPage";
@@ -91,52 +97,50 @@ describe("DashboardPage", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/categories/healthcare");
   });
 
-  test("direct to right page when view summary button is clicked", async () => {
+  test("navigates to the right page with company and latest report ID when 'View Summary' is clicked", async () => {
+    // ✅ Mock session storage
     sessionStorage.setItem(
       "user",
-      JSON.stringify({ username: "JohnDoe", role: "CLIENT" })
+      JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
     sessionStorage.setItem("token", "fake-token");
+
+    // ✅ Mock fetch to return a fake reportId
+    global.fetch = jest.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ reportId: 6 }), // Simulated API response
+      })
+    ) as jest.Mock;
 
     render(
       <MemoryRouter>
         <DashboardPage />
       </MemoryRouter>
     );
-
-    expect(screen.getByText("View Summary")).toBeInTheDocument();
-
-    const viewSummary = screen.getByRole("link", { name: /view summary/i });
-    expect(viewSummary).toHaveAttribute("href", "/ClientSummaryPage");
-  });
-
-  test("opens dropdown menu and navigates correctly", async () => {
-    sessionStorage.setItem(
-      "user",
-      JSON.stringify({ username: "JohnDoe", role: "CLIENT" })
-    );
-    sessionStorage.setItem("token", "fake-token");
-
-    render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>
-    );
-
-    const dropdownButton = screen.getByRole("button", { name: "JohnDoe" });
-    await userEvent.click(dropdownButton);
 
     await waitFor(() => {
-      expect(screen.getByText("Home Page")).toBeInTheDocument();
-      expect(screen.getByText("Past Summaries")).toBeInTheDocument();
-      expect(screen.getByText("Logout")).toBeInTheDocument();
+      expect(screen.getByText("View Summary")).toBeInTheDocument();
     });
 
-    const homepage = screen.getByRole("link", { name: /home page/i });
-    expect(homepage).toHaveAttribute("href", "/OverallHomepage");
+    // Click the button
+    const viewSummary = screen.getByRole("button", { name: /view summary/i });
+    fireEvent.click(viewSummary);
 
-    const pastSummary = screen.getByRole("link", { name: /past summaries/i });
-    expect(pastSummary).toHaveAttribute("href", "/PastSummaries");
+    // ✅ Verify fetch was called correctly
+    expect(fetch).toHaveBeenCalledWith(
+      "http://localhost:8080/api/companyreports/company/6/latest-report",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: "Bearer fake-token",
+        }),
+      })
+    );
+
+    // ✅ Wait for navigation to be called
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith("/ClientSummaryPage/6/6");
+    });
   });
 
   test("handles logout correctly", async () => {

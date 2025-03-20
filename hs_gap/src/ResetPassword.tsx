@@ -7,7 +7,7 @@ import { API_ENDPOINTS, buildApiUrl } from './data/url';
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const token = searchParams.get("token"); 
+  const token = searchParams.get("token");
 
   const [password, setPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
@@ -46,7 +46,9 @@ const ResetPassword: React.FC = () => {
     }
 
     if (!isValidPassword(password)) {
-      setErrorMessage("Password must be at least 6 characters, with letters and numbers.");
+      setErrorMessage(
+        "Password must be at least 6 characters, with letters and numbers."
+      );
       return;
     }
 
@@ -79,7 +81,9 @@ const ResetPassword: React.FC = () => {
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
-          <Link className="btn apply-btn" to="/OverallHomepage">Home Page</Link>
+          <Link className="btn apply-btn" to="/OverallHomepage">
+            Home Page
+          </Link>
         </div>
       </div>
 
@@ -93,36 +97,40 @@ const ResetPassword: React.FC = () => {
             <form onSubmit={handleSubmit}>
               <div className="form-section">
                 <label htmlFor="password">New Password</label>
-                <input 
-                  type="password" 
-                  id="password" 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)} 
-                  required 
+                <input
+                  type="password"
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
                 />
               </div>
 
               <div className="form-section">
                 <label htmlFor="confirmPassword">Confirm Password</label>
-                <input 
-                  type="password" 
-                  id="confirmPassword" 
-                  value={confirmPassword} 
-                  onChange={(e) => setConfirmPassword(e.target.value)} 
-                  required 
+                <input
+                  type="password"
+                  id="confirmPassword"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
                 />
               </div>
 
+              <div style={{ textAlign: "center" }}>
+                <Link to="/login">Back to Login</Link>
+              </div>
+
               <div className="login-text-center">
-                <button type="submit" className="login-submit-button mt-4" disabled={loading}>
+                <button
+                  type="submit"
+                  className="login-submit-button mt-4"
+                  disabled={loading}
+                >
                   {loading ? "Resetting..." : "Reset Password"}
                 </button>
               </div>
             </form>
-
-            <p className="back-to-login">
-              <Link to="/login">Back to Login</Link>
-            </p>
           </div>
         </main>
       </div>

@@ -55,48 +55,51 @@ const ForgotPassword: React.FC = () => {
 
   return (
     <>
-
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
-          <Link className="btn apply-btn" to="/OverallHomepage">Home Page</Link>
+          <Link className="btn apply-btn" to="/OverallHomepage">
+            Home Page
+          </Link>
         </div>
       </div>
-
 
       <div className="background-container">
         <main className="login-content">
           <div className="login-form-container">
             <h1 className="login-form-header text-center">Forgot Password</h1>
 
- 
             {errorMessage && <p className="error-message">{errorMessage}</p>}
             {message && <p className="success-message">{message}</p>}
 
             <form onSubmit={handleSubmit}>
-  
               <div className="form-section">
-                <label htmlFor="email">Email Address</label>
-                <input 
-                  type="email" 
-                  id="email" 
-                  value={email} 
-                  onChange={(e) => setEmail(e.target.value)} 
-                  required 
+                <label htmlFor="email" style={{ paddingBottom: "5px" }}>
+                  Email Address
+                </label>
+                <input
+                  type="email"
+                  id="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
                 />
               </div>
 
+              <div style={{ textAlign: "center" }}>
+                <Link to="/login">Back to Login</Link>
+              </div>
 
               <div className="login-text-center">
-                <button type="submit" className="login-submit-button mt-4" disabled={loading}>
+                <button
+                  type="submit"
+                  className="login-submit-button mt-4"
+                  disabled={loading}
+                >
                   {loading ? "Sending..." : "Send Reset Link"}
                 </button>
               </div>
             </form>
-
-            <p className="back-to-login">
-              <Link to="/login">Back to Login</Link>
-            </p>
           </div>
         </main>
       </div>

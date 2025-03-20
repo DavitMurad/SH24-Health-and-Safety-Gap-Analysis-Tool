@@ -3,8 +3,10 @@ import { useNavigate, Link, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminCategories.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 import CategoryList from "./Component/CategoryList";
 import EvaluationTable from "./Component/EvaluationTable";
+import LoadingAnimation from "./Component/Loader"; // Import the new component
 import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Company {
@@ -286,30 +288,25 @@ const AdminCategories: React.FC = () => {
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
-        <div className="dropdown dropdown-auto-left">
-          <button className="dropdown-btn">
-            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
-            {user?.username || "Admin"}
-          </button>
-          <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
-            </Link>
-            <Link className="dropdown-item" to="/DashboardPage">
-              Dashboard
-            </Link>
-            <button className="dropdown-item" onClick={handleLogout}>
-              Logout
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
+              {user?.username || "Admin"}
             </button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-
-      {/* Back Button */}
-      <div className="back-button-container">
-        <Link to="/AdminHomepage" className="back-button">
-          ← Back to Admin Homepage
-        </Link>
       </div>
 
       <h2 className="evaluation-title">
@@ -317,11 +314,15 @@ const AdminCategories: React.FC = () => {
         {decodedCompanyName}
       </h2>
 
+      {/* Back Button */}
+      <div className="back-homepage-container">
+        <Link to="/AdminHomepage" className="back-homepage">
+          ← Back to Admin Homepage
+        </Link>
+      </div>
+
       {isLoading ? (
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p className="loading-text">Loading data...</p>
-        </div>
+        <LoadingAnimation text="Loading data..." size="large" />
       ) : (
         <div className="admin-categories-container">
           <CategoryList
@@ -336,16 +337,18 @@ const AdminCategories: React.FC = () => {
           />
 
           <EvaluationTable
-              currentCategory={category?.categoryName || ""}
-              evaluationPoints={category?.questions || []}
-              adminScores={adminScores}
-              onScoreChange={handleRatingChange}
-              onSubmit={submitChanges}
-              user={user}
-              category={category}
-              ratingTotals={ratingTotals}
-              overallTotal={overallTotal} 
-              companyId={companyId}      />
+            currentCategory={category?.categoryName || ""}
+            evaluationPoints={category?.questions || []}
+            adminScores={adminScores}
+            onScoreChange={handleRatingChange}
+            onSubmit={submitChanges}
+            user={user}
+            category={category}
+            ratingTotals={ratingTotals}
+            overallTotal={overallTotal}
+            companyId={companyId}
+            reportId={reportId} // Add this line
+          />
         </div>
       )}
 
@@ -371,13 +374,14 @@ const AdminCategories: React.FC = () => {
         </div>
       )}
 
-      {/* Submitting Overlay */}
+      {/* Submitting Overlay - Using the new LoadingAnimation component */}
       {isSubmitting && (
         <div className="popup-overlay">
-          <div className="submitting-container">
-            <div className="loading-spinner"></div>
-            <p className="submitting-text">Submitting data...</p>
-          </div>
+          <LoadingAnimation 
+            text="Submitting data..." 
+            size="large" 
+            fullScreen={false} 
+          />
         </div>
       )}
     </>

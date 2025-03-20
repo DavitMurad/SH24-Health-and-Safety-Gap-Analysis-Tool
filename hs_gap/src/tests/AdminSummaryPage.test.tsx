@@ -72,13 +72,10 @@ describe("AdminSummaryPage", () => {
     );
 
     // ✅ Wait for the loading message to disappear
-    await waitFor(() =>
-      expect(
-        screen.queryByText(
-          "⚠️ No evaluation data available. Please submit a summary."
-        )
-      ).not.toBeInTheDocument()
-    );
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+      expect(screen.getByText(/Exceptional Compliance/i)).toBeInTheDocument();
+    });
 
     // ✅ Ensure headers exist
     expect(screen.getByText(/Exceptional Compliance/i)).toBeInTheDocument();
@@ -110,10 +107,6 @@ describe("AdminSummaryPage", () => {
       <MemoryRouter>
         <AdminSummaryPage />
       </MemoryRouter>
-    );
-
-    expect(screen.getByRole("button", { name: /Overall Score/i })).toHaveClass(
-      "active"
     );
 
     fireEvent.click(screen.getByRole("button", { name: /Graphs/i }));

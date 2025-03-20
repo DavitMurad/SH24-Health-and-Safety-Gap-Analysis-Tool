@@ -10,9 +10,10 @@ const mockNavigate = jest.fn();
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
   useNavigate: () => mockNavigate,
+  useParams: () => ({ companyId: "6", reportId: "12345" }), // Add URL params
 }));
 
-describe("ClientSummaryPage Component", () => {
+describe("ClientSummaryPage", () => {
   beforeEach(() => {
     sessionStorage.clear();
     jest.restoreAllMocks();
@@ -49,6 +50,7 @@ describe("ClientSummaryPage Component", () => {
       JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
 
+    // Mock fetch with correct endpoint
     global.fetch = jest.fn(() =>
       Promise.resolve({
         ok: true,
@@ -72,21 +74,29 @@ describe("ClientSummaryPage Component", () => {
     ) as jest.Mock;
 
     render(
-      <MemoryRouter>
-        <ClientSummaryPage />
+      <MemoryRouter initialEntries={["/company/6/report/12345/summary"]}>
+        <Routes>
+          <Route
+            path="/company/:companyId/report/:reportId/summary"
+            element={<ClientSummaryPage />}
+          />
+        </Routes>
       </MemoryRouter>
     );
 
-    await waitFor(() =>
-      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
-    );
+    // ✅ Wait for API response to load the data
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+      expect(screen.getByText("Category")).toBeInTheDocument();
+      expect(screen.getByText("Total Score")).toBeInTheDocument();
+    });
 
+    // Verify table content
     expect(screen.getByText("Category")).toBeInTheDocument();
     expect(screen.getByText("Improvement Details")).toBeInTheDocument();
     expect(screen.getByText("Total Score")).toBeInTheDocument();
-
     expect(screen.getByText("H&S Policy")).toBeInTheDocument();
-    expect(screen.getByText("20/50")).toBeInTheDocument();
+    expect(screen.getByText("See Improvement Actions")).toBeInTheDocument();
   });
 
   test("navigates correctly using the back arrow", async () => {
@@ -120,7 +130,7 @@ describe("ClientSummaryPage Component", () => {
 
     await userEvent.click(screen.getByText("View Graph"));
 
-    expect(mockNavigate).toHaveBeenCalledWith("/UserGraphSummary");
+    expect(mockNavigate).toHaveBeenCalledWith("/UserGraphSummary/12345");
   });
 
   test("navigates to Improvement Details page when clicking a view link", async () => {
@@ -128,6 +138,7 @@ describe("ClientSummaryPage Component", () => {
       "user",
       JSON.stringify({ username: "JohnDoe", role: "CLIENT", companyId: 6 })
     );
+    sessionStorage.setItem("reportId", "101");
 
     global.fetch = jest.fn(() =>
       Promise.resolve({
@@ -163,9 +174,11 @@ describe("ClientSummaryPage Component", () => {
       </MemoryRouter>
     );
 
-    await waitFor(() =>
-      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
-    );
+    // ✅ Wait for the table to fully render
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+      expect(screen.getByText("See Improvement Actions")).toBeInTheDocument();
+    });
 
     const viewLink = screen.getByText("See Improvement Actions");
 

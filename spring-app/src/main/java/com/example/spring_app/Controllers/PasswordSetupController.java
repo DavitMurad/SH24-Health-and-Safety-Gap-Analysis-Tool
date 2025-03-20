@@ -22,7 +22,6 @@ import jakarta.mail.MessagingException;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.Map;
 import java.util.UUID;
 

@@ -1,6 +1,5 @@
 package com.example.spring_app.Entities.Company_Dir;
 
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,6 +45,9 @@ public class Company {
     @Column(nullable = false, unique = true)
     private String companyEmail;
 
+    // Add addedDate field
+    private LocalDate addedDate;
+
     @OneToMany(mappedBy = "company", cascade = CascadeType.ALL)
     @JsonIgnoreProperties("company")
     private List<Client> employees = new ArrayList<>();
@@ -67,10 +69,12 @@ public class Company {
     private boolean hasSummary = false;
 
     public Company() {
+        this.addedDate = LocalDate.now(); // Set the default addedDate to now
     }
 
     public Company(String name) {
         this.name = name;
+        this.addedDate = LocalDate.now();
     }
 
 
@@ -81,6 +85,16 @@ public class Company {
         this.industry = industry;
         this.companyEmail = companyEmail;
         this.slug = name.toLowerCase().replaceAll(" ", "-");
+        this.addedDate = LocalDate.now();
+    }
+
+    // Getter and setter for addedDate
+    public LocalDate getAddedDate() {
+        return addedDate;
+    }
+
+    public void setAddedDate(LocalDate addedDate) {
+        this.addedDate = addedDate;
     }
 
     public String getName() {
@@ -155,6 +169,4 @@ public class Company {
     public void setHasSummary(boolean hasSummary) {
         this.hasSummary = hasSummary;
     }
-
-    
 }

@@ -9,7 +9,7 @@ jest.mock("react-router-dom", () => ({
   useNavigate: jest.fn(),
 }));
 
-describe("UserGraphSummary Component", () => {
+describe("UserGraphSummary", () => {
   const mockNavigate = jest.fn();
 
   beforeEach(() => {
@@ -22,14 +22,56 @@ describe("UserGraphSummary Component", () => {
         username: "TestUser",
         role: "CLIENT",
         email: "test@example.com",
+        id: 1, // Ensure user ID is set
       })
     );
     sessionStorage.setItem("token", "mockToken");
+
     global.ResizeObserver = class {
       observe() {}
       unobserve() {}
       disconnect() {}
     };
+
+    // ✅ Mock API response for fetching user company data
+    jest.spyOn(global, "fetch").mockImplementation((input) => {
+      const url = input.toString();
+      console.log("🔍 Mocked fetch called with URL:", url); // Debugging
+
+      if (url.includes("http://localhost:8080/api/client/1")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify({ company: { id: 123 } }), // ✅ Ensure company ID exists
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+
+      if (url.includes("http://localhost:8080/api/categories/details/123")) {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                categoryName: "Safety",
+                totalScore: 30,
+                scores: {
+                  exceptional: 5,
+                  good: 10,
+                  basic: 8,
+                  needsImprovement: 5,
+                  unsatisfactory: 2,
+                  total: 50,
+                },
+              },
+            ]),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+
+      console.error(`❌ Unmatched API request: ${url}`);
+      return Promise.reject(new Error("Unknown API request"));
+    });
   });
 
   test("redirects to login if user is not authenticated", () => {
@@ -52,8 +94,12 @@ describe("UserGraphSummary Component", () => {
     );
 
     await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
       expect(
-        screen.getByText("User Graph Summary Page for TestUser")
+        screen.getByText("Performance Dashboard for TestUser")
       ).toBeInTheDocument();
     });
   });
@@ -65,17 +111,24 @@ describe("UserGraphSummary Component", () => {
       </MemoryRouter>
     );
 
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+    });
+
     expect(screen.getByText("Score Distribution")).toBeInTheDocument();
-    expect(screen.getByText("Performance Metrics")).toBeInTheDocument();
-    expect(screen.getByText("Progress Over Time")).toBeInTheDocument();
+    expect(screen.getByText("Category Performance")).toBeInTheDocument();
   });
 
-  test("navigates back when clicking back button", () => {
+  test("navigates back when clicking back button", async () => {
     render(
       <MemoryRouter>
         <UserGraphSummary />
       </MemoryRouter>
     );
+
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+    });
 
     fireEvent.click(screen.getByRole("button", { name: /Back/i }));
 
@@ -97,15 +150,19 @@ describe("UserGraphSummary Component", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/login", { replace: true });
   });
 
-  test("navigates to home page and past summaries", () => {
+  test("navigates to home page and past summaries", async () => {
     render(
       <MemoryRouter>
         <UserGraphSummary />
       </MemoryRouter>
     );
 
-    const homeLink = screen.getByRole("link", { name: /Home Page/i });
-    expect(homeLink).toHaveAttribute("href", "/OverallHomepage");
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+    });
+
+    const homeLink = screen.getByRole("link", { name: /Dashboard/i });
+    expect(homeLink).toHaveAttribute("href", "/DashboardPage");
 
     const pastSummariesLink = screen.getByRole("link", {
       name: /Past Summaries/i,

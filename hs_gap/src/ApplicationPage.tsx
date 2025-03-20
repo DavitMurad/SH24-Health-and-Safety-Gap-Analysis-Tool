@@ -26,6 +26,7 @@ const ApplicationPage: React.FC = () => {
     "Entertainment & Media",
     "Agriculture & Food Industry",
     "Government & Public Services",
+    "Accomodations & Shelters",
     "Other",
   ];
 
@@ -71,7 +72,7 @@ const ApplicationPage: React.FC = () => {
     event.preventDefault();
     setFormErrors({});
     setDuplicateEmailError("");
-    setLoading(true);
+    setLoading(true); // Show loader when starting submission
 
     const formData = {
       username: (document.getElementById("fullName") as HTMLInputElement)
@@ -102,6 +103,7 @@ const ApplicationPage: React.FC = () => {
     if (Object.keys(errors).length > 0) {
       console.log("Validation Errors:", errors);
       setFormErrors(errors);
+      setLoading(false); // Hide loader if form validation fails
       return;
     }
 
@@ -120,6 +122,9 @@ const ApplicationPage: React.FC = () => {
       );
 
       console.log("Response Status:", response.status);
+      
+      // Always hide loader after response is received, regardless of success or failure
+      setLoading(false);
 
       if (response.ok) {
         const responseData = await response.json();
@@ -141,8 +146,10 @@ const ApplicationPage: React.FC = () => {
         }
       }
     } catch (error) {
+      // Handle any unexpected errors and hide loader
       console.error("Error submitting form:", error);
       setDuplicateEmailError("Something went wrong. Please try again later.");
+      setLoading(false);
     }
   };
 
@@ -152,7 +159,7 @@ const ApplicationPage: React.FC = () => {
 
   return (
     <>
-     {loading && <Loader />}
+      {loading && <Loader />}
       <div className="navbar">
         <Navbar />
         <div className="d-flex">
@@ -304,8 +311,9 @@ const ApplicationPage: React.FC = () => {
                     <button
                       onClick={handleSubmit}
                       className="submit-button mt-4"
+                      disabled={loading} // Disable button while loading
                     >
-                      Submit
+                      {loading ? "Submitting..." : "Submit"}
                     </button>
                   </div>
                   <div className="partner-link text-center mt-3">

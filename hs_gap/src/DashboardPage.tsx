@@ -6,8 +6,9 @@ import Loader from "./Component/Loader"; // Import Loader
 import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 // import { FaUserCircle } from "react-icons/fa";
-import { API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 
 interface Category {
   id: number;
@@ -89,14 +90,56 @@ function Dashboard() {
   }, []);
 
   // Slice categories into rows
-  const row1 = cats.slice(0, 4);
-  const row2 = cats.slice(4, 8);
-  const row3 = cats.slice(8, 12);
+  const row1 = Array.isArray(cats) ? cats.slice(0, 4) : [];
+  const row2 = Array.isArray(cats) ? cats.slice(4, 8) : [];
+  const row3 = Array.isArray(cats) ? cats.slice(8, 12) : [];
 
   // Logout handler
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
+  };
+
+  const handleViewSummary = () => {
+    const token = sessionStorage.getItem("token");
+    const storedUser = sessionStorage.getItem("user");
+
+    if (!token || !storedUser) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(storedUser);
+      const companyId = parsedUser.companyId;
+
+      fetch(
+        `${API_BASE_URL}/api/companyreports/company/${companyId}/latest-report`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      )
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then((data) => {
+          // Navigate to the summary page with the latest report ID
+          navigate(`/ClientSummaryPage/${companyId}/${data.reportId}`);
+        })
+        .catch((error) => {
+          console.error("Error fetching latest report:", error);
+          alert("Could not fetch the latest report. Please try again.");
+        });
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      navigate("/login");
+    }
   };
 
   return (
@@ -109,21 +152,23 @@ function Dashboard() {
         {/* Navbar */}
         <div className="navbar">
           <Navbar />
-          <div className="dropdown" style={{ marginLeft: "auto" }}>
-            <button className="dropdown-btn">
-              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
-              {user?.username || "Guest"}
-            </button>
-            <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">
-                Home Page
-              </Link>
-              <Link className="dropdown-item" to="/PastSummaries">
-                Past Summaries
-              </Link>
-              <button className="dropdown-item" onClick={handleLogout}>
-                Logout
+          <div className="dropdown-container">
+            <div className="dropdown">
+              <button className="dropdown-btn">
+                {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
+                {user?.username || "Guest"}
               </button>
+              <div className="dropdown-content">
+                <Link className="dropdown-item" to="/OverallHomepage">
+                  Home Page
+                </Link>
+                <Link className="dropdown-item" to="/PastSummaries">
+                  Past Summaries
+                </Link>
+                <button className="dropdown-item" onClick={handleLogout}>
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -185,9 +230,9 @@ function Dashboard() {
 
         {/* Summary Options */}
         <div className="summary-options">
-          <Link className="btn-summary" to="/ClientSummaryPage">
+          <button className="btn-summary" onClick={handleViewSummary}>
             View Summary
-          </Link>
+          </button>
           <Link className="btn-summary" to="#">
             Download Summary
           </Link>

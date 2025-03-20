@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/AppliedCompanies.css";
 import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
+import "./css/Dropdown.css"; // Import the updated dropdown styles
 
 // Define the Client interface
 interface Client {
@@ -28,7 +30,8 @@ const AppliedCompaniesPage: React.FC = () => {
   );
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string>("");
+  const [actionLoading, setActionLoading] = useState(false); // For approve/reject actions
+  const [error, setError] = useState<string | null>(null);
   const [showPopup, setShowPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
@@ -53,6 +56,8 @@ const AppliedCompaniesPage: React.FC = () => {
   // Fetch applied clients (will exclude rejected ones based on backend filtering)
   useEffect(() => {
     const fetchAppliedClients = async () => {
+      setLoading(true);
+      setError(null);
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
@@ -83,9 +88,14 @@ const AppliedCompaniesPage: React.FC = () => {
   // Approve a client
   const handleApprove = async (clientId: number) => {
     console.log("DEBUG: Approving client ID:", clientId);
+    setActionLoading(true);
 
     const token = sessionStorage.getItem("token");
-    if (!token) return;
+    if (!token) {
+      setActionLoading(false);
+      return;
+    }
+    
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/client/approve/${clientId}`,
@@ -106,6 +116,7 @@ const AppliedCompaniesPage: React.FC = () => {
       }
       if (!response.ok)
         throw new Error(data.error || "Failed to approve client");
+      
       setClients((prev) =>
         prev.map((client) =>
           client.id === clientId ? { ...client, approved: true } : client
@@ -114,14 +125,22 @@ const AppliedCompaniesPage: React.FC = () => {
       setPopupMessage("Client approved successfully.");
       setShowPopup(true);
     } catch (err) {
-      alert((err as Error).message || "Failed to approve client");
+      setError((err as Error).message || "Failed to approve client");
+    } finally {
+      setActionLoading(false);
     }
   };
 
   // Reject a client
   const handleReject = async (clientId: number) => {
+    setActionLoading(true);
+    
     const token = sessionStorage.getItem("token");
-    if (!token) return;
+    if (!token) {
+      setActionLoading(false);
+      return;
+    }
+    
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/client/reject/${clientId}`,
@@ -134,11 +153,14 @@ const AppliedCompaniesPage: React.FC = () => {
         }
       );
       if (!response.ok) throw new Error("Failed to reject client");
+      
       setClients((prev) => prev.filter((client) => client.id !== clientId));
       setPopupMessage("Client rejected and removed successfully.");
       setShowPopup(true);
     } catch (err) {
-      alert("Failed to reject client.");
+      setError("Failed to reject client.");
+    } finally {
+      setActionLoading(false);
     }
   };
 
@@ -147,29 +169,30 @@ const AppliedCompaniesPage: React.FC = () => {
     navigate("/login", { replace: true });
   };
 
-  if (loading) return <p>Loading applied companies...</p>;
-  if (error) return <p>Error: {error}</p>;
-
   return (
     <>
-      {/* Navbar */}
+      {/* Show loader when data is loading or action is being performed */}
+      {(loading || actionLoading) && <Loader />}
+
+      {/* Navbar with updated dropdown */}
       <div className="navbar">
         <Navbar />
-        <div className="dropdown" style={{ marginLeft: "auto" }}>
-          <button className="dropdown-btn">
-            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
-            {user?.username || "Guest"}
-          </button>
-          <div className="dropdown-content">
-            <Link className="dropdown-item" to="/profile">
-              Profile
-            </Link>
-            <Link className="dropdown-item" to="/PastSummaries">
-              Past Summaries
-            </Link>
-            <button className="dropdown-item" onClick={handleLogout}>
-              Logout
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">
+              {user?.username || "Guest"}
             </button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -181,6 +204,13 @@ const AppliedCompaniesPage: React.FC = () => {
         </button>
       </div>
 
+      {/* Error message */}
+      {error && !loading && (
+        <div className="error-message">
+          <p>{error}</p>
+        </div>
+      )}
+
       {/* Page Title & Actions */}
       <div className="applied-companies-container">
         <h2>Applied Companies - Pending Approval</h2>
@@ -188,33 +218,47 @@ const AppliedCompaniesPage: React.FC = () => {
           <Link
             className="btn rejected-applications-btn"
             to="/admin/rejected-applications"
+            style={{ pointerEvents: (loading || actionLoading) ? "none" : "auto" }}
           >
             Rejected Applications
           </Link>
         </div>
-        {clients.length === 0 ? (
-          <p>No pending applications</p>
-        ) : (
-          clients.map((client) => (
-            <div key={client.id} className="company-card">
-              <h3>{client.company.name}</h3>
-              <p>
-                Contact: {client.username} | {client.email} |{" "}
-                {client.phoneNumber}
-              </p>
-              <p>Company Email: {client.company.companyEmail}</p>
-              <p>Address: {client.company.address}</p>
-              <p>Industry: {client.company.industry}</p>
-              <p>Website: {client.company.website || "N/A"}</p>
-              <button
-                onClick={() => handleApprove(client.id)}
-                disabled={client.approved}
-              >
-                {client.approved ? "Approved" : "Approve"}
-              </button>
-              <button onClick={() => handleReject(client.id)}>Reject</button>
-            </div>
-          ))
+        
+        {/* Content area - only show when not loading */}
+        {!loading && !error && (
+          <>
+            {clients.length === 0 ? (
+              <p>No pending applications</p>
+            ) : (
+              clients.map((client) => (
+                <div key={client.id} className="company-card">
+                  <h3>{client.company.name}</h3>
+                  <p>
+                    Contact: {client.username} | {client.email} |{" "}
+                    {client.phoneNumber}
+                  </p>
+                  <p>Company Email: {client.company.companyEmail}</p>
+                  <p>Address: {client.company.address}</p>
+                  <p>Industry: {client.company.industry}</p>
+                  <p>Website: {client.company.website || "N/A"}</p>
+                  <button
+                    onClick={() => handleApprove(client.id)}
+                    disabled={client.approved || actionLoading}
+                    className={client.approved ? "approved-button" : "approve-button"}
+                  >
+                    {client.approved ? "Approved" : "Approve"}
+                  </button>
+                  <button 
+                    onClick={() => handleReject(client.id)}
+                    disabled={actionLoading}
+                    className="reject-button"
+                  >
+                    Reject
+                  </button>
+                </div>
+              ))
+            )}
+          </>
         )}
       </div>
 
@@ -229,6 +273,43 @@ const AppliedCompaniesPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Add CSS for error message and buttons */}
+      <style>
+        {`
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px;
+            text-align: center;
+          }
+          
+          .approved-button {
+            background-color: #4caf50;
+            color: white;
+            opacity: 0.7;
+            cursor: not-allowed;
+          }
+          
+          .approve-button {
+            background-color: #2196f3;
+            color: white;
+          }
+          
+          .reject-button {
+            background-color: #f44336;
+            color: white;
+          }
+          
+          button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+          }
+        `}
+      </style>
     </>
   );
 };

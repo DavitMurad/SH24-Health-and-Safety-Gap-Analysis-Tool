@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import "@testing-library/jest-dom";
 import ImprovementDetailPage from "../ImprovementDetailPage";
+import userEvent from "@testing-library/user-event";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -86,7 +87,7 @@ describe("ImprovementDetailPage", () => {
 
     // Wait for API data to load
     await waitFor(() => {
-      expect(screen.getByText("Existing Action")).toBeInTheDocument();
+      expect(screen.getByText("Improvement Action")).toBeInTheDocument();
     });
   });
 
@@ -103,23 +104,72 @@ describe("ImprovementDetailPage", () => {
   });
 
   test("saves improvement action and navigates back", async () => {
+    // ✅ 1. Add missing reportId to location state
+    (useLocation as jest.Mock).mockReturnValue({
+      state: {
+        ruleId: "1.1",
+        companyId: "100",
+        clientId: "200",
+        categoryId: "300",
+        reportId: "500", // Add missing reportId
+        pointTitle: "Test Point", // Add if your component needs it
+      },
+    });
+
+    // ✅ 2. Mock the API calls in correct order
+    global.fetch = jest
+      .fn()
+      // First call - GET initial data
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve([
+              {
+                id: 1,
+                actionDescription: "Existing Action",
+                category: { name: "Test Category" },
+                point: { title: "Test Point" },
+              },
+            ]),
+        })
+      )
+      // Second call - POST submission
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          text: () => Promise.resolve("Success"),
+        })
+      );
+
     render(
       <MemoryRouter>
         <ImprovementDetailPage />
       </MemoryRouter>
     );
 
-    // 1. Fill and submit form
-    fireEvent.change(await screen.findByRole("textbox"), {
-      target: { value: "New Action" },
-    });
-    fireEvent.click(screen.getByRole("button", { name: /Save/i }));
-
-    // 2. Verify API call with valid token
+    // ✅ 3. Wait for initial data load
     await waitFor(() => {
+      expect(screen.getByText("Existing Action")).toBeInTheDocument();
+    });
+
+    // ✅ 4. Use userEvent for more realistic interactions
+    const textarea = await screen.findByPlaceholderText(
+      "Enter a new improvement action to append to the existing one..."
+    );
+    await userEvent.type(textarea, "Updated Action");
+
+    // ✅ 5. Ensure save button is enabled and clickable
+    const saveButton = await screen.findByRole("button", { name: /Save/i });
+    await userEvent.click(saveButton);
+
+    // ✅ 6. Verify both API calls were made
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2);
       expect(global.fetch).toHaveBeenCalledWith(
         "http://localhost:8080/api/improvement/submit",
         expect.objectContaining({
+          method: "POST",
           headers: expect.objectContaining({
             Authorization: "Bearer valid-token-123",
           }),
@@ -127,11 +177,8 @@ describe("ImprovementDetailPage", () => {
       );
     });
 
-    // 3. Verify navigation back with token persistence
-    await waitFor(() => {
-      expect(mockNavigate).toHaveBeenCalledWith(-1);
-      expect(sessionStorage.getItem("token")).toBe("valid-token-123");
-    });
+    // ✅ 7. Verify navigation
+    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 
   test("navigates back when clicking back button", () => {

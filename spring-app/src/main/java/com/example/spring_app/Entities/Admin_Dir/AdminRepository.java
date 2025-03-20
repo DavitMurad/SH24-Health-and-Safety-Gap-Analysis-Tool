@@ -9,5 +9,6 @@ import java.util.List;
 public interface AdminRepository extends JpaRepository<Admin, Long> {
     Admin findByEmail(String email);
     Admin findByUsername(String username);
-    Optional findById(Long id);
+    Optional<Admin> findById(Long id);
+    Admin findByPasswordSetupToken(String token);
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom";
 import ViewEvidence from "../ViewEvidence";
@@ -12,86 +12,163 @@ jest.mock("react-router-dom", () => ({
 
 describe("ViewEvidence", () => {
   const mockNavigate = jest.fn();
+  const mockUser = { companyId: "12345" };
+
   beforeEach(() => {
     jest.clearAllMocks();
     (require("react-router-dom").useNavigate as jest.Mock).mockReturnValue(
       mockNavigate
     );
+
+    // ✅ Ensure sessionStorage contains valid user & token
+    sessionStorage.setItem(
+      "user",
+      JSON.stringify({ id: 1, username: "Admin", companyId: 12345 })
+    );
+    sessionStorage.setItem("token", "mockToken");
+
+    // ✅ Correct API Fetch Mock
+    jest.spyOn(global, "fetch").mockImplementation((input) => {
+      const url = input.toString();
+      console.log("🔍 Mocked fetch called with URL:", url); // Debugging
+
+      if (url === "http://localhost:8080/api/evidence/point/12345/2.1/101") {
+        return Promise.resolve(
+          new Response(
+            JSON.stringify([
+              {
+                evidenceId: 1,
+                adminComment: "Sample text evidence for evaluation point...",
+                evidenceFileUrl: "http://example.com/document.pdf",
+                submittedAt: "2024-01-01T12:00:00Z",
+                fileName: "document.pdf",
+              },
+            ]),
+            { status: 200, headers: { "Content-Type": "application/json" } }
+          )
+        );
+      }
+
+      console.error(`❌ Unmatched API request: ${url}`);
+      return Promise.reject(new Error("Unknown API request"));
+    });
   });
 
-  test("renders category name and evaluation point correctly", () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  // ✅ Test 1: Ensures Category & Evaluation Point Render Correctly
+  test("renders category name and evaluation point correctly", async () => {
     render(
-      <MemoryRouter initialEntries={["/view-evidence/Health%20&%20Safety/1.1"]}>
+      <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1/101"]}>
         <Routes>
           <Route
-            path="/view-evidence/:categoryName/:evaluationPointId"
+            path="/view-evidence/:categoryName/:evaluationPointId/:reportId"
             element={<ViewEvidence />}
           />
         </Routes>
       </MemoryRouter>
     );
 
+    try {
+      await waitFor(() => {
+        expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+      });
+    } catch (error) {
+      console.log("❌ Test failed, final screen output:");
+      screen.debug();
+      throw error;
+    }
+
     expect(
-      screen.getByText(/View Evidence - Health & Safety/i)
+      screen.getByText("View Evidence - Categoryname (Evaluation Point 2.1)")
     ).toBeInTheDocument();
-    expect(screen.getByText(/\(Evaluation Point 1.1\)/i)).toBeInTheDocument();
   });
 
-  test("displays text evidence", () => {
+  // ✅ Test 2: Ensures API Data Displays Correctly
+  test("displays text evidence from API response", async () => {
     render(
-      <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1"]}>
+      <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1/101"]}>
         <Routes>
           <Route
-            path="/view-evidence/:categoryName/:evaluationPointId"
+            path="/view-evidence/:categoryName/:evaluationPointId/:reportId"
             element={<ViewEvidence />}
           />
         </Routes>
       </MemoryRouter>
     );
 
-    expect(
-      screen.getByText("Sample text evidence for evaluation point...")
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(
+        screen.getByText("Sample text evidence for evaluation point...")
+      ).toBeInTheDocument();
+    });
   });
 
-  test("renders and opens file when clicking the 'Download' button", async () => {
+  // ✅ Test 3: Checks File Download
+  test("renders file list and triggers download correctly", async () => {
     render(
-      <MemoryRouter>
-        <ViewEvidence />
+      <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1/101"]}>
+        <Routes>
+          <Route
+            path="/view-evidence/:categoryName/:evaluationPointId/:reportId"
+            element={<ViewEvidence />}
+          />
+        </Routes>
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Document1.pdf")).toBeInTheDocument();
-    expect(screen.getByText("Image2.jpg")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText("document.pdf")).toBeInTheDocument();
+    });
 
-    const mockWindowOpen = jest
-      .spyOn(window, "open")
-      .mockImplementation(() => null);
+    // ✅ Mock anchor tag to prevent actual downloads in test
+    const realAnchor = document.createElement("a");
+    jest.spyOn(document, "createElement").mockImplementation((tag) => {
+      return tag === "a" ? realAnchor : document.createElement(tag);
+    });
 
-    const downloadButtons = screen.getAllByRole("button", {
+    // ✅ Click the download button
+    const downloadButton = await screen.findByRole("button", {
       name: /Download/i,
     });
-    expect(downloadButtons.length).toBeGreaterThan(0);
-    fireEvent.click(downloadButtons[0]);
+    await userEvent.click(downloadButton);
 
-    expect(mockWindowOpen).toHaveBeenCalledTimes(1);
-    expect(mockWindowOpen).toHaveBeenCalledWith(
-      "/path/to/document1.pdf",
-      "_blank"
+    // ✅ Ensure download URL is correct
+    expect(realAnchor.href).toBe(
+      "http://localhost:8080/api/evidence/download/document.pdf"
     );
-
-    mockWindowOpen.mockRestore();
   });
 
-  test("clicking back button navigates to previous page", () => {
+  // ✅ Test 4: Checks Back Navigation
+  test("clicking back button navigates to previous page", async () => {
     render(
-      <MemoryRouter>
-        <ViewEvidence />
+      <MemoryRouter initialEntries={["/view-evidence/CategoryName/2.1/101"]}>
+        <Routes>
+          <Route
+            path="/view-evidence/:categoryName/:evaluationPointId/:reportId"
+            element={<ViewEvidence />}
+          />
+        </Routes>
       </MemoryRouter>
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /back/i }));
+    // ✅ Ensure "Loading..." disappears before proceeding
+    try {
+      await waitFor(() => {
+        expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+      });
+    } catch (error) {
+      console.log("❌ Test failed, final screen output:");
+      screen.debug(); // Debugging output
+      throw error;
+    }
 
+    // ✅ Click back button
+    fireEvent.click(screen.getByRole("button", { name: /Back/i }));
+
+    // ✅ Ensure navigation was triggered
     expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 });
