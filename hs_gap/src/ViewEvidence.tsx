@@ -99,6 +99,7 @@ const ViewEvidence: React.FC = () => {
         setLoading(false);
       }
     };
+
     fetchEvidence();
   }, [evaluationPointId, reportId, user, navigate]);
 
@@ -128,8 +129,8 @@ const ViewEvidence: React.FC = () => {
     document.body.removeChild(link);
   };
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
+  // if (loading) return <div className="loading">Loading...</div>;
+  // if (error) return <div className="error">{error}</div>;
 
   return (
     <div className="view-evidence-container">
@@ -162,7 +163,7 @@ const ViewEvidence: React.FC = () => {
         {evidence.some((file) => file.fileName) ? ( // ✅ Only show if at least one file exists
           <div className="files-list">
             {evidence.map((file, index) =>
-              file.fileName ? ( // ✅ Ensure fileName exists before rendering
+              file.fileName ? (
                 <div key={file.evidenceId || index} className="file-item">
                   <span className="file-name">{file.fileName}</span>
                   <button
