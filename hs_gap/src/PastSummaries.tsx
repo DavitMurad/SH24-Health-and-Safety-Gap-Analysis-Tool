@@ -119,7 +119,6 @@ const PastSummaries: React.FC = () => {
           <h1 className="company-title">Company {user?.companyId}</h1>
           <h2 className="past-summary-title">Past Reports</h2>
 
-          {/* ✅ Dynamically display reports */}
           {reports.length > 0 ? (
             <div className="reports-list">
               {reports.map((report) => (

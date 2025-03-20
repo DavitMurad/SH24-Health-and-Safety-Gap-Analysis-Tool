@@ -263,12 +263,12 @@ const AdminSummaryPage: React.FC = () => {
 
   // Function to handle graphs button click - navigate to the graph dashboard
   const navigateToGraphs = () => {
-    if (!companyId) {
-      alert("Missing company information. Cannot display graphs.");
+    if (!companyId || !reportId) {
+      alert("Missing company or report information. Cannot display graphs.");
       return;
     }
 
-    // Using updated route path to avoid routing conflicts
+    // Using updated route path and ensuring reportId is passed in state
     navigate(`/admin/company-graphs/${encodeURIComponent(companyName || "")}`, {
       state: { companyId, reportId },
     });
@@ -341,11 +341,7 @@ const AdminSummaryPage: React.FC = () => {
         </button>
         <button
           className="edit-summary-btn"
-          onClick={() =>
-            navigate(`/AdminCategories/company/${companyName}`, {
-              state: { companyId, reportId }, // ✅ Pass correct IDs
-            })
-          }
+          onClick={handleEditSummary}
         >
           Edit Summary
         </button>

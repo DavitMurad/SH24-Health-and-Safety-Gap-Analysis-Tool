@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import "./css/UserGraphSummary.css";
 
@@ -52,6 +52,8 @@ const UserGraphSummary: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [hasReport, setHasReport] = useState<boolean>(false);
   const [companyId, setCompanyId] = useState<number | null>(null);
+  const { reportId } = useParams<{ reportId: string }>();
+
   
   const navigate = useNavigate();
 
@@ -116,7 +118,7 @@ const UserGraphSummary: React.FC = () => {
   const fetchCategoryScores = async (compId: number) => {
     try {
       const token = sessionStorage.getItem("token");
-      const response = await fetch(`http://localhost:8080/api/categories/details/${compId}`, {
+      const response = await fetch(`http://localhost:8080/api/categories/details/${compId}/${reportId}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

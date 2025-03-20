@@ -3,7 +3,7 @@ import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import "./css/AdminGraphSummary.css"; 
 
-// Import Recharts components (remove LegendPayload import)
+// Import Recharts components
 import {
   PieChart,
   Pie,
@@ -90,7 +90,7 @@ const AdminGraphSummary: React.FC = () => {
       sessionStorage.clear();
       navigate("/login");
     }
-  }, [navigate, companyId]);
+  }, [navigate, companyId, reportId]); // Added reportId to dependency array
 
   // Fetch the company name
   const fetchCompanyName = async (cid: number) => {
@@ -115,7 +115,16 @@ const AdminGraphSummary: React.FC = () => {
   const fetchCategoryScores = async (cid: number) => {
     try {
       const token = sessionStorage.getItem("token");
-      const response = await fetch(`http://localhost:8080/api/categories/details/${cid}`, {
+      
+      // Check if reportId exists
+      if (!reportId) {
+        setError("Report ID is missing");
+        setIsLoading(false);
+        return;
+      }
+      
+      // Updated endpoint to include reportId
+      const response = await fetch(`http://localhost:8080/api/categories/details/${cid}/${reportId}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
 
