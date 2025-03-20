@@ -85,12 +85,9 @@ function AppComponent() {
         />
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
-<<<<<<< HEAD
         <Route path="/admin/company-graphs/:companyName" element={<AdminGraphSummary />} />
         
 
-=======
->>>>>>> origin/main
       </Routes>
     </Router>
   );
