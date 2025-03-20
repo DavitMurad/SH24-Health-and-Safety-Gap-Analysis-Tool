@@ -5,6 +5,7 @@ import Navbar from "./Component/Navbar";
 import "./css/AdminCategories.css";
 import CategoryList from "./Component/CategoryList";
 import EvaluationTable from "./Component/EvaluationTable";
+import LoadingAnimation from "./Component/Loader"; // Import the new component
 
 interface Company {
   name: string;
@@ -317,10 +318,7 @@ const AdminCategories: React.FC = () => {
       </div>
 
       {isLoading ? (
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p className="loading-text">Loading data...</p>
-        </div>
+        <LoadingAnimation text="Loading data..." size="large" />
       ) : (
         <div className="admin-categories-container">
           <CategoryList
@@ -372,13 +370,14 @@ const AdminCategories: React.FC = () => {
         </div>
       )}
 
-      {/* Submitting Overlay */}
+      {/* Submitting Overlay - Using the new LoadingAnimation component */}
       {isSubmitting && (
         <div className="popup-overlay">
-          <div className="submitting-container">
-            <div className="loading-spinner"></div>
-            <p className="submitting-text">Submitting data...</p>
-          </div>
+          <LoadingAnimation 
+            text="Submitting data..." 
+            size="large" 
+            fullScreen={false} 
+          />
         </div>
       )}
     </>

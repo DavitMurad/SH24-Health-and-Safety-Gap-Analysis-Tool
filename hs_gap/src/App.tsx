@@ -73,7 +73,7 @@ function AppComponent() {
           path="/ClientImprovementDetail/:category"
           element={<CategoryImprovementDetail />}
         />
-<Route path="/UserGraphSummary/:reportId" element={<UserGraphSummary />} />
+        <Route path="/UserGraphSummary" element={<UserGraphSummary />} />
         <Route path="/Loader" element={<UserGraphSummary />} />
         <Route
           path="/admin/rejected-applications"

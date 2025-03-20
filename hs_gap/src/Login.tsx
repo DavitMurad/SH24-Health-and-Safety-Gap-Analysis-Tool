@@ -15,16 +15,20 @@ const Login: React.FC = () => {
     const navigate = useNavigate();
     
     useEffect(() => {
+        // Check if user is already logged in
         const storedUser = sessionStorage.getItem("user");
         if (storedUser) {
             const userData = JSON.parse(storedUser);
             navigate(userData.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
         }
     }, [navigate]); 
+
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-        setLoading(true);
+        
+        // Reset error message and show loader
         setErrorMessage("");
+        setLoading(true);
     
         try {
             const response = await fetch("http://localhost:8080/api/auth/login", {
@@ -33,35 +37,44 @@ const Login: React.FC = () => {
                 body: JSON.stringify({ email, password }),
             });
     
+            // Process the response
             if (response.ok) {
                 const user = await response.json();
-                console.log("✅ Login Response:", user); // Log the response
+                console.log("✅ Login Response:", user);
     
+                // Store user data in session storage
                 sessionStorage.setItem("user", JSON.stringify({
                     id: user.id,
                     username: user.username,
                     role: user.role,
-                    companyId: user.companyId || null, // ✅ Store companyId for CLIENTS
+                    companyId: user.companyId || null,
                 }));
     
                 sessionStorage.setItem("token", user.token);
     
+                // Update state with user info
                 setUsername(user.username);
                 setId(user.id);
+                
+                // Hide loader and show success modal
+                setLoading(false);
                 setIsModalOpen(true);
     
+                // Auto-redirect after delay
                 setTimeout(() => {
                     setIsModalOpen(false);
                     navigate(user.role === "ADMIN" ? "/AdminHomePage" : "/DashboardPage");
                 }, 2000);
             } else {
+                // Handle authentication error
+                setLoading(false);
                 setErrorMessage("Invalid email or password");
             }
         } catch (error) {
+            // Handle network/unexpected errors
             console.error("❌ Login Error:", error);
-            setErrorMessage("Something went wrong. Please try again.");
-        } finally {
             setLoading(false);
+            setErrorMessage("Something went wrong. Please try again.");
         }
     };
     
@@ -76,7 +89,8 @@ const Login: React.FC = () => {
 
     return (
         <>
-            {loading && <Loader />} {/*  Show loader while logging in */}
+            {/* Show loader overlay when loading is true */}
+            {loading && <Loader />}
 
             <div className="navbar">
                 <Navbar />
@@ -123,16 +137,19 @@ const Login: React.FC = () => {
                             )}
 
                             <div className="login-partner-link text-center mt-3">
-                                Don’t have an account? <Link to="/ApplicationPage">Apply</Link>
+                                Don't have an account? <Link to="/ApplicationPage">Apply</Link>
                             </div>
 
                             <div className="forgot-password-link text-center mt-3">
-                            <Link to="/forgot-password">Forgot Password?</Link> 
+                                <Link to="/forgot-password">Forgot Password?</Link> 
                             </div>
 
-
                             <div className="login-text-center">
-                                <button type="submit" className="login-submit-button mt-4" disabled={loading}>
+                                <button 
+                                    type="submit" 
+                                    className="login-submit-button mt-4" 
+                                    disabled={loading}
+                                >
                                     {loading ? "Logging in..." : "Login"}
                                 </button>
                             </div>
@@ -140,6 +157,7 @@ const Login: React.FC = () => {
                     </div>
                 </main>
 
+                {/* Success Modal */}
                 {isModalOpen && (
                     <div className="modal-overlay">
                         <div className="modal-content">
@@ -149,9 +167,19 @@ const Login: React.FC = () => {
                                 className="modal-logo"
                             />
                             <h2>Welcome Back {username}!</h2>
-                            <p>You've successfully logged in. Redirecting you to your {JSON.parse(sessionStorage.getItem("user") || "{}").role === "ADMIN" ? "Admin Home Page" : "Dashboard"} shortly...</p>
+                            <p>
+                                You've successfully logged in. Redirecting you to your {
+                                JSON.parse(sessionStorage.getItem("user") || "{}").role === "ADMIN" 
+                                    ? "Admin Home Page" 
+                                    : "Dashboard"
+                                } shortly...
+                            </p>
                             <button className="close-button" onClick={handleCloseModal}>
-                                Go to {JSON.parse(sessionStorage.getItem("user") || "{}").role === "ADMIN" ? "Admin Home Page" : "Dashboard"}
+                                Go to {
+                                JSON.parse(sessionStorage.getItem("user") || "{}").role === "ADMIN" 
+                                    ? "Admin Home Page" 
+                                    : "Dashboard"
+                                }
                             </button>
                         </div>
                     </div>

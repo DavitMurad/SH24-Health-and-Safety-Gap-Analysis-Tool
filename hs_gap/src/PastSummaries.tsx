@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/PastSummaries.css";
 
 interface ReportSummary {
@@ -46,6 +47,7 @@ const PastSummaries: React.FC = () => {
 
   // ✅ Fetch Reports from Backend
   const fetchReports = async (companyId: number) => {
+    setLoading(true);
     try {
       const token = sessionStorage.getItem("token");
       const response = await fetch(
@@ -84,11 +86,18 @@ const PastSummaries: React.FC = () => {
     }));
   };
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
+  // Handle logout
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/login");
+  };
 
   return (
     <>
+      {/* Show the loader when loading is true */}
+      {loading && <Loader />}
+
       <div className="navbar">
         <Navbar />
         <div className="dropdown dropdown-auto-left">
@@ -100,14 +109,7 @@ const PastSummaries: React.FC = () => {
             <Link className="dropdown-item" to="/DashboardPage">
               Dashboard
             </Link>
-            <button
-              className="dropdown-item"
-              onClick={() => {
-                sessionStorage.removeItem("user");
-                sessionStorage.removeItem("token");
-                navigate("/login");
-              }}
-            >
+            <button className="dropdown-item" onClick={handleLogout}>
               Logout
             </button>
           </div>
@@ -119,7 +121,11 @@ const PastSummaries: React.FC = () => {
           <h1 className="company-title">Company {user?.companyId}</h1>
           <h2 className="past-summary-title">Past Reports</h2>
 
-          {reports.length > 0 ? (
+          {error ? (
+            <div className="error-message">{error}</div>
+          ) : !loading && reports.length === 0 ? (
+            <p className="no-reports-message">No past reports available.</p>
+          ) : !loading && (
             <div className="reports-list">
               {reports.map((report) => (
                 <Link
@@ -137,48 +143,48 @@ const PastSummaries: React.FC = () => {
                 </Link>
               ))}
             </div>
-          ) : (
-            <p>No past reports available.</p>
           )}
         </div>
 
-        {/* ✅ Dynamic Chart with actual data */}
-        <div className="past-right">
-          <LineChart
-            width={800}
-            height={450}
-            data={getChartData()}
-            margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
-          >
-            <CartesianGrid strokeDasharray="3 3" stroke="#d0d0d0" />
-            <XAxis
-              dataKey="year"
-              tick={{ fill: "#333", fontSize: 12 }}
-              axisLine={{ stroke: "#333" }}
-            />
-            <YAxis
-              tick={{ fill: "#333", fontSize: 12 }}
-              axisLine={{ stroke: "#333" }}
-              domain={[0, 100]}
-            />
-            <Tooltip
-              contentStyle={{
-                backgroundColor: "#fff",
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-              }}
-              labelStyle={{ color: "#333", fontWeight: "bold" }}
-            />
-            <Legend wrapperStyle={{ top: -10 }} />
-            <Line
-              type="monotone"
-              dataKey="score"
-              name="Report Score"
-              stroke="#2aa9d7"
-              strokeWidth={3}
-            />
-          </LineChart>
-        </div>
+        {/* ✅ Dynamic Chart with actual data - Only show when data is loaded */}
+        {!loading && reports.length > 0 && (
+          <div className="past-right">
+            <LineChart
+              width={800}
+              height={450}
+              data={getChartData()}
+              margin={{ top: 20, right: 30, left: 20, bottom: 20 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#d0d0d0" />
+              <XAxis
+                dataKey="year"
+                tick={{ fill: "#333", fontSize: 12 }}
+                axisLine={{ stroke: "#333" }}
+              />
+              <YAxis
+                tick={{ fill: "#333", fontSize: 12 }}
+                axisLine={{ stroke: "#333" }}
+                domain={[0, 100]}
+              />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  border: "1px solid #ddd",
+                  borderRadius: "8px",
+                }}
+                labelStyle={{ color: "#333", fontWeight: "bold" }}
+              />
+              <Legend wrapperStyle={{ top: -10 }} />
+              <Line
+                type="monotone"
+                dataKey="score"
+                name="Report Score"
+                stroke="#2aa9d7"
+                strokeWidth={3}
+              />
+            </LineChart>
+          </div>
+        )}
       </div>
     </>
   );

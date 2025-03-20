@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/CategoryPage.css";
 
 interface User {
@@ -47,6 +48,7 @@ const CategoryPage: React.FC = () => {
     }
 
     const fetchLatestReportId = async () => {
+      setLoading(true);
       const token = sessionStorage.getItem("token");
       try {
         const response = await fetch(
@@ -69,6 +71,7 @@ const CategoryPage: React.FC = () => {
       } catch (error: any) {
         console.error("❌ Error fetching latest report ID:", error.message);
         setError("Could not fetch latest report ID.");
+        setLoading(false);
       }
     };
 
@@ -150,15 +153,13 @@ const CategoryPage: React.FC = () => {
     setSelectedCategory(normalizeCategoryName(category.categoryName));
   };
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
-
-
-
   const hasScores = categoryData?.points && categoryData.points.length > 0 && categoryData.points.some((point) => point.overallPointScore > 0);
 
   return (
     <>
+      {/* Show loader when data is loading */}
+      {loading && <Loader />}
+
       <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
@@ -181,127 +182,142 @@ const CategoryPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="category-name-container">
-        <a className="back-arrow" href="/DashboardPage">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="50"
-            height="50"
-            fill="black"
-            className="bi bi-arrow-left"
-            viewBox="0 0 16 16"
-          >
-            <path
-              fillRule="evenodd"
-              d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"
-            />
-          </svg>
-        </a>
-        <div className="category-name">{categoryData?.categoryName}</div>
-      </div>
-
-      <div className="client-categories-container">
-        <div className="client-categories-left">
-          <h2 className="client-categories-header">Categories</h2>
-          <ul className="client-categories-list">
-            {categories.map((cat, index) => {
-              const categorySlug = normalizeCategoryName(cat.categoryName);
-              return (
-                <li
-                  key={index}
-                  className={`client-category-item ${
-                    selectedCategory === categorySlug ? "selected" : ""
-                  }`}
-                  onClick={() => handleCategorySelect(cat)}
-                >
-                  {cat.categoryName}
-                </li>
-              );
-            })}
-          </ul>
+      {/* Display error message if there's an error */}
+      {error && !loading && (
+        <div className="error-container">
+          <div className="error-message">{error}</div>
+          <Link to="/DashboardPage" className="error-back-button">
+            Back to Dashboard
+          </Link>
         </div>
+      )}
 
-        <div className="client-categories-right">
-          <h2 className="client-category-right-header">
-            Evaluation: {categoryData?.categoryName || "Unknown Category"}
-          </h2>
-          <div className="client-rating-header">
-            <span className="client-rating-label">Evaluation Point</span>
-            <span className="client-rating-label">
-              Exceptional Compliance (Score 5)
-            </span>
-            <span className="client-rating-label">
-              Good Compliance (Score 4)
-            </span>
-            <span className="client-rating-label">
-              Basic Compliance (Score 3)
-            </span>
-            <span className="client-rating-label">
-              Needs Improvement (Score 2)
-            </span>
-            <span className="client-rating-label">
-              Unsatisfactory (Score 1)
-            </span>
-            <span className="client-rating-label">View Evidence</span>
-            <span className="client-rating-label">View Improvement Action</span>
+      {/* Only render the content when not loading and no errors */}
+      {!loading && !error && categoryData && (
+        <>
+          <div className="category-name-container">
+            <a className="back-arrow" href="/DashboardPage">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="50"
+                height="50"
+                fill="black"
+                className="bi bi-arrow-left"
+                viewBox="0 0 16 16"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"
+                />
+              </svg>
+            </a>
+            <div className="category-name">{categoryData.categoryName}</div>
           </div>
 
-          {/* Check if there are no scores */}
-          {!hasScores ? (
-    <div className="no-scores-message">There are no scores available for this category.</div>
-  ) : (
-    categoryData?.points.map((point, index) => (
-      <div key={index} className="client-rating-row">
-        <div className="client-rating-description">{point.title}</div>
+          <div className="client-categories-container">
+            <div className="client-categories-left">
+              <h2 className="client-categories-header">Categories</h2>
+              <ul className="client-categories-list">
+                {categories.map((cat, index) => {
+                  const categorySlug = normalizeCategoryName(cat.categoryName);
+                  return (
+                    <li
+                      key={index}
+                      className={`client-category-item ${
+                        selectedCategory === categorySlug ? "selected" : ""
+                      }`}
+                      onClick={() => handleCategorySelect(cat)}
+                    >
+                      {cat.categoryName}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
 
-        <div className="client-rating-cell exceptional">
-          {point.overallPointScore === 5 ? "5" : ""}
-        </div>
-        <div className="client-rating-cell good">
-          {point.overallPointScore === 4 ? "4" : ""}
-        </div>
-        <div className="client-rating-cell basic">
-          {point.overallPointScore === 3 ? "3" : ""}
-        </div>
-        <div className="client-rating-cell needs-improvement">
-          {point.overallPointScore === 2 ? "2" : ""}
-        </div>
-        <div className="client-rating-cell unsatisfactory">
-          {point.overallPointScore === 1 ? "1" : ""}
-        </div>
+            <div className="client-categories-right">
+              <h2 className="client-category-right-header">
+                Evaluation: {categoryData.categoryName || "Unknown Category"}
+              </h2>
+              <div className="client-rating-header">
+                <span className="client-rating-label">Evaluation Point</span>
+                <span className="client-rating-label">
+                  Exceptional Compliance (Score 5)
+                </span>
+                <span className="client-rating-label">
+                  Good Compliance (Score 4)
+                </span>
+                <span className="client-rating-label">
+                  Basic Compliance (Score 3)
+                </span>
+                <span className="client-rating-label">
+                  Needs Improvement (Score 2)
+                </span>
+                <span className="client-rating-label">
+                  Unsatisfactory (Score 1)
+                </span>
+                <span className="client-rating-label">View Evidence</span>
+                <span className="client-rating-label">View Improvement Action</span>
+              </div>
 
-        <div className="client-rating-cell evidence">
-          {point.evidence.length > 0 ? (
-            <Link 
-              to={`/view-evidence/${selectedCategory}/${point.pointId}/${reportId}`} 
-              className="btn evidence-btn"
-              state={{ reportId }}
-            >
-              View
-            </Link>
-          ) : (
-            "N/A"
-          )}
-        </div>
+              {/* Check if there are no scores */}
+              {!hasScores ? (
+                <div className="no-scores-message">There are no scores available for this category.</div>
+              ) : (
+                categoryData.points.map((point, index) => (
+                  <div key={index} className="client-rating-row">
+                    <div className="client-rating-description">{point.title}</div>
 
-        <div className="client-rating-cell summary">
-          {point.improvementActions.length > 0 ? (
-            <Link 
-              to={`/view-improvement-action/${selectedCategory}/${point.pointId}/${reportId}`} 
-              className="btn improvement-btn"
-              state={{ reportId }}
-            >
-              View
-            </Link>
-          ) : (
-            "N/A"
-          )}
-        </div>
-      </div>
-    )) 
-  )} 
-        </div>
-      </div>
+                    <div className="client-rating-cell exceptional">
+                      {point.overallPointScore === 5 ? "5" : ""}
+                    </div>
+                    <div className="client-rating-cell good">
+                      {point.overallPointScore === 4 ? "4" : ""}
+                    </div>
+                    <div className="client-rating-cell basic">
+                      {point.overallPointScore === 3 ? "3" : ""}
+                    </div>
+                    <div className="client-rating-cell needs-improvement">
+                      {point.overallPointScore === 2 ? "2" : ""}
+                    </div>
+                    <div className="client-rating-cell unsatisfactory">
+                      {point.overallPointScore === 1 ? "1" : ""}
+                    </div>
+
+                    <div className="client-rating-cell evidence">
+                      {point.evidence.length > 0 ? (
+                        <Link 
+                          to={`/view-evidence/${selectedCategory}/${point.pointId}/${reportId}`} 
+                          className="btn evidence-btn"
+                          state={{ reportId }}
+                        >
+                          View
+                        </Link>
+                      ) : (
+                        "N/A"
+                      )}
+                    </div>
+
+                    <div className="client-rating-cell summary">
+                      {point.improvementActions.length > 0 ? (
+                        <Link 
+                          to={`/view-improvement-action/${selectedCategory}/${point.pointId}/${reportId}`} 
+                          className="btn improvement-btn"
+                          state={{ reportId }}
+                        >
+                          View
+                        </Link>
+                      ) : (
+                        "N/A"
+                      )}
+                    </div>
+                  </div>
+                )) 
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 };

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/ImprovementDetailPage.css";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 
@@ -13,6 +14,11 @@ const ImprovementDetailPage: React.FC = () => {
   const { categoryName } = useParams();
   const formattedCategoryName =
     categoryName?.replace(/-/g, " ") || "Unknown Category";
+
+  // Loading and error states
+  const [loading, setLoading] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Retrieve selected evaluation point ID
   const selectedPointId: string | null = location.state?.ruleId || null;
@@ -40,11 +46,16 @@ const ImprovementDetailPage: React.FC = () => {
 
   useEffect(() => {
     const fetchImprovementActions = async () => {
+      setLoading(true);
+      setError(null);
+      
       const token = sessionStorage.getItem("token");
       if (!token || !companyId || !selectedPointId || !reportId) {
         console.warn(
           "⚠️ Missing required data for fetching improvement actions"
         );
+        setError("Missing required data. Please go back and try again.");
+        setLoading(false);
         return;
       }
 
@@ -108,17 +119,20 @@ const ImprovementDetailPage: React.FC = () => {
         }
       } catch (error) {
         console.error("❌ Error fetching improvement actions:", error);
+        setError("Failed to fetch improvement actions. Please try again.");
 
         // If an error occurs, set default values to avoid empty fields
         setFetchedCategory(location.state?.categoryName || "Uncategorized");
         setPointTitle(
           location.state?.pointTitle || `Evaluation Point ${selectedPointId}`
         );
+      } finally {
+        setLoading(false);
       }
     };
 
     fetchImprovementActions();
-  }, [companyId, selectedPointId, reportId]);
+  }, [companyId, selectedPointId, reportId, location.state]);
 
   // Handle Improvement Action Submission
   const handleSave = async () => {
@@ -128,15 +142,19 @@ const ImprovementDetailPage: React.FC = () => {
       !reportId ||
       !newImprovementAction.trim()
     ) {
-      alert("❌ Please enter an improvement action before saving.");
+      setError("Please enter an improvement action before saving.");
       return;
     }
 
     const token = sessionStorage.getItem("token");
     if (!token) {
-      alert("❌ No authentication token found. Please log in.");
+      setError("No authentication token found. Please log in.");
       return;
     }
+
+    // Show submitting state
+    setSubmitting(true);
+    setError(null);
 
     console.log("🔹 Submitting new action:", {
       companyId,
@@ -190,12 +208,23 @@ const ImprovementDetailPage: React.FC = () => {
       navigate(-1);
     } catch (error) {
       console.error("❌ Error submitting improvement action:", error);
-      alert(`Failed to submit improvement action. ${error.message}`);
+      setError(`Failed to submit improvement action. ${error.message}`);
+      setSubmitting(false);
     }
+  };
+
+  // Handle logout
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/login");
   };
 
   return (
     <>
+      {/* Show loader when loading or submitting */}
+      {(loading || submitting) && <Loader />}
+
       <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
@@ -212,10 +241,7 @@ const ImprovementDetailPage: React.FC = () => {
               </Link>
               <button
                 className="dropdown-item"
-                onClick={() => {
-                  sessionStorage.removeItem("user");
-                  navigate("/login");
-                }}
+                onClick={handleLogout}
               >
                 Logout
               </button>
@@ -226,54 +252,76 @@ const ImprovementDetailPage: React.FC = () => {
 
       <div className="improvement-container">
         <h1>Improvement Actions</h1>
-        <table className="improvement-table">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Gap Element Description</th>
-              <th>Element Number</th>
-              <th>Improvement Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{fetchedCategory}</td>
-              <td>{pointTitle}</td>
-              <td>{selectedPointId}</td>
-              <td>
-                {/* Show existing improvement action */}
-                {existingAction && (
-                  <div className="previous-actions">
-                    <pre className="improvement-text">{existingAction}</pre>
-                  </div>
-                )}
+        
+        {/* Error message display */}
+        {error && (
+          <div className="error-message">
+            {error}
+          </div>
+        )}
 
-                {/* Divider if there's existing content */}
-                {existingAction && <hr className="action-divider" />}
+        {/* Content area - only show when not loading */}
+        {!loading && (
+          <>
+            <table className="improvement-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Gap Element Description</th>
+                  <th>Element Number</th>
+                  <th>Improvement Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>{fetchedCategory}</td>
+                  <td>{pointTitle}</td>
+                  <td>{selectedPointId}</td>
+                  <td>
+                    {/* Show existing improvement action */}
+                    {existingAction && (
+                      <div className="previous-actions">
+                        <pre className="improvement-text">{existingAction}</pre>
+                      </div>
+                    )}
 
-                {/* Editable Text Area for New Entry */}
-                <textarea
-                  className="improvement-textarea"
-                  value={newImprovementAction}
-                  onChange={(e) => setNewImprovementAction(e.target.value)}
-                  wrap="soft"
-                  rows={5}
-                  cols={50}
-                  placeholder="Enter a new improvement action to append to the existing one..."
-                />
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                    {/* Divider if there's existing content */}
+                    {existingAction && <hr className="action-divider" />}
 
-        <div className="button-container">
-          <button className="button save-button" onClick={handleSave}>
-            Save
-          </button>
-          <button className="button back-btn" onClick={() => navigate(-1)}>
-            Back
-          </button>
-        </div>
+                    {/* Editable Text Area for New Entry */}
+                    <textarea
+                      className="improvement-textarea"
+                      value={newImprovementAction}
+                      onChange={(e) => setNewImprovementAction(e.target.value)}
+                      wrap="soft"
+                      rows={5}
+                      cols={50}
+                      placeholder="Enter a new improvement action to append to the existing one..."
+                      disabled={submitting}
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className="button-container">
+              <button 
+                className="button save-button" 
+                onClick={handleSave}
+                disabled={submitting}
+              >
+                {submitting ? "Saving..." : "Save"}
+              </button>
+              <button 
+                className="button back-btn" 
+                onClick={() => navigate(-1)}
+                disabled={submitting}
+              >
+                Back
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       <style>
@@ -295,6 +343,21 @@ const ImprovementDetailPage: React.FC = () => {
           .action-divider {
             border-top: 1px dashed #ccc;
             margin: 10px 0;
+          }
+          
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            text-align: center;
+          }
+          
+          button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
           }
         `}
       </style>

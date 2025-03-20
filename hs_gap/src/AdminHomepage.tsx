@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import Loader from "./Component/Loader"; // Import the Loader component
 
 import "./css/AdminHomepage.css";
-import { StringLiteral } from "typescript";
-import { setComponentTypeToKeyInfo } from "echarts/types/src/util/model.js";
 
 interface Company {
   id: number;
@@ -36,6 +35,7 @@ const AdminHomepage: React.FC = () => {
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false); // For company-specific actions
   const [error, setError] = useState<string | null>(null);
   const [listVisible, setListVisible] = useState(false);
   const navigate = useNavigate();
@@ -270,6 +270,7 @@ const AdminHomepage: React.FC = () => {
 
   const handleCompanySelect = async (company: Company) => {
     setShowPopup(false);
+    setActionLoading(true); // Show loader for this specific action
 
     try {
       const cr = await createOrFetchCompanyReport(company);
@@ -294,6 +295,8 @@ const AdminHomepage: React.FC = () => {
     } catch (error) {
       console.error("Error selecting company:", error);
       alert("Something went wrong. Please try again.");
+    } finally {
+      setActionLoading(false); // Hide loader whether successful or not
     }
   };
 
@@ -352,9 +355,7 @@ const AdminHomepage: React.FC = () => {
     event: React.MouseEvent
   ) => {
     event.preventDefault(); // Prevent the default Link behavior
-
-    // Show loading indicator
-    setLoading(true);
+    setActionLoading(true); // Show loader for this specific action
 
     try {
       // Try to get a report ID if not already available
@@ -368,7 +369,7 @@ const AdminHomepage: React.FC = () => {
           alert(
             "No report available for this company. Please create a report first."
           );
-          setLoading(false);
+          setActionLoading(false);
           return;
         }
 
@@ -394,12 +395,15 @@ const AdminHomepage: React.FC = () => {
       );
       alert("Error loading company summary. Please try again.");
     } finally {
-      setLoading(false);
+      setActionLoading(false); // Hide loader whether successful or not
     }
   };
 
   return (
     <>
+      {/* Show loader when initial data is loading or when performing actions */}
+      {(loading || actionLoading) && <Loader />}
+
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
@@ -453,6 +457,7 @@ const AdminHomepage: React.FC = () => {
           <button 
             type="submit" 
             className="search-btn"
+            disabled={loading || actionLoading}
           >
             Search
           </button>
@@ -461,6 +466,7 @@ const AdminHomepage: React.FC = () => {
           <button
             className="btn new-summary"
             onClick={() => setShowPopup(true)}
+            disabled={loading || actionLoading}
           >
             New Summary +
           </button>
@@ -484,7 +490,11 @@ const AdminHomepage: React.FC = () => {
         </div>
 
         <div style={{ position: "relative", display: "inline-block" }}>
-          <Link className="btn new-summary" to="/admin/applied-companies">
+          <Link 
+            className="btn new-summary" 
+            to="/admin/applied-companies"
+            style={{ pointerEvents: (loading || actionLoading) ? "none" : "auto" }}
+          >
             Applied Companies
           </Link>
           {appliedCount > 0 && (
@@ -512,7 +522,11 @@ const AdminHomepage: React.FC = () => {
       {/* Back button for All Companies view */}
       {allCompaniesView && (
         <div className="back-button-container">
-          <button className="back-btn" onClick={handleBack}>
+          <button 
+            className="back-btn" 
+            onClick={handleBack}
+            disabled={loading || actionLoading}
+          >
             Back
           </button>
         </div>
@@ -533,11 +547,16 @@ const AdminHomepage: React.FC = () => {
             <span className="header-date">Date of GAP Analysis Completion</span>
           </div>
         )}
-        {loading ? (
-          <p>Loading companies...</p>
-        ) : error ? (
-          <p>Error: {error}</p>
-        ) : listVisible || allCompaniesView || filteredData.length > 0 ? (
+        
+        {/* Error display */}
+        {!loading && error && (
+          <div className="error-message">
+            <p>{error}</p>
+          </div>
+        )}
+        
+        {/* Company List */}
+        {!loading && !error && (listVisible || allCompaniesView || filteredData.length > 0) && (
           <>
             <ul className="company-list">
               {/* If in "All Companies" view, show all companies with summaries */}
@@ -546,18 +565,14 @@ const AdminHomepage: React.FC = () => {
                   .filter((company) => company.hasSummary)
                   .map((company) => (
                     <li key={company.id} className="company-item">
-                      <Link
-                        to={`/admin/${encodeURIComponent(company.name)}`}
-                        state={{
-                          companyId: company.id,
-                          reportId: company.reportId || null,
-                          name: company.name,
-                        }}
+                      <a
+                        href="#"
+                        onClick={(e) => handleCompanyClick(company, e)}
                         className="company-link"
                       >
                         <span className="company-name">{company.name}</span>
                         <span className="company-date">{company.addedDate}</span>
-                      </Link>
+                      </a>
                     </li>
                   ))
               ) : (
@@ -566,18 +581,14 @@ const AdminHomepage: React.FC = () => {
                   .filter((company) => company.hasSummary)
                   .map((company) => (
                     <li key={company.id} className="company-item">
-                      <Link
-                        to={`/admin/${encodeURIComponent(company.name)}`}
-                        state={{
-                          companyId: company.id,
-                          reportId: company.reportId || null,
-                          name: company.name,
-                        }}
+                      <a
+                        href="#"
+                        onClick={(e) => handleCompanyClick(company, e)}
                         className="company-link"
                       >
                         <span className="company-name">{company.name}</span>
                         <span className="company-date">{company.addedDate}</span>
-                      </Link>
+                      </a>
                     </li>
                   ))
               )}
@@ -587,7 +598,7 @@ const AdminHomepage: React.FC = () => {
               <p>No results found.</p>
             )}
           </>
-        ) : null}
+        )}
       </div>
 
       {/* Popup Modal for Gap Analysis Companies */}
@@ -623,6 +634,21 @@ const AdminHomepage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Add CSS for error message */}
+      <style>
+        {`
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            text-align: center;
+          }
+        `}
+      </style>
     </>
   );
 };

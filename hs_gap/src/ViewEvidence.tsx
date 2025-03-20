@@ -1,229 +1,202 @@
-import React, { useState, useEffect } from "react";
-import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
-import Navbar from "./Component/Navbar";
+import React, { useEffect, useState } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import Loader from "./Component/Loader"; // Import the Loader component
+import "./css/ViewEvidence.css";
 
-interface ImprovementAction {
-  id: number;
-  category: any;
-  point: any;
-  actionDescription: string;
-  elementNumber: string | null;
-  gapElementDescription: string | null;
+interface EvidenceFile {
+  evidenceId: number;
+  adminComment: string;
+  evidenceFileUrl: string;
+  submittedAt: string;
+  fileName?: string; // Stores extracted file name
 }
 
-const ViewImprovementAction: React.FC = () => {
-  const { categoryName } = useParams();
+const formatCategoryName = (categoryName: string) => {
+  return categoryName
+    .replace(/^h&s/i, "")
+    .replace(/-/g, " ")
+    .replace(/&/g, " & ")
+    .replace(/\s+/g, " ")
+    .replace(/[^\w\s&]+/g, "")
+    .toLowerCase()
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+};
+
+const ViewEvidence: React.FC = () => {
+  const { categoryName, evaluationPointId, reportId } = useParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const [user, setUser] = useState<{
-    username: string;
-    companyId: number;
-  } | null>(null);
-  const [improvementActions, setImprovementActions] = useState<
-    ImprovementAction[]
-  >([]);
+  const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  
+  const formattedCategoryName = categoryName ? formatCategoryName(decodeURIComponent(categoryName)) : "";
 
-  // Extract the evaluation point ID from params
-  const evaluationPointId = useParams().id;
+  // Get stored user session
+  const user = sessionStorage.getItem("user") ? JSON.parse(sessionStorage.getItem("user")!) : null;
 
-  // Extract reportId from location state or set a default value
-  const reportId = location.state?.reportId || null;
-
-  // Get stored user session on mount
   useEffect(() => {
-    const storedUser = sessionStorage.getItem("user");
-    if (storedUser) {
-      setUser(JSON.parse(storedUser));
-    } else {
-      navigate("/login");
+    if (!reportId || reportId === "undefined") {
+      console.error("❌ Missing reportId in URL.");
+      setError("No report ID found.");
+      setLoading(false);
+      return;
     }
-  }, [navigate]);
+    
+    if (!user?.companyId) {
+      setError("No Company ID found. Please log in.");
+      setLoading(false);
+      navigate("/login");
+      return;
+    }
 
-  // Fetch Improvement Actions
-  useEffect(() => {
-    if (!user) return;
-
-    const fetchImprovementActions = async () => {
+    const fetchEvidence = async () => {
+      setLoading(true);
       try {
-        if (!user.companyId || !evaluationPointId || !reportId) {
-          console.error("❌ Missing required data:", {
-            companyId: user.companyId,
-            evaluationPointId,
-            reportId,
-          });
-          throw new Error(
-            "Missing Company ID, Evaluation Point ID, or Report ID"
-          );
-        }
-
-        console.log("📡 Fetching Improvement Actions for:", {
-          companyId: user.companyId,
-          pointId: evaluationPointId,
-          reportId: reportId,
-        });
-
         const token = sessionStorage.getItem("token");
-        const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
-
-        console.log(`📡 Fetching from URL: ${url}`);
-
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}/${reportId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
 
         if (!response.ok) {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
 
-        const data = await response.json();
+        const data: EvidenceFile[] = await response.json();
 
-        // ✅ Map backend data - we should only display one action per point
-        // If multiple actions exist for the same point, they should be combined in the backend
-        const mappedData = data.map((item: any) => ({
-          id: item.id,
-          category: item.category,
-          point: item.point,
-          actionDescription:
-            item.actionDescription || "No improvement action recorded",
-          elementNumber: item.point?.pointNum || "N/A",
-          gapElementDescription:
-            item.point?.title || "No description available",
-        }));
+        const processedData = data.map((item) => {
+          let fileName = "";
+          if (item.evidenceFileUrl) {
+            const urlParts = item.evidenceFileUrl.split("/");
+            fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
+          }
 
-        setImprovementActions(mappedData);
-        console.log("✅ Retrieved Improvement Actions:", mappedData);
+          return {
+            ...item,
+            fileName: fileName,
+          };
+        });
+
+        setEvidence(processedData);
         setLoading(false);
       } catch (error: any) {
-        console.error("❌ Error fetching improvement actions:", error.message);
-        setError(error.message || "Failed to fetch improvement actions.");
+        console.error("❌ Error fetching evidence:", error.message);
+        setError("Failed to fetch evidence.");
         setLoading(false);
       }
     };
 
-    fetchImprovementActions();
-  }, [user, evaluationPointId, reportId]);
+    fetchEvidence();
+  }, [evaluationPointId, reportId, user, navigate]);
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
+  // Handle file download
+  const handleFileDownload = (fileUrl: string) => {
+    if (!fileUrl) {
+      console.error("❌ No file URL provided.");
+      return;
+    }
 
-  const handleLogout = () => {
-    sessionStorage.removeItem("user");
-    navigate("/login");
+    const fileName = fileUrl.split("/").pop(); 
+    if (!fileName) {
+      console.error("❌ Invalid file URL:", fileUrl);
+      return;
+    }
+
+    const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
+    
+    console.log("📥 Downloading file from:", downloadUrl);
+
+    const link = document.createElement("a");
+    link.href = downloadUrl;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   return (
     <>
-      <div className="navbar">
-        <Navbar />
-        <div className="dropdown-container">
-          <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "User"}</button>
-            <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">
-                Home Page
-              </Link>
-              <Link className="dropdown-item" to="/DashboardPage">
-                Dashboard
-              </Link>
-              <button
-                className="dropdown-item"
-                onClick={() => {
-                  sessionStorage.removeItem("user");
-                  navigate("/login");
-                }}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Show loader when data is loading */}
+      {loading && <Loader />}
+      
+      <div className="view-evidence-container">
+        <h2 className="view-evidence-title">
+          View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
+        </h2>
 
-      <div className="improvement-container">
-        <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
-        <table className="improvement-table">
-          <thead>
-            <tr>
-              <th>Element Number</th>
-              <th>Gap Element Description</th>
-              <th>Improvement Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {improvementActions.length > 0 ? (
-              improvementActions.map((action) => (
-                <tr key={action.id}>
-                  <td>{action.elementNumber || "N/A"}</td>
-                  <td>
-                    {action.gapElementDescription || "No description available"}
-                  </td>
-                  <td className="action-cell">
-                    <pre className="action-content">
-                      {action.actionDescription}
-                    </pre>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={3} style={{ textAlign: "center" }}>
-                  No improvement actions found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-
-        <div className="button-container">
-          <button className="button back-btn" onClick={() => navigate(-1)}>
+        {/* Back Button */}
+        <div className="back-button-container">
+          <button onClick={() => navigate(-1)} className="back-button">
             Back
           </button>
         </div>
+
+        {/* Error Message */}
+        {!loading && error && (
+          <div className="error-message">
+            <p>{error}</p>
+          </div>
+        )}
+
+        {/* Content area - only show when not loading and no errors */}
+        {!loading && !error && (
+          <>
+            {/* Text Evidence Section */}
+            <div className="text-evidence-section">
+              <h3 className="section-header">Text Evidence:</h3>
+              <div className="text-evidence-content">
+                {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
+                  <p>{evidence[evidence.length - 1].adminComment}</p>
+                ) : (
+                  <p>No text evidence available.</p>
+                )}
+              </div>
+            </div>
+
+            {/* Files Section */}
+            <div className="files-section">
+              <h3 className="section-header">Files:</h3>
+              {evidence.some(file => file.fileName) ? (
+                <div className="files-list">
+                  {evidence.map((file, index) =>
+                    file.fileName ? (
+                      <div key={file.evidenceId || index} className="file-item">
+                        <span className="file-name">{file.fileName}</span>
+                        <button 
+                          onClick={() => handleFileDownload(file.evidenceFileUrl)} 
+                          className="download-button"
+                        >
+                          Download
+                        </button>
+                      </div>
+                    ) : null
+                  )}
+                </div>
+              ) : (
+                <p>No files available.</p>
+              )}
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Enhance styling for pre-formatted text */}
+      {/* Add CSS for error message */}
       <style>
         {`
-          .improvement-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 20px;
-          }
-          
-          .improvement-table th, 
-          .improvement-table td {
-            border: 1px solid #ddd;
-            padding: 8px;
-            vertical-align: top;
-          }
-          
-          .improvement-table th {
-            background-color: #f2f2f2;
-            text-align: left;
-          }
-          
-          .action-cell {
-            padding: 0 !important;
-          }
-          
-          .action-content {
-            width: 100%;
-            min-height: 40px;
-            padding: 8px;
-            margin: 0;
-            white-space: pre-wrap;
-            word-wrap: break-word;
-            font-family: inherit;
-            font-size: inherit;
-            background: transparent;
-            border: none;
-            overflow: auto;
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            text-align: center;
           }
         `}
       </style>
@@ -231,4 +204,4 @@ const ViewImprovementAction: React.FC = () => {
   );
 };
 
-export default ViewImprovementAction;
+export default ViewEvidence;

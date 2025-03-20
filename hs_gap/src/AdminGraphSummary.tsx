@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/AdminGraphSummary.css"; 
 
 // Import Recharts components
@@ -203,73 +204,6 @@ const AdminGraphSummary: React.FC = () => {
     navigate(-1);
   };
 
-  // Render loading state
-  if (isLoading) {
-    return (
-      <div className="admin-graph-summary-page">
-        <div className="navbar">
-          <Navbar />
-          <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "Admin"}</button>
-            <div className="dropdown-content">
-              <Link className="dropdown-item" to="/AdminHomepage">Dashboard</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
-            </div>
-          </div>
-        </div>
-        <div className="loading-container">
-          <p>Loading data...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Render error state
-  if (error) {
-    return (
-      <div className="admin-graph-summary-page">
-        <div className="navbar">
-          <Navbar />
-          <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "Admin"}</button>
-            <div className="dropdown-content">
-              <Link className="dropdown-item" to="/AdminHomepage">Dashboard</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
-            </div>
-          </div>
-        </div>
-        <div className="error-container">
-          <p>Error: {error}</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Render no report state
-  if (!hasReport) {
-    return (
-      <div className="admin-graph-summary-page">
-        <div className="navbar">
-          <Navbar />
-          <div className="dropdown">
-            <button className="dropdown-btn">{user?.username || "Admin"}</button>
-            <div className="dropdown-content">
-              <Link className="dropdown-item" to="/AdminHomepage">Dashboard</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
-            </div>
-          </div>
-        </div>
-        <div className="back-button-container">
-          <button className="back-button" onClick={handleBack}>&larr; Back</button>
-        </div>
-        <div className="no-report-message">
-          <h2>No Report Available</h2>
-          <p>A compliance report has not been completed for this company yet.</p>
-        </div>
-      </div>
-    );
-  }
-
   // Prepare chart data
   const donutData = prepareDonutChartData();
   const barData = prepareBarChartData();
@@ -288,6 +222,9 @@ const AdminGraphSummary: React.FC = () => {
 
   return (
     <div className="admin-graph-summary-page">
+      {/* Show loader when data is loading */}
+      {isLoading && <Loader />}
+      
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
@@ -313,114 +250,168 @@ const AdminGraphSummary: React.FC = () => {
         </button>
       </div>
 
-      {/* Page Heading */}
-      <div className="welcome-heading">
-        Performance Dashboard for {companyName}
-      </div>
+      {/* Error State */}
+      {!isLoading && error && (
+        <div className="error-container">
+          <p className="error-message">{error}</p>
+        </div>
+      )}
 
-      {/* Charts Container */}
-      <div className="charts-container">
-        {/* Donut Chart */}
-        <div className="chart-section">
-          <h2>Score Distribution</h2>
-          <div className="donut-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart margin={{ top: 20, right: 80, bottom: 20, left: 80 }}>
-                <Pie
-                  data={donutData}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={60}
-                  outerRadius={80}
-                  labelLine={true}
-                  label={({ name, value, x, y, midAngle }) => (
-                    <g>
-                      <text
-                        x={x}
-                        y={y}
-                        fill="#333"
-                        textAnchor={midAngle < 270 && midAngle > 90 ? "end" : "start"}
-                        dominantBaseline="central"
-                      >
-                        {name} ({value})
-                      </text>
-                    </g>
-                  )}
-                >
-                  {donutData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={pieColors[index % pieColors.length]}
-                      className={`${entry.name.toLowerCase().replace(' ', '-')}-color`}
+      {/* No Report State */}
+      {!isLoading && !error && !hasReport && (
+        <div className="no-report-message">
+          <h2>No Report Available</h2>
+          <p>A compliance report has not been completed for this company yet.</p>
+        </div>
+      )}
+
+      {/* Report Content */}
+      {!isLoading && !error && hasReport && (
+        <>
+          {/* Page Heading */}
+          <div className="welcome-heading">
+            Performance Dashboard for {companyName}
+          </div>
+
+          {/* Charts Container */}
+          <div className="charts-container">
+            {/* Donut Chart */}
+            <div className="chart-section">
+              <h2>Score Distribution</h2>
+              <div className="donut-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart margin={{ top: 20, right: 80, bottom: 20, left: 80 }}>
+                    <Pie
+                      data={donutData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      labelLine={true}
+                      label={({ name, value, x, y, midAngle }) => (
+                        <g>
+                          <text
+                            x={x}
+                            y={y}
+                            fill="#333"
+                            textAnchor={midAngle < 270 && midAngle > 90 ? "end" : "start"}
+                            dominantBaseline="central"
+                          >
+                            {name} ({value})
+                          </text>
+                        </g>
+                      )}
+                    >
+                      {donutData.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={pieColors[index % pieColors.length]}
+                          className={`${entry.name.toLowerCase().replace(' ', '-')}-color`}
+                        />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip formatter={(value, name) => [value, name]} />
+                    <Legend 
+                      layout="horizontal" 
+                      verticalAlign="bottom"
+                      align="center"
+                      wrapperStyle={{ paddingTop: "20px" }}
+                      payload={customLegendPayload as any}  
                     />
-                  ))}
-                </Pie>
-                <RechartsTooltip formatter={(value, name) => [value, name]} />
-                <Legend 
-                  layout="horizontal" 
-                  verticalAlign="bottom"
-                  align="center"
-                  wrapperStyle={{ paddingTop: "20px" }}
-                  payload={customLegendPayload as any}  
-                />
-              </PieChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
 
-        {/* Bar Chart */}
-        <div className="chart-section">
-          <h2>Category Performance</h2>
-          <div className="bar-container">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={barData}
-                margin={{ top: 20, right: 30, left: 40, bottom: 120 }}
-              >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis 
-                  dataKey="category" 
-                  angle={-45} 
-                  textAnchor="end" 
-                  height={140}
-                  interval={0}
-                  tick={{ fontSize: 11, dy: 20 }}
-                />
-                <YAxis 
-                  label={{ 
-                    value: 'Score', 
-                    angle: -90, 
-                    position: 'insideLeft',
-                    offset: -15,
-                    style: { textAnchor: 'middle' } 
-                  }} 
-                  domain={[0, 50]}
-                  ticks={[0, 10, 20, 30, 40, 50]}
-                />
-                <RechartsTooltip 
-                  formatter={(value) => [`${value} / 50`, 'Score']}
-                  cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
-                />
-                <Legend 
-                  verticalAlign="top" 
-                  height={36}
-                  formatter={() => `Score`}
-                  wrapperStyle={{ visibility: 'hidden' }}
-                />
-                <Bar 
-                  dataKey="score" 
-                  fill="#2196f3"
-                  animationDuration={1000} 
-                  animationEasing="ease-in-out"
-                  barSize={40}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+            {/* Bar Chart */}
+            <div className="chart-section">
+              <h2>Category Performance</h2>
+              <div className="bar-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={barData}
+                    margin={{ top: 20, right: 30, left: 40, bottom: 120 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis 
+                      dataKey="category" 
+                      angle={-45} 
+                      textAnchor="end" 
+                      height={140}
+                      interval={0}
+                      tick={{ fontSize: 11, dy: 20 }}
+                    />
+                    <YAxis 
+                      label={{ 
+                        value: 'Score', 
+                        angle: -90, 
+                        position: 'insideLeft',
+                        offset: -15,
+                        style: { textAnchor: 'middle' } 
+                      }} 
+                      domain={[0, 50]}
+                      ticks={[0, 10, 20, 30, 40, 50]}
+                    />
+                    <RechartsTooltip 
+                      formatter={(value) => [`${value} / 50`, 'Score']}
+                      cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+                    />
+                    <Legend 
+                      verticalAlign="top" 
+                      height={36}
+                      formatter={() => `Score`}
+                      wrapperStyle={{ visibility: 'hidden' }}
+                    />
+                    <Bar 
+                      dataKey="score" 
+                      fill="#2196f3"
+                      animationDuration={1000} 
+                      animationEasing="ease-in-out"
+                      barSize={40}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </>
+      )}
+
+      {/* Add CSS for error message */}
+      <style>
+        {`
+          .error-container {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px;
+            text-align: center;
+          }
+          
+          .error-message {
+            font-size: 16px;
+            margin: 0;
+          }
+          
+          .no-report-message {
+            background-color: #e8f5e9;
+            border: 1px solid #4caf50;
+            border-radius: 4px;
+            padding: 20px;
+            margin: 20px;
+            text-align: center;
+          }
+          
+          .no-report-message h2 {
+            color: #2e7d32;
+            margin-top: 0;
+          }
+        `}
+      </style>
     </div>
   );
 };
