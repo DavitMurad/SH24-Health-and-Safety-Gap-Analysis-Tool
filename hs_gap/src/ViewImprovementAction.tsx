@@ -143,7 +143,7 @@ const ViewImprovementAction: React.FC = () => {
       </div>
 
       <div className="improvement-container">
-        <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
+        <h1>Improvement Actions</h1>
 
         {/* Show loader when data is loading */}
         {loading && <Loader />}

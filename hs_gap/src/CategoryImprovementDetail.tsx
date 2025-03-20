@@ -1,5 +1,5 @@
-import React from "react";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import React, { useState } from "react";
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
 import "./css/CategoryImprovementDetail.css";
 import "./css/Dropdown.css"; // Import shared dropdown styles
 import Navbar from "./Component/Navbar";
@@ -11,27 +11,49 @@ const CategoryImprovementDetail: React.FC = () => {
   const location = useLocation();
   const { improvementActions } = location.state || {};
 
+  const [user, setUser] = useState<{
+    id: number;
+    username: string;
+    companyId?: number;
+  } | null>(() => {
+    const storedUser = sessionStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
+
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/login");
+  };
+
   return (
     <>
-      <div className="navbar">
+    <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
           <div className="dropdown">
-            <button className="dropdown-btn">User</button>
+            <button className="dropdown-btn">
+              {user?.username || "Guest"}
+            </button>
             <div className="dropdown-content">
-              <button className="dropdown-item" onClick={() => navigate("/DashboardPage")}>
+              <Link className="dropdown-item" to="/DashboardPage">
                 Dashboard
-              </button>
-              <button className="dropdown-item" onClick={() => navigate("/login")}>
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
                 Logout
               </button>
             </div>
           </div>
         </div>
       </div>
+
+
       
       <div className="category-improvement-container">
-        <h1>Improvement Actions for {decodeURIComponent(categoryName || "")}</h1>
+        <h1>Improvement Actions</h1>
         <table className="improvement-detail-table">
           <thead>
             <tr>
@@ -58,7 +80,7 @@ const CategoryImprovementDetail: React.FC = () => {
             )}
           </tbody>
         </table>
-        <button className="button bck-btn" onClick={() => navigate("/ClientSummaryPage")}>
+        <button className="button bck-btn" onClick={() => navigate(-1)}>
           Back
         </button>
       </div>
