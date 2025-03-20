@@ -274,18 +274,6 @@ const AdminSummaryPage: React.FC = () => {
     });
   };
 
-  // Function to handle graphs button click - navigate to the graph dashboard
-  const navigateToGraphs = () => {
-    if (!companyId) {
-      alert("Missing company information. Cannot display graphs.");
-      return;
-    }
-    
-    // Using updated route path to avoid routing conflicts
-    navigate(`/admin/company-graphs/${encodeURIComponent(companyName || '')}`, {
-      state: { companyId, reportId }
-    });
-  };
 
   return (
     <>
@@ -345,14 +333,10 @@ const AdminSummaryPage: React.FC = () => {
 
       <div className="tabs">
         <button className="overallscore-btn active">Overall Score</button>
-<<<<<<< HEAD
         <button 
           className="graphs-btn"
           onClick={navigateToGraphs}
         >
-=======
-        <button className="graphs-btn" onClick={navigateToGraphs}>
->>>>>>> origin/main
           Graphs
         </button>
         <button
