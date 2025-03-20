@@ -82,7 +82,7 @@ const AdminHomepage: React.FC = () => {
 <<<<<<< HEAD
     
       console.log("🔹 Fetching companies with token:", token);
-    
+
       try {
         // Use the new endpoint that includes approval status
         const response = await fetch("http://localhost:8080/api/companies/with-status-v2", {
