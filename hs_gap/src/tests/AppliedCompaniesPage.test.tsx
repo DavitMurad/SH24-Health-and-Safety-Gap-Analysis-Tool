@@ -57,6 +57,10 @@ describe("AppliedCompaniesPage", () => {
       </MemoryRouter>
     );
 
+    await waitFor(() => {
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    });
+
     await waitFor(() =>
       expect(
         screen.getByText(/Applied Companies - Pending Approval/i)

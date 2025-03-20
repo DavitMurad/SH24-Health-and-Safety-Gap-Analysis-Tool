@@ -104,24 +104,43 @@ describe("ImprovementDetailPage", () => {
   });
 
   test("saves improvement action and navigates back", async () => {
-    sessionStorage.setItem("token", "valid-token-123");
-    sessionStorage.setItem("user", JSON.stringify({ username: "AdminUser" }));
-
-    jest.spyOn(global, "fetch").mockImplementation((input, init) => {
-      const url = input.toString();
-
-      if (url === "http://localhost:8080/api/improvement/submit") {
-        return Promise.resolve(
-          new Response(JSON.stringify({ success: true }), {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          })
-        );
-      }
-
-      console.error(`❌ Unmatched API request: ${url}`);
-      return Promise.reject(new Error("Unknown API request"));
+    // ✅ 1. Add missing reportId to location state
+    (useLocation as jest.Mock).mockReturnValue({
+      state: {
+        ruleId: "1.1",
+        companyId: "100",
+        clientId: "200",
+        categoryId: "300",
+        reportId: "500", // Add missing reportId
+        pointTitle: "Test Point", // Add if your component needs it
+      },
     });
+
+    // ✅ 2. Mock the API calls in correct order
+    global.fetch = jest
+      .fn()
+      // First call - GET initial data
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          json: () =>
+            Promise.resolve([
+              {
+                id: 1,
+                actionDescription: "Existing Action",
+                category: { name: "Test Category" },
+                point: { title: "Test Point" },
+              },
+            ]),
+        })
+      )
+      // Second call - POST submission
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          text: () => Promise.resolve("Success"),
+        })
+      );
 
     render(
       <MemoryRouter>
@@ -129,22 +148,24 @@ describe("ImprovementDetailPage", () => {
       </MemoryRouter>
     );
 
+    // ✅ 3. Wait for initial data load
     await waitFor(() => {
-      expect(screen.getByText("Improvement Actions")).toBeInTheDocument();
+      expect(screen.getByText("Existing Action")).toBeInTheDocument();
     });
 
-    // ✅ Type into the textarea
-    const textarea = screen.getByPlaceholderText(
+    // ✅ 4. Use userEvent for more realistic interactions
+    const textarea = await screen.findByPlaceholderText(
       "Enter a new improvement action to append to the existing one..."
     );
-    userEvent.type(textarea, "Updated Action");
+    await userEvent.type(textarea, "Updated Action");
 
-    // ✅ Click Save
-    const saveButton = screen.getByRole("button", { name: /Save/i });
-    fireEvent.click(saveButton);
+    // ✅ 5. Ensure save button is enabled and clickable
+    const saveButton = await screen.findByRole("button", { name: /Save/i });
+    await userEvent.click(saveButton);
 
-    // ✅ Ensure fetch request was made
+    // ✅ 6. Verify both API calls were made
     await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2);
       expect(global.fetch).toHaveBeenCalledWith(
         "http://localhost:8080/api/improvement/submit",
         expect.objectContaining({
@@ -156,7 +177,7 @@ describe("ImprovementDetailPage", () => {
       );
     });
 
-    // ✅ Ensure the navigation back happens
+    // ✅ 7. Verify navigation
     expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 

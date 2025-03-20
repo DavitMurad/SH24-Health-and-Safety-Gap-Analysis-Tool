@@ -16,26 +16,25 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 @AutoConfigureMockMvc
 public class CategoryControllerTest {
 
-    @Autowired
-    MockMvc mockMvc;
+  @Autowired
+  MockMvc mockMvc;
 
-    @Test
-    void checkCategoryFetchNotNull() throws Exception {
-        MvcResult response = this.mockMvc.perform(MockMvcRequestBuilders
-  			.get("/api/categories")
-  			.accept(MediaType.APPLICATION_JSON))
-            .andReturn();
+  @Test
+  void checkCategoryFetchNotNull() throws Exception {
+    MvcResult response = this.mockMvc.perform(MockMvcRequestBuilders
+        .get("/api/categories")
+        .accept(MediaType.APPLICATION_JSON))
+        .andReturn();
 
-        assertNotNull(response);
-        
+    assertNotNull(response);
 
-    }
+  }
 
-    @Test
-    void checkCategoryNames() throws Exception {
-        MvcResult response = this.mockMvc.perform(MockMvcRequestBuilders
-  			.get("/api/categories")
-  			.accept(MediaType.APPLICATION_JSON))
+  @Test
+  void checkCategoryNames() throws Exception {
+    MvcResult response = this.mockMvc.perform(MockMvcRequestBuilders
+        .get("/api/categories")
+        .accept(MediaType.APPLICATION_JSON))
         .andExpect(MockMvcResultMatchers.jsonPath("$[0].categoryName").value("H&S Policy"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[1].categoryName").value("H&S Management"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[2].categoryName").value("H&S Documented System"))
@@ -50,16 +49,16 @@ public class CategoryControllerTest {
         .andExpect(MockMvcResultMatchers.jsonPath("$[11].categoryName").value("H&S Improvement Planning"))
         .andReturn();
 
-       // String category = response.getResponse().getContentAsString();
-       // System.out.println(category);
+    // String category = response.getResponse().getContentAsString();
+    // System.out.println(category);
 
-    }
+  }
 
-    @Test
-    void checkCategorySlugs() throws Exception {
-        MvcResult response = this.mockMvc.perform(MockMvcRequestBuilders
-  			.get("/api/categories")
-  			.accept(MediaType.APPLICATION_JSON))
+  @Test
+  void checkCategorySlugs() throws Exception {
+    MvcResult response = this.mockMvc.perform(MockMvcRequestBuilders
+        .get("/api/categories")
+        .accept(MediaType.APPLICATION_JSON))
         .andExpect(MockMvcResultMatchers.jsonPath("$[0].slug").value("h-s-policy"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[1].slug").value("h-s-management"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[2].slug").value("h-s-documented-system"))
@@ -69,10 +68,10 @@ public class CategoryControllerTest {
         .andExpect(MockMvcResultMatchers.jsonPath("$[6].slug").value("h-s-incident-investigation-process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[7].slug").value("h-s-incident-reporting-process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[8].slug").value("h-s-training-plan"))
-        .andExpect(MockMvcResultMatchers.jsonPath("$[9].slug").value("risk-management-process"))
+        .andExpect(MockMvcResultMatchers.jsonPath("$[9].slug").value("h-s-risk-management-process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[10].slug").value("h-s-audit-inspection-process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[11].slug").value("h-s-improvement-planning"))
         .andReturn();
-    }
-    
+  }
+
 }

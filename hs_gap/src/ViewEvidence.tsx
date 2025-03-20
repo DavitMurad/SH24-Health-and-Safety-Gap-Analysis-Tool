@@ -30,14 +30,19 @@ const ViewEvidence: React.FC = () => {
   const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Get stored user session
-  const [user, setUser] = useState<{ username: string; companyId: number } | null>(() => {
+  const [user, setUser] = useState<{
+    username: string;
+    companyId: number;
+  } | null>(() => {
     const storedUser = sessionStorage.getItem("user");
     return storedUser ? JSON.parse(storedUser) : null;
   });
-  
-  const formattedCategoryName = categoryName ? formatCategoryName(decodeURIComponent(categoryName)) : "";
+
+  const formattedCategoryName = categoryName
+    ? formatCategoryName(decodeURIComponent(categoryName))
+    : "";
 
   // Handle logout
   const handleLogout = () => {
@@ -77,19 +82,28 @@ const ViewEvidence: React.FC = () => {
           throw new Error(`HTTP error! Status: ${response.status}`);
         }
 
-        const data: EvidenceFile[] = await response.json();
+        const data = await response.json();
+        console.log("🔍 API Response:", data); // Log the actual response
+
+        if (!Array.isArray(data)) {
+          throw new Error("Expected an array but received something else");
+        }
 
         const processedData = data.map((item) => {
           let fileName = "";
           if (item.evidenceFileUrl) {
             const urlParts = item.evidenceFileUrl.split("/");
-            fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
-          }
+            fileName = urlParts[urlParts.length - 1] || "Unknown file";
 
-          return {
-            ...item,
-            fileName: fileName,
-          };
+            // ✅ If filename has an underscore, remove the prefix before displaying
+            if (fileName.includes("_")) {
+              const splitFileName = fileName.split("_");
+              if (splitFileName.length > 1) {
+                fileName = splitFileName.slice(1).join("_"); // ✅ Remove first part (prefix)
+              }
+            }
+          }
+          return { ...item, fileName };
         });
 
         setEvidence(processedData);
@@ -107,18 +121,18 @@ const ViewEvidence: React.FC = () => {
   // Handle file download
   const handleFileDownload = (fileUrl: string) => {
     if (!fileUrl) {
-        console.error("❌ No file URL provided.");
-        return;
+      console.error("❌ No file URL provided.");
+      return;
     }
 
-    const fileName = fileUrl.split("/").pop(); 
+    const fileName = fileUrl.split("/").pop();
     if (!fileName) {
-        console.error("❌ Invalid file URL:", fileUrl);
-        return;
+      console.error("❌ Invalid file URL:", fileUrl);
+      return;
     }
 
     const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
-    
+
     console.log("📥 Downloading file from:", downloadUrl);
 
     const link = document.createElement("a");
@@ -138,9 +152,15 @@ const ViewEvidence: React.FC = () => {
           <div className="dropdown">
             <button className="dropdown-btn">{user?.username || "User"}</button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <Link className="dropdown-item" to="/PastSummaries">Past Summaries</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <Link className="dropdown-item" to="/PastSummaries">
+                Past Summaries
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
             </div>
           </div>
         </div>
@@ -163,7 +183,8 @@ const ViewEvidence: React.FC = () => {
       {!loading && !error && (
         <div className="view-evidence-container">
           <h2 className="view-evidence-title">
-            View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
+            View Evidence - {formattedCategoryName} (Evaluation Point{" "}
+            {evaluationPointId})
           </h2>
 
           {/* Back Button */}
@@ -177,7 +198,8 @@ const ViewEvidence: React.FC = () => {
           <div className="text-evidence-section">
             <h3 className="section-header">Text Evidence:</h3>
             <div className="text-evidence-content">
-              {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
+              {evidence.length > 0 &&
+              evidence[evidence.length - 1].adminComment ? (
                 <p>{evidence[evidence.length - 1].adminComment}</p>
               ) : (
                 <p>No text evidence available.</p>
@@ -187,13 +209,16 @@ const ViewEvidence: React.FC = () => {
 
           <div className="files-section">
             <h3 className="section-header">Files:</h3>
-            {evidence.some(file => file.fileName) ? (  // ✅ Only show if at least one file exists
+            {evidence.some((file) => file.fileName) ? ( // ✅ Only show if at least one file exists
               <div className="files-list">
                 {evidence.map((file, index) =>
                   file.fileName ? (
                     <div key={file.evidenceId || index} className="file-item">
                       <span className="file-name">{file.fileName}</span>
-                      <button onClick={() => handleFileDownload(file.evidenceFileUrl)} className="download-button">
+                      <button
+                        onClick={() => handleFileDownload(file.evidenceFileUrl)}
+                        className="download-button"
+                      >
                         Download
                       </button>
                     </div>

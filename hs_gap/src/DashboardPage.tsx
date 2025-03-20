@@ -8,13 +8,13 @@ import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 import "./css/Dropdown.css"; // Import shared dropdown styles
 // import { FaUserCircle } from "react-icons/fa";
- 
+
 interface Category {
   id: number;
   categoryName: string;
   slug: string;
 }
- 
+
 function Dashboard() {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
     null
@@ -22,25 +22,25 @@ function Dashboard() {
   const [cats, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true); // ✅ Add loading state
   const navigate = useNavigate();
- 
+
   const normalizeSlug = (name: string) => {
     return name
       .replace(/H&S/gi, "") // Remove "H&S" (case insensitive)
       .replace(/\s+/g, "") // Remove all whitespace
       .toLowerCase(); // Convert to lowercase
   };
- 
+
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     const storedUser = sessionStorage.getItem("user");
- 
+
     console.log("Token before API call:", token);
- 
+
     if (!token || !storedUser) {
       navigate("/login");
       return;
     }
- 
+
     try {
       const parsedUser = JSON.parse(storedUser);
       if (parsedUser.role !== "CLIENT") {
@@ -54,18 +54,18 @@ function Dashboard() {
       navigate("/login");
     }
   }, [navigate]);
- 
+
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     console.log("Token being sent:", token);
- 
+
     if (!token) {
       console.error("No token found in session storage");
       return;
     }
- 
+
     setLoading(true); // ✅ Start loading
- 
+
     fetch("http://localhost:8080/api/categories", {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -87,31 +87,31 @@ function Dashboard() {
         setLoading(false);
       });
   }, []);
- 
+
   // Slice categories into rows
-  const row1 = cats.slice(0, 4);
-  const row2 = cats.slice(4, 8);
-  const row3 = cats.slice(8, 12);
- 
+  const row1 = Array.isArray(cats) ? cats.slice(0, 4) : [];
+  const row2 = Array.isArray(cats) ? cats.slice(4, 8) : [];
+  const row3 = Array.isArray(cats) ? cats.slice(8, 12) : [];
+
   // Logout handler
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
   };
- 
+
   const handleViewSummary = () => {
     const token = sessionStorage.getItem("token");
     const storedUser = sessionStorage.getItem("user");
- 
+
     if (!token || !storedUser) {
       navigate("/login");
       return;
     }
- 
+
     try {
       const parsedUser = JSON.parse(storedUser);
       const companyId = parsedUser.companyId;
- 
+
       fetch(
         `http://localhost:8080/api/companyreports/company/${companyId}/latest-report`,
         {
@@ -140,12 +140,12 @@ function Dashboard() {
       navigate("/login");
     }
   };
- 
+
   return (
     <>
       {/* Show Loader while fetching */}
       {loading && <Loader />}
- 
+
       {/* Add blur effect when loading */}
       <div className={loading ? "loading-blur" : ""}>
         {/* Navbar */}
@@ -171,7 +171,7 @@ function Dashboard() {
             </div>
           </div>
         </div>
- 
+
         {/* Welcome Message */}
         <div className="welcome-heading">
           Welcome to your dashboard, {user?.username || "Guest"}!
@@ -179,7 +179,7 @@ function Dashboard() {
         <div className="welcome-message">
           Click on a category to view results
         </div>
- 
+
         {/* Category Buttons */}
         {cats.length === 0 ? (
           <p>No categories available</p>
@@ -226,7 +226,7 @@ function Dashboard() {
             </div>
           </>
         )}
- 
+
         {/* Summary Options */}
         <div className="summary-options">
           <button className="btn-summary" onClick={handleViewSummary}>
@@ -240,5 +240,5 @@ function Dashboard() {
     </>
   );
 }
- 
+
 export default Dashboard;

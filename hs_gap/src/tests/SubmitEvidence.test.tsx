@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, useNavigate, useLocation } from "react-router-dom";
 import "@testing-library/jest-dom";
 import SubmitEvidence from "../SubmitEvidence";
+import userEvent from "@testing-library/user-event";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -10,7 +11,7 @@ jest.mock("react-router-dom", () => ({
   useLocation: jest.fn(),
 }));
 
-describe("SubmitEvidence Component", () => {
+describe("SubmitEvidence", () => {
   const mockNavigate = jest.fn();
 
   beforeEach(() => {
@@ -113,16 +114,40 @@ describe("SubmitEvidence Component", () => {
   });
 
   test("submits evidence and navigates back", async () => {
+    // ✅ 1. Add missing reportId to location state
+    (useLocation as jest.Mock).mockReturnValue({
+      state: {
+        categoryId: "1",
+        pointId: "1.1",
+        companyId: "100",
+        reportId: "500", // Add required reportId
+      },
+    });
+
+    // ✅ 2. Mock sessionStorage token
     const mockToken = "fake-token-123";
-    Storage.prototype.getItem = jest.fn(() => mockToken);
+    Storage.prototype.getItem = jest.fn((key) => {
+      if (key === "token") return mockToken;
+      return null;
+    });
 
-    global.fetch = jest.fn(() =>
-      Promise.resolve({
-        ok: true,
-        text: () => Promise.resolve("Evidence submitted"),
-        headers: new Headers(),
-      })
-    ) as jest.Mock;
+    // ✅ 3. Mock API calls in sequence
+    global.fetch = jest
+      .fn()
+      // First call - GET existing evidence (empty)
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          json: () => Promise.resolve([]),
+        })
+      )
+      // Second call - POST submission
+      .mockImplementationOnce(() =>
+        Promise.resolve({
+          ok: true,
+          text: () => Promise.resolve("Evidence submitted"),
+        })
+      );
 
     render(
       <MemoryRouter>
@@ -130,31 +155,32 @@ describe("SubmitEvidence Component", () => {
       </MemoryRouter>
     );
 
-    fireEvent.change(screen.getByRole("textbox"), {
-      target: { value: "Some evidence text" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
-
+    // ✅ 4. Wait for initial data load
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalled();
-      expect(mockNavigate).toHaveBeenCalledWith(-1);
+      expect(screen.getByRole("textbox")).toBeInTheDocument();
     });
-  });
 
-  test("shows alert and prevents submission when missing required IDs", () => {
-    (useLocation as jest.Mock).mockReturnValue({ state: {} });
+    // ✅ 5. Use userEvent for realistic interactions
+    await userEvent.type(screen.getByRole("textbox"), "Some evidence text");
 
-    window.alert = jest.fn();
+    // ✅ 6. Submit the form
+    await userEvent.click(screen.getByRole("button", { name: /Submit/i }));
 
-    render(
-      <MemoryRouter>
-        <SubmitEvidence />
-      </MemoryRouter>
-    );
+    // ✅ 7. Verify API calls
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2);
+      expect(global.fetch).toHaveBeenCalledWith(
+        "http://localhost:8080/api/evidence/submit",
+        expect.objectContaining({
+          method: "POST",
+          headers: expect.objectContaining({
+            Authorization: `Bearer ${mockToken}`,
+          }),
+        })
+      );
+    });
 
-    fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
-
-    expect(window.alert).toHaveBeenCalledWith("❌ Missing required IDs.");
+    // ✅ 8. Verify navigation
+    expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
 });

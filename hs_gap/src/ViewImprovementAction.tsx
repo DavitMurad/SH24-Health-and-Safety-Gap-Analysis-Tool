@@ -17,14 +17,19 @@ const ViewImprovementAction: React.FC = () => {
   const { categoryName } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const [user, setUser] = useState<{ username: string; companyId: number } | null>(null);
-  const [improvementActions, setImprovementActions] = useState<ImprovementAction[]>([]);
+  const [user, setUser] = useState<{
+    username: string;
+    companyId: number;
+  } | null>(null);
+  const [improvementActions, setImprovementActions] = useState<
+    ImprovementAction[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
+
   // Extract the evaluation point ID from params
   const evaluationPointId = useParams().id;
-  
+
   // Extract reportId from location state or set a default value
   const reportId = location.state?.reportId || null;
 
@@ -49,22 +54,24 @@ const ViewImprovementAction: React.FC = () => {
           console.error("❌ Missing required data:", {
             companyId: user.companyId,
             evaluationPointId,
-            reportId
+            reportId,
           });
-          throw new Error("Missing Company ID, Evaluation Point ID, or Report ID");
+          throw new Error(
+            "Missing Company ID, Evaluation Point ID, or Report ID"
+          );
         }
 
         console.log("📡 Fetching Improvement Actions for:", {
           companyId: user.companyId,
           pointId: evaluationPointId,
-          reportId: reportId
+          reportId: reportId,
         });
 
         const token = sessionStorage.getItem("token");
         const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
-        
+
         console.log(`📡 Fetching from URL: ${url}`);
-        
+
         const response = await fetch(url, {
           method: "GET",
           headers: {
@@ -120,9 +127,15 @@ const ViewImprovementAction: React.FC = () => {
           <div className="dropdown">
             <button className="dropdown-btn">{user?.username || "User"}</button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
             </div>
           </div>
         </div>
@@ -130,13 +143,13 @@ const ViewImprovementAction: React.FC = () => {
 
       <div className="improvement-container">
         <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
-        
+
         {/* Show loader when data is loading */}
         {loading && <Loader />}
-        
+
         {/* Show error message if there's an error */}
         {error && <div className="error-message">{error}</div>}
-        
+
         {/* Only render content when not loading and no errors */}
         {!loading && !error && (
           <>
@@ -154,12 +167,13 @@ const ViewImprovementAction: React.FC = () => {
                     <tr key={action.id}>
                       <td>{action.elementNumber || "N/A"}</td>
                       <td>
-                        {action.gapElementDescription || "No description available"}
+                        {action.gapElementDescription ||
+                          "No description available"}
                       </td>
-                      <td className="action-cell">
-                        <pre 
-                          className="action-content"
-                        >{action.actionDescription}</pre>
+                      <td className="action-cell" data-testid="action-cell">
+                        <pre className="action-content">
+                          {action.actionDescription}
+                        </pre>
                       </td>
                     </tr>
                   ))
