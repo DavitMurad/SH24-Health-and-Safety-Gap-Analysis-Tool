@@ -1,7 +1,7 @@
 # Contributing
 
 ## NOTICE
-Please contact to any of our team members before adding or changing any of our codes.
+Please contact any of our team members before adding or changing any of our codes.
 
 Team members and emails:
 - Davit Muradyan 2840850M@student.gla.ac.uk
@@ -12,7 +12,7 @@ Team members and emails:
 - Jinzhe Zuo 2785494Z@student.gla.ac.uk
 
 ## Get Started
-Please create a new branch before you write any code and make sure your code won't cause any crashes before merge it to main, in order to make sure main branch will not be afftected by any issues.
+Please create a new branch before you write any code and make sure your code won't cause any crashes before merge it to main, in order to make sure main branch will not be afftected by any issues. Create an issue for what you are doing that clearly and concisely describes the purpose of the code that you are wanting to add or change. We would also ask that you please set up unit testing for what you are implementing if appropriate. Further detail on how to do this is included below.
 
 ## Commit Messages
 Please follow our commit messages format to keep clear instructions of commit contents.
@@ -38,10 +38,10 @@ Fix| added to the .gitignore. Affects| #80. Closes| N/A
 Simply follow pull steps from git.
 
 ## Merge branches
-Please create 'Merge Request' in GitLab and assign someone else to approved for you, instead of directly pushing to main branch.
+Please create 'Merge Request' in GitLab and assign someone else to approved for you, instead of directly pushing to main branch. Your code will be reviewed and only merged if approved. If not approved, there may be the opportunity for you to amend your code and create a further merge request.
 
 ## Tests
-### NOTICE: When you push it to GitLab, docker will automatically run all the tests for you.
+### NOTICE: When you push it to GitLab, the pipeline will automatically run all the tests for you.
 
 ### Frontend
 Please use **jest** to create new test and run exsiting tests.

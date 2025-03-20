@@ -13,6 +13,7 @@ To improve efficiency, we are building a web-based solution that digitizes their
 #### Prerequisites
 
 Ensure you have the following installed on your machine:
+
 - Docker
 - Docker Compose
 
@@ -26,6 +27,7 @@ cd sh24-main
 #### Build & Start the Website
 
 Run the following command to build and start both the backend (spring-app) and frontend (hs_gap):
+
 ```
 docker-compose up --build
 ```
@@ -33,13 +35,14 @@ docker-compose up --build
 #### Stop running the Website
 
 Run the following command:
+
 ```
 docker-compose down
 ```
 
 ### Using direct link
 
-Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
+The project can be directly accessed by using the following link: https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io. The project is deployed through Azure Containerapps where the frontend (hs_gap) and backend (spring-app) are in separate but connected Containerapps. There is no continous deployment set up currently. To push changes contact Juliet Wallace 2760588w@student.gla.ac.uk who has access to the Containerapps and can push these changes. No environment variables are needed.
 
 ## Usage
 
@@ -48,10 +51,13 @@ Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.i
 #### Running with source code
 
 Once the installation is complete, start the project using:
+
 ```
 docker-compose up --build
 ```
+
 This will:
+
 - Start the Spring Boot backend at http://localhost:8080
 - Start the frontend application at http://localhost:3000
 
@@ -59,22 +65,25 @@ You can now open the frontend in your browser and interact with the system.
 
 #### Enter through link
 
-Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
+The project can be directly accessed by using the following link: https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io. The project is deployed through Azure Containerapps where the frontend (hs_gap) and backend (spring-app) are in separate but connected Containerapps. There is no continous deployment set up currently. To push changes contact Juliet Wallace 2760588w@student.gla.ac.uk who has access to the Containerapps and can push these changes. No environment variables are needed.
 
 ### 2. Workflow
 
 #### Work as admin
 
 STEP 1: Login as admin
+
 - Navigate to Login page.
 - Login with admin email address and password.
 
 STEP 2: Approve or reject applied clients
+
 - Navigate to AdminHomePage
 - Click 'Applied Companies' on the right top corner.
 - Approved or rejected applied companies.
 
 STEP 3: Scoring the approved companies
+
 - Navigate to AdminHomePage
 - Click 'New Summary' on the right top corner.
 - Click the company name you want to score.
@@ -83,6 +92,7 @@ STEP 3: Scoring the approved companies
 - Click submit to finish the evaluation.
 
 STEP 4: View evaluation for existing companies
+
 - Navigate to AdminHomePage
 - Enter the full company name in the search bar and click the company name shows.
 - Can also click 'All Companies' in the dropdown menu at right top corner which shows with the admin name to see all companies.
@@ -90,12 +100,14 @@ STEP 4: View evaluation for existing companies
 #### Work as client
 
 STEP 1: (If not applied before) Apply for evaluation and setup account
+
 - Navigate to ApplicationPage
 - Fill the table and submit.
 - Click the link inside the email send to the applied email address to verify your email address.
 - If your application has been approved, client will receive another email to setup password.
 
 STEP 2: Login and see the scores
+
 - Navigate to Login
 - Enter the registered email address and password.
 - Navigate to DashboardPage
@@ -104,16 +116,20 @@ STEP 2: Login and see the scores
 - Click 'View Graph' to see score distribution graphs.
 
 STEP 3: Download report
+
 - Click 'Download Summary' in either Dashboard page or view summary page to download the score report.
 
 STEP 4: (If have) See summaries for past years
+
 - Click 'Past Summaries' in the dropdown menu on the right top corner which shows as client name.
 - See scores trend for past years or click left buttons to see past score summary.
 
 ### 3. API Endpoints
+
 This project includes multiple API endpoints to handle authentication, reports, evaluations, and user interactions.
 
 #### Common API Calls:
+
 - **Login:** `POST /api/login`
 - **Get Categories:** `GET /api/categories`
 - **Fetch Scores:** `GET /api/point/{userId}/{companyId}/{reportId}/{categoryId}/scores`
@@ -121,10 +137,8 @@ This project includes multiple API endpoints to handle authentication, reports, 
 
 📖 **[View Full API Documentation](API_DOCUMENTATION.md)**
 
-## Deploy
-
-
 ## Project File Structure
+
 ```
 /sh24-main
 │── README.md                  # Project documentation
@@ -162,5 +176,5 @@ This project includes multiple API endpoints to handle authentication, reports, 
 **[See CONTRIBUTING.md](CONTRIBUTING.md)**
 
 ## License
-**[See LICENSE](LICENSE)**
 
+**[See LICENSE](LICENSE)**
