@@ -6,13 +6,14 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import com.example.spring_app.Email.EmailService;
+import com.example.spring_app.Entities.Admin_Dir.Admin;
+import com.example.spring_app.Entities.Admin_Dir.AdminRepository;
 import com.example.spring_app.Entities.Category_Dir.Category;
 import com.example.spring_app.Entities.Category_Dir.CategoryRepository;
 import com.example.spring_app.Entities.Client_Dir.Client;
 import com.example.spring_app.Entities.Client_Dir.ClientRepository;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.Company_Dir.CompanyRepository;
-import com.example.spring_app.Entities.ImprovmentAction.ImprovementActionRepository;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReportRepository;
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -45,11 +46,12 @@ public class ClientController {
     @Autowired
     private CategoryRepository categoryRepository;
 
-    @Autowired
-    private ImprovementActionRepository improvementRepository;
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private AdminRepository adminRepository;
     
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -138,46 +140,107 @@ public class ClientController {
                 "message", "Client registered successfully",
                 "client", client));
     }
+
     @PostMapping("/forgot-password")
-    public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
-        String email = request.get("email");
-        Client client = clientRepository.findByEmail(email);
+public ResponseEntity<?> forgotPassword(@RequestBody Map<String, String> request) {
+    String email = request.get("email");
 
-        if (client == null) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Email not registered"));
-        }
+    // Check if user is a Client
+    Client client = clientRepository.findByEmail(email);
+    if (client != null) {
+        return processPasswordReset(client.getEmail(), client.getId(), "client");
+    }
 
-        String resetToken = UUID.randomUUID().toString();
+    // Check if user is an Admin
+    Admin admin = adminRepository.findByEmail(email);
+    if (admin != null) {
+        return processPasswordReset(admin.getEmail(), admin.getId(), "admin");
+    }
+
+    // If no user is found
+    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "Email not registered"));
+}
+
+/**
+ * Generates a reset token and sends an email for password reset.
+ */
+private ResponseEntity<?> processPasswordReset(String email, Long userId, String userType) {
+    String resetToken = UUID.randomUUID().toString();
+    
+    if ("client".equals(userType)) {
+        Client client = clientRepository.findById(userId).orElse(null);
+        if (client == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Client not found");
+
         client.setPasswordSetupToken(resetToken);
         client.setTokenExpiration(Instant.now().plus(Duration.ofHours(1)));
         clientRepository.save(client);
+    } else if ("admin".equals(userType)) {
+        Admin admin = adminRepository.findById(userId).orElse(null);
+        if (admin == null) return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Admin not found");
 
-        try {
-            emailService.sendResetPasswordEmail(email, resetToken);
-        } catch (MessagingException e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to send reset email"));
-        }
-
-        return ResponseEntity.ok(Map.of("message", "Password reset link sent"));
+        admin.setPasswordSetupToken(resetToken);
+        admin.setTokenExpiration(Instant.now().plus(Duration.ofHours(1)));
+        adminRepository.save(admin);
     }
 
-    @PostMapping("/reset-password")
-    public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> request) {
-        String token = request.get("token");
-        String newPassword = request.get("password");
+    try {
+        emailService.sendResetPasswordEmail(email, resetToken);
+    } catch (MessagingException e) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("error", "Failed to send reset email"));
+    }
 
-        Client client = clientRepository.findByPasswordSetupToken(token);
-        if (client == null || client.getTokenExpiration() == null || Instant.now().isAfter(client.getTokenExpiration())) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid or expired reset token"));
+    return ResponseEntity.ok(Map.of("message", "Password reset link sent"));
+}
+
+@PostMapping("/reset-password")
+public ResponseEntity<?> resetPassword(@RequestBody Map<String, String> request) {
+    String token = request.get("token");
+    String newPassword = request.get("password");
+
+    // Check if the token belongs to a Client
+    Client client = clientRepository.findByPasswordSetupToken(token);
+    if (client != null) {
+        return updateUserPassword(client, newPassword, "client");
+    }
+
+    // Check if the token belongs to an Admin
+    Admin admin = adminRepository.findByPasswordSetupToken(token);
+    if (admin != null) {
+        return updateUserPassword(admin, newPassword, "admin");
+    }
+
+    return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Invalid or expired reset token"));
+}
+
+/**
+ * Updates the user's password and removes the reset token.
+ */
+private ResponseEntity<?> updateUserPassword(Object user, String newPassword, String userType) {
+    if ("client".equals(userType)) {
+        Client client = (Client) user;
+        if (client.getTokenExpiration() == null || Instant.now().isAfter(client.getTokenExpiration())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Reset token expired"));
         }
 
-        client.setPassword(passwordEncoder.encode(newPassword)); 
-        client.setPasswordSetupToken(null); 
+        client.setPassword(passwordEncoder.encode(newPassword));
+        client.setPasswordSetupToken(null);
         client.setTokenExpiration(null);
         clientRepository.save(client);
+    } else if ("admin".equals(userType)) {
+        Admin admin = (Admin) user;
+        if (admin.getTokenExpiration() == null || Instant.now().isAfter(admin.getTokenExpiration())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("error", "Reset token expired"));
+        }
 
-        return ResponseEntity.ok(Map.of("message", "Password reset successful"));
+        admin.setPassword(passwordEncoder.encode(newPassword));
+        admin.setPasswordSetupToken(null);
+        admin.setTokenExpiration(null);
+        adminRepository.save(admin);
     }
+
+    return ResponseEntity.ok(Map.of("message", "Password reset successful"));
+}
+
 
 
 
@@ -283,7 +346,6 @@ public class ClientController {
         return ResponseEntity.ok(Map.of("message", "Client rejected successfully"));
     }
 
-    // NEW: Get all rejected clients (those with a non-null rejectedAt)
     @GetMapping("/rejected")
     public ResponseEntity<List<Client>> getRejectedClients() {
         List<Client> rejectedClients = clientRepository.findAll()
@@ -293,7 +355,6 @@ public class ClientController {
         return ResponseEntity.ok(rejectedClients);
     }
 
-    // NEW: Reinstate a rejected client (clear rejectedAt and reset approval status)
     @PostMapping("/reinstate/{clientId}")
     public ResponseEntity<?> reinstateClient(@PathVariable Long clientId) {
         Optional<Client> clientOpt = clientRepository.findById(clientId);
@@ -303,14 +364,12 @@ public class ClientController {
         Client client = clientOpt.get();
 
         client.setRejectedAt(null);
-        // Optionally reset approved flag so they appear in pending applications
         client.setApproved(false);
         clientRepository.save(client);
 
         return ResponseEntity.ok(Map.of("message", "Client reinstated successfully"));
     }
 
-    // NEW: Permanently reject (delete) a client
     @DeleteMapping("/permanent-reject/{clientId}")
     public ResponseEntity<?> permanentRejectClient(@PathVariable Long clientId) {
         Optional<Client> clientOpt = clientRepository.findById(clientId);

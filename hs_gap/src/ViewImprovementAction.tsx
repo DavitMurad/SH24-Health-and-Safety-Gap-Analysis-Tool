@@ -131,16 +131,38 @@ const ViewImprovementAction: React.FC = () => {
 
       <div className="improvement-container">
         <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
-        
-        {/* Error handling */}
-        {!loading && error && (
-          <div className="error-message">
-            <p>{error}</p>
-            <button className="button back-btn" onClick={() => navigate(-1)}>
-              Back
-            </button>
-          </div>
-        )}
+        <table className="improvement-table">
+          <thead>
+            <tr>
+              <th>Element Number</th>
+              <th>Gap Element Description</th>
+              <th>Improvement Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {improvementActions.length > 0 ? (
+              improvementActions.map((action) => (
+                <tr key={action.id}>
+                  <td>{action.elementNumber || "N/A"}</td>
+                  <td>
+                    {action.gapElementDescription || "No description available"}
+                  </td>
+                  <td className="action-cell">
+                    <pre 
+                      className="action-content"
+                    >{action.actionDescription}</pre>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={3} style={{ textAlign: "center" }}>
+                  No improvement actions found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
 
         {/* Content only rendered when not loading and no errors */}
         {!loading && !error && (

@@ -59,7 +59,7 @@ You can now open the frontend in your browser and interact with the system.
 
 #### Enter through link
 
-Navigate to https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io
+The project can be directly accessed by using the following link: https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io. The project is deployed through Azure Containerapps where the frontend (hs_gap) and backend (spring-app) are in separate but connected Containerapps. There is no continous deployment set up currently. To push changes contact Juliet Wallace 2760588w@student.gla.ac.uk who has access to the Containerapps and can push these changes. No environment variables are needed. 
 
 ### 2. Workflow
 
