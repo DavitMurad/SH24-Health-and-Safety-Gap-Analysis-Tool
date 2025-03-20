@@ -1,6 +1,7 @@
 import React from "react";
 import { useParams, useNavigate, useLocation } from "react-router-dom";
 import "./css/CategoryImprovementDetail.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 import Navbar from "./Component/Navbar";
 
 const CategoryImprovementDetail: React.FC = () => {
@@ -13,7 +14,21 @@ const CategoryImprovementDetail: React.FC = () => {
     <>
       <div className="navbar">
         <Navbar />
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">User</button>
+            <div className="dropdown-content">
+              <button className="dropdown-item" onClick={() => navigate("/DashboardPage")}>
+                Dashboard
+              </button>
+              <button className="dropdown-item" onClick={() => navigate("/login")}>
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
+      
       <div className="category-improvement-container">
         <h1>Improvement Actions for {decodeURIComponent(categoryName || "")}</h1>
         <table className="improvement-detail-table">

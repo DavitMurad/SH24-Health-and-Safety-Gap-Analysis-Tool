@@ -3,8 +3,8 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Loader from "./Component/Loader"; // Import the Loader component
-
 import "./css/AdminHomepage.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 
 interface Company {
   id: number;
@@ -38,6 +38,7 @@ const AdminHomepage: React.FC = () => {
   const [actionLoading, setActionLoading] = useState(false); // For company-specific actions
   const [error, setError] = useState<string | null>(null);
   const [listVisible, setListVisible] = useState(false);
+  const [refreshFlag, setRefreshFlag] = useState(0); // Add this for detecting navigation changes
   const navigate = useNavigate();
   
   // Only include companies that don't have a summary and are approved
@@ -54,6 +55,12 @@ const AdminHomepage: React.FC = () => {
   const { companyName } = useParams();
   const location = useLocation();
   const { companyId, reportId } = location.state || {};
+  
+  // Add a useEffect to detect when the user navigates back to this page
+  useEffect(() => {
+    // This will trigger a refresh when returning to the page
+    setRefreshFlag(prev => prev + 1);
+  }, [location.pathname]);
   
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -114,7 +121,7 @@ const AdminHomepage: React.FC = () => {
     };
     
     fetchCompanies();
-  }, []);
+  }, [refreshFlag]); // Add refreshFlag as a dependency to refresh data when navigating
 
   // Fetch applied count
   useEffect(() => {
@@ -138,7 +145,7 @@ const AdminHomepage: React.FC = () => {
     };
     
     fetchAppliedCount();
-  }, []);
+  }, [refreshFlag]); // Also refresh applied count when navigation occurs
 
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
@@ -407,38 +414,22 @@ const AdminHomepage: React.FC = () => {
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
-        <div className="dropdown">
-          <button 
-            className="dropdown-btn"
-            style={{
-              display: "flex",
-              visibility: "visible",
-              backgroundColor: "#2aa9d7",
-              color: "#ffffff",
-              padding: "6px",
-              border: "none",
-              fontFamily: "Montserrat, sans-serif",
-              fontWeight: "bold",
-              marginRight: "20px",
-              width: "200px",
-              borderRadius: "25px",
-              cursor: "pointer",
-              alignItems: "center",
-              justifyContent: "center"
-            }}
-          >
-            {user?.username || "Admin"}
-          </button>
-          <div className="dropdown-content">
-            <button className="dropdown-item" onClick={handleShowAllCompanies}>
-              All Companies
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">
+              {user?.username || "Admin"}
             </button>
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
-            </Link>
-            <button className="dropdown-item" onClick={handleLogout}>
-              Logout
-            </button>
+            <div className="dropdown-content">
+              <button className="dropdown-item" onClick={handleShowAllCompanies}>
+                All Companies
+              </button>
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import Loader from "./Component/Loader"; // Import Loader
 import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 // import { FaUserCircle } from "react-icons/fa";
  
 interface Category {
@@ -150,53 +151,23 @@ function Dashboard() {
         {/* Navbar */}
         <div className="navbar">
           <Navbar />
-          <div className="dropdown" style={{
-            marginLeft: "auto",
-            position: "relative",
-            display: "inline-block",
-            marginRight: "20px"
-          }}>
-            <button
-              className="dropdown-btn"
-              style={{
-                display: "flex",
-                visibility: "visible",
-                backgroundColor: "#2aa9d7",
-                color: "#ffffff",
-                padding: "8px 15px",
-                border: "none",
-                fontFamily: "Montserrat, sans-serif",
-                fontWeight: "bold",
-                width: "200px",
-                borderRadius: "25px",
-                cursor: "pointer",
-                alignItems: "center",
-                justifyContent: "center"
-              }}
-            >
-              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
-              {user?.username || "Guest"}
-            </button>
-            <div className="dropdown-content" style={{
-              display: "none", // Hidden by default
-              position: "absolute",
-              backgroundColor: "#f9f9f9",
-              minWidth: "200px",
-              boxShadow: "0px 8px 16px 0px rgba(0,0,0,0.2)",
-              zIndex: 1,
-              right: 0,
-              borderRadius: "8px",
-              overflow: "hidden"
-            }}>
-              <Link className="dropdown-item" to="/OverallHomepage">
-                Home Page
-              </Link>
-              <Link className="dropdown-item" to="/PastSummaries">
-                Past Summaries
-              </Link>
-              <button className="dropdown-item" onClick={handleLogout}>
-                Logout
+          <div className="dropdown-container">
+            <div className="dropdown">
+              <button className="dropdown-btn">
+                {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
+                {user?.username || "Guest"}
               </button>
+              <div className="dropdown-content">
+                <Link className="dropdown-item" to="/OverallHomepage">
+                  Home Page
+                </Link>
+                <Link className="dropdown-item" to="/PastSummaries">
+                  Past Summaries
+                </Link>
+                <button className="dropdown-item" onClick={handleLogout}>
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -266,29 +237,6 @@ function Dashboard() {
           </Link>
         </div>
       </div>
- 
-      {/* Add this CSS to ensure the dropdown works properly */}
-      <style>
-        {`
-          /* This ensures the dropdown content appears on hover */
-          .dropdown:hover .dropdown-content {
-            display: block !important;
-          }
-          
-          /* Style for dropdown items */
-          .dropdown-item {
-            color: black;
-            padding: 12px 16px;
-            text-decoration: none;
-            display: block;
-            text-align: left;
-          }
-          
-          .dropdown-item:hover {
-            background-color: #f1f1f1;
-          }
-        `}
-      </style>
     </>
   );
 }
