@@ -1,5 +1,6 @@
 package com.example.spring_app.Entities.Admin_Dir;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -163,9 +164,10 @@ import jakarta.persistence.OneToMany;
     
 
 // }
+
 @Entity
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // ✅ Prevent Hibernate issues
-@JsonInclude(JsonInclude.Include.NON_NULL) // ✅ Exclude null values from JSON response
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL) 
 public class Admin {
 
     @Id
@@ -180,13 +182,22 @@ public class Admin {
 
   
     @Column(name = "password_setup_token")
-    @JsonIgnore // ✅ Hide sensitive fields
+    @JsonIgnore
     private String passwordSetupToken;
 
     private String username;
 
-    @JsonIgnore // ✅ Hide password in API response
+    @JsonIgnore
     private String password;
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    @Column(name = "token_expiration")
+
+    @JsonIgnore
+    private Instant tokenExpiration;
 
     public String getPassword() {
         return password;
@@ -235,6 +246,22 @@ public class Admin {
 
     public void setRole(Role role) {
         this.role = role;
+    }
+
+    public String getPasswordSetupToken() {
+        return passwordSetupToken;
+    }
+
+    public void setPasswordSetupToken(String passwordSetupToken) {
+        this.passwordSetupToken = passwordSetupToken;
+    }
+
+    public Instant getTokenExpiration() {
+        return tokenExpiration;
+    }
+
+    public void setTokenExpiration(Instant tokenExpiration) {
+        this.tokenExpiration = tokenExpiration;
     }
 
 }
