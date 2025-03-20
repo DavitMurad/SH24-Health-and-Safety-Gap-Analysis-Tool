@@ -1,267 +1,234 @@
-// import React, { useState, useEffect } from "react";
-// import { useLocation, useNavigate, useParams } from "react-router-dom";
-// import "./css/ViewEvidence.css";
+import React, { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
+import Navbar from "./Component/Navbar";
 
-// interface EvidenceFile {
-//   name: string;
-//   url: string;
-// }
-
-// const formatCategoryName = (categoryName: string) => {
-//   // Ensure "H&S" is removed and replace "&" with "and" unless it appears in the correct format
-//   return categoryName
-//     .replace(/^h&s/i, '')  // Remove "H&S" (case-insensitive)
-//     .replace(/&/g, ' & ')  // Replace "&" with " & " to make it readable (with spaces around)
-//     .replace(/\s+/g, ' ')   // Ensure spaces between words
-//     .replace(/[^\w\s&]+/g, '') // Remove special characters except for "&"
-//     .toLowerCase()         // Convert to lowercase
-//     .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitalize first letter of each word
-// };
-
-// const ViewEvidence: React.FC = () => {
-//   const { categoryName, evaluationPointId } = useParams(); // Extract from URL
-//   const navigate = useNavigate();
-
-//   // Clean the categoryName to ensure correct format
-//   const cleanedCategoryName = categoryName ? decodeURIComponent(categoryName) : '';
-//   const formattedCategoryName = formatCategoryName(cleanedCategoryName); // Make the category name readable
-
-//   // State to hold the fetched evidence
-//   const [evidence, setEvidence] = useState<{ text: string; files: EvidenceFile[] }>({
-//     text: "",
-//     files: [],
-//   });
-
-//   // Simulate fetching evidence from a server or local state
-//   useEffect(() => {
-//     const fetchedEvidence = {
-//       text: "Sample text evidence for evaluation point...",
-//       files: [
-//         { name: "Document1.pdf", url: "/path/to/document1.pdf" },
-//         { name: "Image2.jpg", url: "/path/to/image2.jpg" },
-//       ],
-//     };
-//     setEvidence(fetchedEvidence);
-//   }, []);
-
-//   // Handle file download
-//   const handleFileDownload = (url: string) => {
-//     window.open(url, "_blank");
-//   };
-
-//   return (
-//     <div className="view-evidence-container">
-//       <h2 className="view-evidence-title">
-//         View Evidence - {formattedCategoryName}{" "}
-//         {evaluationPointId && `(Evaluation Point ${evaluationPointId})`}
-//       </h2>
-
-//       {/* Back Button to navigate to previous page */}
-//       <button onClick={() => navigate(-1)} className="back-button">
-//         Back
-//       </button>
-
-//       {/* Display Text Evidence */}
-//       <div className="text-evidence-section">
-//         <label className="text-evidence-label">Text Evidence:</label>
-//         <p className="text-evidence">{evidence.text}</p>
-//       </div>
-
-//       {/* Display Files */}
-//       <div className="file-list-container">
-//         <p className="file-list-header">Files:</p>
-//         {evidence.files.length === 0 ? (
-//           <p>No files available.</p>
-//         ) : (
-//           evidence.files.map((file, index) => (
-//             <div key={index} className="file-item">
-//               <span>{file.name}</span>
-//               <button
-//                 onClick={() => handleFileDownload(file.url)}
-//                 className="download-file-btn"
-//                 title="Download file"
-//               >
-//                 Download
-//               </button>
-//             </div>
-//           ))
-//         )}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default ViewEvidence;
-import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import "./css/ViewEvidence.css";
-
-interface EvidenceFile {
-  evidenceId: number;
-  adminComment: string;
-  evidenceFileUrl: string;
-  submittedAt: string;
-  fileName?: string; // Stores extracted file name
+interface ImprovementAction {
+  id: number;
+  category: any;
+  point: any;
+  actionDescription: string;
+  elementNumber: string | null;
+  gapElementDescription: string | null;
 }
 
-const formatCategoryName = (categoryName: string) => {
-  return categoryName
-    .replace(/^h&s/i, "")
-    .replace(/-/g, " ")
-    .replace(/&/g, " & ")
-    .replace(/\s+/g, " ")
-    .replace(/[^\w\s&]+/g, "")
-    .toLowerCase()
-    .replace(/\b\w/g, (char) => char.toUpperCase());
-};
-
-const ViewEvidence: React.FC = () => {
-  const { categoryName, evaluationPointId } = useParams();
+const ViewImprovementAction: React.FC = () => {
+  const { categoryName } = useParams();
   const navigate = useNavigate();
-  const [evidence, setEvidence] = useState<EvidenceFile[]>([]);
+  const location = useLocation();
+  const [user, setUser] = useState<{
+    username: string;
+    companyId: number;
+  } | null>(null);
+  const [improvementActions, setImprovementActions] = useState<
+    ImprovementAction[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
-  const formattedCategoryName = categoryName ? formatCategoryName(decodeURIComponent(categoryName)) : "";
 
-  // Get stored user session
-  const user = sessionStorage.getItem("user") ? JSON.parse(sessionStorage.getItem("user")!) : null;
+  // Extract the evaluation point ID from params
+  const evaluationPointId = useParams().id;
 
+  // Extract reportId from location state or set a default value
+  const reportId = location.state?.reportId || null;
+
+  // Get stored user session on mount
   useEffect(() => {
-    if (!user?.companyId) {
-      setError("No Company ID found. Please log in.");
+    const storedUser = sessionStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
       navigate("/login");
-      return;
     }
+  }, [navigate]);
 
-  const fetchEvidence = async () => {
-  try {
-    const token = sessionStorage.getItem("token");
-    const response = await fetch(
-      `http://localhost:8080/api/evidence/point/${user.companyId}/${evaluationPointId}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json",
-        },
+  // Fetch Improvement Actions
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchImprovementActions = async () => {
+      try {
+        if (!user.companyId || !evaluationPointId || !reportId) {
+          console.error("❌ Missing required data:", {
+            companyId: user.companyId,
+            evaluationPointId,
+            reportId,
+          });
+          throw new Error(
+            "Missing Company ID, Evaluation Point ID, or Report ID"
+          );
+        }
+
+        console.log("📡 Fetching Improvement Actions for:", {
+          companyId: user.companyId,
+          pointId: evaluationPointId,
+          reportId: reportId,
+        });
+
+        const token = sessionStorage.getItem("token");
+        const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
+
+        console.log(`📡 Fetching from URL: ${url}`);
+
+        const response = await fetch(url, {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // ✅ Map backend data - we should only display one action per point
+        // If multiple actions exist for the same point, they should be combined in the backend
+        const mappedData = data.map((item: any) => ({
+          id: item.id,
+          category: item.category,
+          point: item.point,
+          actionDescription:
+            item.actionDescription || "No improvement action recorded",
+          elementNumber: item.point?.pointNum || "N/A",
+          gapElementDescription:
+            item.point?.title || "No description available",
+        }));
+
+        setImprovementActions(mappedData);
+        console.log("✅ Retrieved Improvement Actions:", mappedData);
+        setLoading(false);
+      } catch (error: any) {
+        console.error("❌ Error fetching improvement actions:", error.message);
+        setError(error.message || "Failed to fetch improvement actions.");
+        setLoading(false);
       }
-    );
+    };
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`);
-    }
-
-    const data: EvidenceFile[] = await response.json();
-
-    // ✅ Process files safely
-    const processedData = data.map((item) => {
-      let fileName = ""; // Default to null if no file
-
-      if (item.evidenceFileUrl) {
-        const urlParts = item.evidenceFileUrl.split("/");
-        fileName = urlParts[urlParts.length - 1].split("_").slice(1).join("_") || "Unknown file";
-      }
-
-      return {
-        ...item,
-        fileName: fileName,
-      };
-    });
-
-    setEvidence(processedData);
-    setLoading(false);
-  } catch (error: any) {
-    console.error("❌ Error fetching evidence:", error.message);
-    setError("Failed to fetch evidence.");
-    setLoading(false);
-  }
-};
-
-
-    fetchEvidence();
-  }, [evaluationPointId, user, navigate]);
-
-  // Handle file download
-  // Ensure the correct API call for downloading files
-const handleFileDownload = (fileUrl: string) => {
-  if (!fileUrl) {
-    console.error("❌ No file URL provided.");
-    return;
-  }
-
-  // Extract the file name from the stored file URL
-  const fileName = fileUrl.split("/").pop(); // Get the actual filename
-
-  if (!fileName) {
-    console.error("❌ Invalid file URL:", fileUrl);
-    return;
-  }
-
-  // Correct API call to your backend download endpoint
-  const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
-
-  console.log("📥 Downloading file from:", downloadUrl);
-
-  // Create an anchor tag programmatically to trigger the download
-  const link = document.createElement("a");
-  link.href = downloadUrl;
-  link.setAttribute("download", fileName);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
-
+    fetchImprovementActions();
+  }, [user, evaluationPointId, reportId]);
 
   if (loading) return <div className="loading">Loading...</div>;
   if (error) return <div className="error">{error}</div>;
 
-  return (
-    <div className="view-evidence-container">
-      <h2 className="view-evidence-title">
-        View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
-      </h2>
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    navigate("/login");
+  };
 
-      {/* Back Button */}
-      <div className="back-button-container">
-        <button onClick={() => navigate(-1)} className="back-button">
-          Back
-        </button>
+  return (
+    <>
+      <div className="navbar">
+        <Navbar />
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">{user?.username || "User"}</button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button
+                className="dropdown-item"
+                onClick={() => {
+                  sessionStorage.removeItem("user");
+                  navigate("/login");
+                }}
+              >
+                Logout
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Text Evidence Section */}
-      <div className="text-evidence-section">
-  <h3 className="section-header">Text Evidence:</h3>
-  <div className="text-evidence-content">
-    {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
-      <p>{evidence[evidence.length - 1].adminComment}</p>
-    ) : (
-      <p>No text evidence available.</p>
-    )}
-  </div>
-</div>
+      <div className="improvement-container">
+        <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
+        <table className="improvement-table">
+          <thead>
+            <tr>
+              <th>Element Number</th>
+              <th>Gap Element Description</th>
+              <th>Improvement Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {improvementActions.length > 0 ? (
+              improvementActions.map((action) => (
+                <tr key={action.id}>
+                  <td>{action.elementNumber || "N/A"}</td>
+                  <td>
+                    {action.gapElementDescription || "No description available"}
+                  </td>
+                  <td className="action-cell">
+                    <pre className="action-content">
+                      {action.actionDescription}
+                    </pre>
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={3} style={{ textAlign: "center" }}>
+                  No improvement actions found.
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
 
-<div className="files-section">
-  <h3 className="section-header">Files:</h3>
-  {evidence.some(file => file.fileName) ? (  // ✅ Only show if at least one file exists
-    <div className="files-list">
-      {evidence.map((file, index) =>
-        file.fileName ? ( // ✅ Ensure fileName exists before rendering
-          <div key={file.evidenceId || index} className="file-item">
-            <span className="file-name">{file.fileName}</span>
-            <button onClick={() => handleFileDownload(file.evidenceFileUrl)} className="download-button">
-              Download
-            </button>
-          </div>
-        ) : null
-      )}
-    </div>
-  ) : (
-    <p>No files available.</p> // ✅ Only show this if no files exist
-  )}
-</div>
-    </div>
+        <div className="button-container">
+          <button className="button back-btn" onClick={() => navigate(-1)}>
+            Back
+          </button>
+        </div>
+      </div>
+
+      {/* Enhance styling for pre-formatted text */}
+      <style>
+        {`
+          .improvement-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+          }
+          
+          .improvement-table th, 
+          .improvement-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            vertical-align: top;
+          }
+          
+          .improvement-table th {
+            background-color: #f2f2f2;
+            text-align: left;
+          }
+          
+          .action-cell {
+            padding: 0 !important;
+          }
+          
+          .action-content {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px;
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: inherit;
+            font-size: inherit;
+            background: transparent;
+            border: none;
+            overflow: auto;
+          }
+        `}
+      </style>
+    </>
   );
 };
 
-export default ViewEvidence;
+export default ViewImprovementAction;

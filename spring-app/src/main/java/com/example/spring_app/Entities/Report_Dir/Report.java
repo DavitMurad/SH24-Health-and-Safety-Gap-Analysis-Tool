@@ -26,7 +26,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 
 @Entity
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // ✅ Prevents Hibernate serialization issues
+@JsonIgnoreProperties({ "hibernateLazyInitializer", "handler" }) // ✅ Prevents Hibernate serialization issues
 @JsonInclude(JsonInclude.Include.NON_NULL) // ✅ Removes null values from JSON response
 public class Report {
 
@@ -42,7 +42,7 @@ public class Report {
 
     @ManyToOne(fetch = FetchType.LAZY) // ✅ Use Lazy Fetching
     @JoinColumn(name = "company_id")
-    @JsonIgnoreProperties({"reports", "employees", "pastReports", "scores", "questionsScores"}) // ✅ Prevent recursion
+    @JsonIgnoreProperties({ "reports", "employees", "pastReports", "scores", "questionsScores" }) // ✅ Prevent recursion
     private Company company;
 
     @OneToMany(mappedBy = "report", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -91,4 +91,5 @@ public class Report {
     public void setInformation(String information) {
         this.information = information;
     }
+
 }

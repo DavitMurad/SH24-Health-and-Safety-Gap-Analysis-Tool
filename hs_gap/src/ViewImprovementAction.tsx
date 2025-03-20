@@ -15,8 +15,13 @@ interface ImprovementAction {
 const ViewImprovementAction: React.FC = () => {
   const { categoryName, id: evaluationPointId } = useParams();
   const navigate = useNavigate();
-  const [user, setUser] = useState<{ username: string; companyId: number } | null>(null);
-  const [improvementActions, setImprovementActions] = useState<ImprovementAction[]>([]);
+  const [user, setUser] = useState<{
+    username: string;
+    companyId: number;
+  } | null>(null);
+  const [improvementActions, setImprovementActions] = useState<
+    ImprovementAction[]
+  >([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,7 +45,11 @@ const ViewImprovementAction: React.FC = () => {
           throw new Error("Missing Company ID or Evaluation Point ID");
         }
 
-        console.log("📡 Fetching Improvement Actions for:", user.companyId, evaluationPointId);
+        console.log(
+          "📡 Fetching Improvement Actions for:",
+          user.companyId,
+          evaluationPointId
+        );
 
         const token = sessionStorage.getItem("token");
         const response = await fetch(
@@ -65,9 +74,11 @@ const ViewImprovementAction: React.FC = () => {
           id: item.id,
           category: item.category,
           point: item.point,
-          actionDescription: item.actionDescription || "No improvement action recorded",
+          actionDescription:
+            item.actionDescription || "No improvement action recorded",
           elementNumber: item.point?.pointNum || "N/A",
-          gapElementDescription: item.point?.title || "No description available",
+          gapElementDescription:
+            item.point?.title || "No description available",
         }));
 
         setImprovementActions(mappedData);
@@ -86,6 +97,11 @@ const ViewImprovementAction: React.FC = () => {
   if (loading) return <div className="loading">Loading...</div>;
   if (error) return <div className="error">{error}</div>;
 
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    navigate("/login");
+  };
+
   return (
     <>
       <div className="navbar">
@@ -94,9 +110,15 @@ const ViewImprovementAction: React.FC = () => {
           <div className="dropdown">
             <button className="dropdown-btn">{user?.username || "User"}</button>
             <div className="dropdown-content">
-              <Link className="dropdown-item" to="/OverallHomepage">Home Page</Link>
-              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
-              <button className="dropdown-item" onClick={() => sessionStorage.removeItem("user")}>Logout</button>
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
             </div>
           </div>
         </div>
@@ -117,7 +139,9 @@ const ViewImprovementAction: React.FC = () => {
               improvementActions.map((action) => (
                 <tr key={action.id}>
                   <td>{action.elementNumber || "N/A"}</td>
-                  <td>{action.gapElementDescription || "No description available"}</td>
+                  <td>
+                    {action.gapElementDescription || "No description available"}
+                  </td>
                   <td className="action-cell">
                     <textarea
                       className="action-textarea"
@@ -129,14 +153,18 @@ const ViewImprovementAction: React.FC = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={3} style={{ textAlign: "center" }}>No improvement actions found.</td>
+                <td colSpan={3} style={{ textAlign: "center" }}>
+                  No improvement actions found.
+                </td>
               </tr>
             )}
           </tbody>
         </table>
 
         <div className="button-container">
-          <button className="button back-btn" onClick={() => navigate(-1)}>Back</button>
+          <button className="button back-btn" onClick={() => navigate(-1)}>
+            Back
+          </button>
         </div>
       </div>
 

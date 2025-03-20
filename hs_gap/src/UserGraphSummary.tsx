@@ -297,8 +297,8 @@ const UserGraphSummary: React.FC = () => {
             {user?.username || "Guest"}
           </button>
           <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
+            <Link className="dropdown-item" to="/DashboardPage">
+              Dashboard
             </Link>
             <Link className="dropdown-item" to="/PastSummaries">
               Past Summaries
