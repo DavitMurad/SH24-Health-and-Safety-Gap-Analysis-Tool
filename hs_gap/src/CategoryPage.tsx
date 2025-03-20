@@ -3,6 +3,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/CategoryPage.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 
 interface User {
   companyId: number;

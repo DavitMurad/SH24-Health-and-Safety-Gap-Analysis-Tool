@@ -297,12 +297,7 @@ const ClientSummaryPage: React.FC = () => {
             {pdfGenerating ? "Generating PDF..." : "Download Summary"}
           </button>
 
-          <button
-            className="view-graph"
-            onClick={() => navigate(`/UserGraphSummary/${reportId}`)}
-          >
-            View Graph
-          </button>
+          <button  className="view-graph"  onClick={() => navigate(`/UserGraphSummary/${reportId}`)}>  View Graph</button>
         </div>
 
         {/* Content Area - Using loading state to control display */}

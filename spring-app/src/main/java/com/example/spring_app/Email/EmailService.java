@@ -7,10 +7,19 @@ import org.springframework.stereotype.Service;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+
 @Service
 public class EmailService {
 
     private final JavaMailSender mailSender;
+    
+    // Cache to prevent duplicate emails
+    private final Map<String, LocalDateTime> emailSentTracker = new ConcurrentHashMap<>();
+    private static final long DUPLICATE_PREVENTION_SECONDS = 60; // Prevent duplicates within 60 seconds
 
     public EmailService(JavaMailSender mailSender) {
         this.mailSender = mailSender;
@@ -41,18 +50,42 @@ public class EmailService {
     }
 
     public void sendApprovalEmail(String email, String username, String token) throws MessagingException {
+        // Create a unique key for this specific email
+        String emailKey = "approval:" + email + ":" + token;
+        
+        // Check if we've sent this email recently to prevent duplicates
+        if (isDuplicateEmail(emailKey)) {
+            System.out.println("Prevented duplicate approval email to: " + email);
+            return; // Skip sending if it's a duplicate
+        }
+        
         String subject = "Welcome to Our Partnership - Set Up Your Password";
         String passwordSetupLink = "http://localhost:3000/password-setup?token=" + token;
 
-        String body = "<h2>Congratulations " + username + "!</h2>"
-                + "<p>Your partnership application has been approved. Please set up your password to complete your registration:</p>"
-                + "<p><a href='" + passwordSetupLink + "'>Set Up Your Password</a></p>"
-                + "<p>This link will expire in 24 hours.</p>";
+        String body = "<h2>Thank you " + username + " for your request.</h2>"
+            + "<p>We have reviewed your submission and are pleased to confirm that we can proceed with your GAP Analysis. A member of our team will be in touch shortly to discuss the next steps.</p>"
+            + "<p>Please set up your password to complete your registration:</p>"
+            + "<p><a href='" + passwordSetupLink + "'>Set Up Your Password</a></p>"
+            + "<p>This link will expire in 24 hours.</p>";
 
+        // Record this email before sending
+        trackEmailSent(emailKey);
+        
+        // Send the email
         sendHtmlEmail(email, subject, body);
+        System.out.println("Approval email sent to: " + email);
     }
 
     public void sendRejectionEmail(String to, String clientName, String companyName) throws MessagingException {
+        // Create a unique key for this specific email
+        String emailKey = "rejection:" + to + ":" + companyName;
+        
+        // Check for duplicates
+        if (isDuplicateEmail(emailKey)) {
+            System.out.println("Prevented duplicate rejection email to: " + to);
+            return;
+        }
+        
         MimeMessage message = mailSender.createMimeMessage();
         MimeMessageHelper helper = new MimeMessageHelper(message, true);
         helper.setTo(to);
@@ -69,11 +102,23 @@ public class EmailService {
                 clientName, companyName);
 
         helper.setText(emailContent, true);
-
+        
+        // Track this email
+        trackEmailSent(emailKey);
+        
         mailSender.send(message);
     }
 
     public void sendResetPasswordEmail(String toEmail, String resetToken) throws MessagingException {
+        // Create a unique key for this specific email
+        String emailKey = "reset:" + toEmail + ":" + resetToken;
+        
+        // Check for duplicates
+        if (isDuplicateEmail(emailKey)) {
+            System.out.println("Prevented duplicate password reset email to: " + toEmail);
+            return;
+        }
+        
         String subject = "Reset Your Password";
         String resetLink = "http://localhost:3000/reset-password?token=" + resetToken;
 
@@ -84,12 +129,24 @@ public class EmailService {
 
         System.out.println("Sending reset email to: " + toEmail);
         System.out.println("Reset link: " + resetLink);
+        
+        // Track this email
+        trackEmailSent(emailKey);
 
         sendHtmlEmail(toEmail, subject, content);
     }
 
     public void sendSubmissionNotificationEmail(String toEmail, String clientName, String companyName)
             throws MessagingException {
+        // Create a unique key for this specific email
+        String emailKey = "submission:" + toEmail + ":" + companyName;
+        
+        // Check for duplicates
+        if (isDuplicateEmail(emailKey)) {
+            System.out.println("Prevented duplicate submission notification email to: " + toEmail);
+            return;
+        }
+        
         String subject = "Gap Analysis Report Update";
         String link = "http://localhost:3000/login";
 
@@ -99,7 +156,27 @@ public class EmailService {
                 + "<p>You can <a href=http://localhost:3000/login>log in to your account</a> to view the analysis results.</p>"
                 + "<p>Thank you for your partnership.</p>"
                 + "<p>Best regards,<br/>The Gap Analysis Team</p>";
+        
+        // Track this email
+        trackEmailSent(emailKey);
 
         sendHtmlEmail(toEmail, subject, content);
+    }
+    
+    // Helper methods for preventing duplicate emails
+    
+    private boolean isDuplicateEmail(String emailKey) {
+        LocalDateTime lastSent = emailSentTracker.get(emailKey);
+        if (lastSent == null) {
+            return false;
+        }
+        
+        // Check if the email was sent recently (within DUPLICATE_PREVENTION_SECONDS)
+        long secondsSinceLastEmail = ChronoUnit.SECONDS.between(lastSent, LocalDateTime.now());
+        return secondsSinceLastEmail < DUPLICATE_PREVENTION_SECONDS;
+    }
+    
+    private void trackEmailSent(String emailKey) {
+        emailSentTracker.put(emailKey, LocalDateTime.now());
     }
 }

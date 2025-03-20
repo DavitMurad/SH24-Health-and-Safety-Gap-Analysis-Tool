@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
-import Loader from "./Component/Loader"; // Import the Loader component
+import Loader from "./Component/Loader";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 
 interface ImprovementAction {
   id: number;
@@ -119,9 +120,7 @@ const ViewImprovementAction: React.FC = () => {
 
   return (
     <>
-      {/* Show loader when data is loading */}
-      {loading && <Loader />}
-
+      {/* Navbar section */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
@@ -144,40 +143,14 @@ const ViewImprovementAction: React.FC = () => {
 
       <div className="improvement-container">
         <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
-        <table className="improvement-table">
-          <thead>
-            <tr>
-              <th>Element Number</th>
-              <th>Gap Element Description</th>
-              <th>Improvement Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {improvementActions.length > 0 ? (
-              improvementActions.map((action) => (
-                <tr key={action.id}>
-                  <td>{action.elementNumber || "N/A"}</td>
-                  <td>
-                    {action.gapElementDescription || "No description available"}
-                  </td>
-                  <td className="action-cell">
-                    <pre className="action-content">
-                      {action.actionDescription}
-                    </pre>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan={3} style={{ textAlign: "center" }}>
-                  No improvement actions found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
 
-        {/* Content only rendered when not loading and no errors */}
+        {/* Show loader when data is loading */}
+        {loading && <Loader />}
+
+        {/* Show error message if there's an error */}
+        {error && <div className="error-message">{error}</div>}
+
+        {/* Only render content when not loading and no errors */}
         {!loading && !error && (
           <>
             <table className="improvement-table">
@@ -197,7 +170,7 @@ const ViewImprovementAction: React.FC = () => {
                         {action.gapElementDescription ||
                           "No description available"}
                       </td>
-                      <td className="action-cell">
+                      <td className="action-cell" data-testid="action-cell">
                         <pre className="action-content">
                           {action.actionDescription}
                         </pre>
@@ -223,7 +196,7 @@ const ViewImprovementAction: React.FC = () => {
         )}
       </div>
 
-      {/* Styling for the component */}
+      {/* Component-specific styles */}
       <style>
         {`
           .improvement-table {

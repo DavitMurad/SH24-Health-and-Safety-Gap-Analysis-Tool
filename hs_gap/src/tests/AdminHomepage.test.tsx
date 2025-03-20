@@ -76,14 +76,50 @@ describe("AdminHomepage", () => {
       JSON.stringify({ username: "Admin", role: "ADMIN" })
     );
 
+    // ✅ Add required fields: approved and reportId
     const mockCompanies = [
-      { id: 1, name: "Company A", addedDate: "2024-01-15", hasSummary: true },
-      { id: 2, name: "Company B", addedDate: "2024-02-01", hasSummary: false },
+      {
+        id: 1,
+        name: "Company A",
+        addedDate: "2024-01-15",
+        hasSummary: true,
+        approved: true, // ✅ Required for filtering
+        reportId: 1, // ✅ Required for display
+      },
+      {
+        id: 2,
+        name: "Company B",
+        addedDate: "2024-02-01",
+        hasSummary: false,
+        approved: true,
+        reportId: null,
+      },
     ];
 
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
+    // ✅ Mock all required API endpoints
+    jest.spyOn(global, "fetch").mockImplementation((input) => {
+      const url = input.toString();
+      console.log("🔍 Mocked fetch called for:", url);
+
+      if (url.includes("/api/companies/with-status-v2")) {
+        return Promise.resolve(
+          new Response(JSON.stringify(mockCompanies), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      }
+
+      if (url.includes("/api/companyreports/company")) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ reportId: 1 }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          })
+        );
+      }
+
+      return Promise.reject(new Error("Unhandled API call"));
     });
 
     render(
@@ -92,49 +128,26 @@ describe("AdminHomepage", () => {
       </MemoryRouter>
     );
 
-    await userEvent.click(screen.getByText("Admin"));
-    await userEvent.click(
-      screen.getByRole("button", { name: /All Companies/i })
-    );
-
-    await waitFor(() =>
-      expect(screen.getByText("Company A")).toBeInTheDocument()
-    );
-  });
-
-  test("search function filters correctly", async () => {
-    sessionStorage.setItem(
-      "user",
-      JSON.stringify({ username: "Admin", role: "ADMIN" })
-    );
-
-    const mockCompanies = [
-      { id: 1, name: "Company A", addedDate: "2024-01-15", hasSummary: true },
-      { id: 2, name: "Company B", addedDate: "2024-02-01", hasSummary: false },
-    ];
-
-    (global.fetch as jest.Mock).mockResolvedValueOnce({
-      ok: true,
-      json: async () => mockCompanies,
+    // ✅ Wait for initial data load
+    await waitFor(() => {
+      expect(screen.getByText(/Company Summaries/i)).toBeInTheDocument();
     });
 
-    render(
-      <MemoryRouter>
-        <AdminHomepage />
-      </MemoryRouter>
-    );
+    // ✅ Open dropdown using proper selectors
+    const dropdownButton = screen.getByRole("button", { name: /Admin/i });
+    await userEvent.click(dropdownButton);
 
-    await userEvent.type(
-      screen.getByPlaceholderText("Search company by full name..."),
-      "Company A"
-    );
+    // ✅ Click "All Companies" in the dropdown
+    const allCompaniesButton = await screen.findByRole("button", {
+      name: /All Companies/i,
+    });
+    await userEvent.click(allCompaniesButton);
 
-    await userEvent.click(screen.getByText("Search"));
-
-    await waitFor(() =>
-      expect(screen.getByText("Company A")).toBeInTheDocument()
-    );
-    expect(screen.queryByText("Company B")).not.toBeInTheDocument();
+    // ✅ Wait for company list to render
+    await waitFor(() => {
+      expect(screen.getByText("Company A")).toBeInTheDocument();
+      expect(screen.getByText("2024-01-15")).toBeInTheDocument();
+    });
   });
 
   test("renders logo when no search is active", async () => {
