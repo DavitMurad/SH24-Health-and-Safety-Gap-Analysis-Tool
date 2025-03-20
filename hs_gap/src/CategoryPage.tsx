@@ -214,54 +214,25 @@ const CategoryPage: React.FC = () => {
             <div className="category-name">{categoryData.categoryName}</div>
           </div>
 
-          {/* Render Evaluation Points */}
-          {categoryData?.points.map((point, index) => (
-            <div key={index} className="client-rating-row">
-              <div className="client-rating-description">{point.title}</div>
-
-              <div className="client-rating-cell exceptional">
-                {point.overallPointScore === 5 ? "5" : ""}
-              </div>
-              <div className="client-rating-cell good">
-                {point.overallPointScore === 4 ? "4" : ""}
-              </div>
-              <div className="client-rating-cell basic">
-                {point.overallPointScore === 3 ? "3" : ""}
-              </div>
-              <div className="client-rating-cell needs-improvement">
-                {point.overallPointScore === 2 ? "2" : ""}
-              </div>
-              <div className="client-rating-cell unsatisfactory">
-                {point.overallPointScore === 1 ? "1" : ""}
-              </div>
-
-              <div className="client-rating-cell evidence">
-                {point.evidence.length > 0 ? (
-                  <Link 
-                    to={`/view-evidence/${selectedCategory}/${point.pointId}/${reportId}`} 
-                    className="btn evidence-btn"
-                    state={{ reportId }}
-                  >
-                    View
-                  </Link>
-                ) : (
-                  "N/A"
-                )}
-              </div>
-
-              <div className="client-rating-cell summary">
-                {point.improvementActions.length > 0 ? (
-                  <Link 
-                    to={`/view-improvement-action/${selectedCategory}/${point.pointId}/${reportId}`} 
-                    className="btn improvement-btn"
-                    state={{ reportId }}
-                  >
-                    View
-                  </Link>
-                ) : (
-                  "N/A"
-                )}
-              </div>
+          <div className="client-categories-container">
+            <div className="client-categories-left">
+              <h2 className="client-categories-header">Categories</h2>
+              <ul className="client-categories-list">
+                {categories.map((cat, index) => {
+                  const categorySlug = normalizeCategoryName(cat.categoryName);
+                  return (
+                    <li
+                      key={index}
+                      className={`client-category-item ${
+                        selectedCategory === categorySlug ? "selected" : ""
+                      }`}
+                      onClick={() => handleCategorySelect(cat)}
+                    >
+                      {cat.categoryName}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
 
             <div className="client-categories-right">
