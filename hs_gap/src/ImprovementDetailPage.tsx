@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
-import Loader from "./Component/Loader"; // Import the Loader component
+import Loader from "./Component/Loader";
 import "./css/ImprovementDetailPage.css";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
-import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
+import { API_BASE_URL } from "./data/url";
 
 const ImprovementDetailPage: React.FC = () => {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
@@ -66,8 +66,8 @@ const ImprovementDetailPage: React.FC = () => {
         reportId,
       });
 
-      const url = `${API_BASE_URL}/api/improvement/point/${companyId}/${selectedPointId}`;
-      console.log(`📡 Fetching improvement actions from: ${url}`);
+      const url = `${API_BASE_URL}/api/improvement/point/${companyId}/${selectedPointId}/${reportId}`;
+      console.log(`📡 Fetching from URL: ${url}`);
 
       try {
         const response = await fetch(url, {
@@ -79,7 +79,7 @@ const ImprovementDetailPage: React.FC = () => {
         });
 
         if (!response.ok) {
-          throw new Error(`Failed to fetch: ${response.status}`); //error here
+          throw new Error(`Failed to fetch: ${response.status}`);
         }
 
         const data = await response.json();
@@ -173,11 +173,17 @@ const ImprovementDetailPage: React.FC = () => {
     formData.append("actionDescription", newImprovementAction);
 
     try {
-        const response = await fetch(buildApiUrl(API_ENDPOINTS.SUBMITIMPROVEMENT), {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}`,  "Accept": "application/json" }, 
-            body: formData,
-        });
+      const response = await fetch(
+        `${API_BASE_URL}/api/improvement/submit`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+          },
+          body: formData,
+        }
+      );
 
       if (!response.ok) {
         const errorText = await response.text();

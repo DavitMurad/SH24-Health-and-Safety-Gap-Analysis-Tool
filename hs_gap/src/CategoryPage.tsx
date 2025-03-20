@@ -3,8 +3,8 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/CategoryPage.css";
-import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 import "./css/Dropdown.css"; // Import shared dropdown styles
+import { API_BASE_URL } from "./data/url";
 
 interface User {
   companyId: number;
@@ -90,7 +90,7 @@ const CategoryPage: React.FC = () => {
 
       try {
         const response = await fetch(
-          `${API_BASE_URL}/api/unified/categories-with-details/${user.companyId}`, //need to update 403 error
+          `${API_BASE_URL}/api/unified/categories-with-details/${user.companyId}/${reportId}`,
           {
             method: "GET",
             headers: {

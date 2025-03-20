@@ -4,9 +4,9 @@ import Navbar from "./Component/Navbar";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import "./css/ClientSummaryPage.css";
 import { FaArrowLeft } from "react-icons/fa";
-import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
 import { jsPDF } from "jspdf";
 import Loader from "./Component/Loader"; // Import the Loader component
+import { API_BASE_URL } from "./data/url";
 
 const ClientSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{
@@ -84,11 +84,19 @@ const ClientSummaryPage: React.FC = () => {
       );
 
       try {
-        const response = await fetch(`${API_BASE_URL}/api/unified/categories-with-details/${user?.companyId}`, {
-          method: "GET",
-          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        });
-  
+        const response = await fetch(
+          `${API_BASE_URL}/api/unified/categories-with-details/${companyId}/${reportId}`,
+          {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        console.log("📡 Response status:", response.status);
+
         if (!response.ok) {
           const errorText = await response.text();
           console.error(

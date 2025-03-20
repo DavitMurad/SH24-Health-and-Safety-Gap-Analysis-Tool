@@ -65,11 +65,11 @@ public class CompanyReportController {
     @GetMapping("/reports/{id}")
     public ResponseEntity<?> findReportById(@PathVariable Long id) {
         Optional<Report> report = reportRepository.findById(id);
-        if (report.isPresent()) {
+        // if (report.isPresent()) {
             return ResponseEntity.ok(report.get());
-        } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Report not found");
-        }
+        // } else {
+        //     return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Report not found");
+        // }
     }
     
 
