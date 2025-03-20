@@ -4,6 +4,7 @@ import Navbar from "./Component/Navbar";
 import { FaArrowLeft } from "react-icons/fa";
 import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/AdminSummaryPage.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 
 const AdminSummaryPage: React.FC = () => {
   const [user, setUser] = useState<{

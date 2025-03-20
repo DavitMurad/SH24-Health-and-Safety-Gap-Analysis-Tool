@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import Loader from "./Component/Loader"; // Import the Loader component
+import { useParams, useNavigate, Link } from "react-router-dom";
 import "./css/ViewEvidence.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
+import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 
 interface EvidenceFile {
   evidenceId: number;
@@ -29,10 +31,20 @@ const ViewEvidence: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
+  // Get stored user session
+  const [user, setUser] = useState<{ username: string; companyId: number } | null>(() => {
+    const storedUser = sessionStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  });
+  
   const formattedCategoryName = categoryName ? formatCategoryName(decodeURIComponent(categoryName)) : "";
 
-  // Get stored user session
-  const user = sessionStorage.getItem("user") ? JSON.parse(sessionStorage.getItem("user")!) : null;
+  // Handle logout
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/login");
+  };
 
   useEffect(() => {
     if (!reportId || reportId === "undefined") {
@@ -41,16 +53,13 @@ const ViewEvidence: React.FC = () => {
       setLoading(false);
       return;
     }
-    
     if (!user?.companyId) {
       setError("No Company ID found. Please log in.");
-      setLoading(false);
       navigate("/login");
       return;
     }
 
     const fetchEvidence = async () => {
-      setLoading(true);
       try {
         const token = sessionStorage.getItem("token");
         const response = await fetch(
@@ -98,14 +107,14 @@ const ViewEvidence: React.FC = () => {
   // Handle file download
   const handleFileDownload = (fileUrl: string) => {
     if (!fileUrl) {
-      console.error("❌ No file URL provided.");
-      return;
+        console.error("❌ No file URL provided.");
+        return;
     }
 
     const fileName = fileUrl.split("/").pop(); 
     if (!fileName) {
-      console.error("❌ Invalid file URL:", fileUrl);
-      return;
+        console.error("❌ Invalid file URL:", fileUrl);
+        return;
     }
 
     const downloadUrl = `http://localhost:8080/api/evidence/download/${fileName}`;
@@ -122,84 +131,81 @@ const ViewEvidence: React.FC = () => {
 
   return (
     <>
+      {/* Navbar with dropdown */}
+      <div className="navbar">
+        <Navbar />
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">{user?.username || "User"}</button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/DashboardPage">Dashboard</Link>
+              <Link className="dropdown-item" to="/PastSummaries">Past Summaries</Link>
+              <button className="dropdown-item" onClick={handleLogout}>Logout</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Show loader when data is loading */}
       {loading && <Loader />}
-      
-      <div className="view-evidence-container">
-        <h2 className="view-evidence-title">
-          View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
-        </h2>
 
-        {/* Back Button */}
-        <div className="back-button-container">
+      {/* Display error message if there's an error */}
+      {error && !loading && (
+        <div className="error-container">
+          <div className="error-message">{error}</div>
           <button onClick={() => navigate(-1)} className="back-button">
             Back
           </button>
         </div>
+      )}
 
-        {/* Error Message */}
-        {!loading && error && (
-          <div className="error-message">
-            <p>{error}</p>
+      {/* Only render content when not loading and no errors */}
+      {!loading && !error && (
+        <div className="view-evidence-container">
+          <h2 className="view-evidence-title">
+            View Evidence - {formattedCategoryName} (Evaluation Point {evaluationPointId})
+          </h2>
+
+          {/* Back Button */}
+          <div className="back-button-container">
+            <button onClick={() => navigate(-1)} className="back-button">
+              Back
+            </button>
           </div>
-        )}
 
-        {/* Content area - only show when not loading and no errors */}
-        {!loading && !error && (
-          <>
-            {/* Text Evidence Section */}
-            <div className="text-evidence-section">
-              <h3 className="section-header">Text Evidence:</h3>
-              <div className="text-evidence-content">
-                {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
-                  <p>{evidence[evidence.length - 1].adminComment}</p>
-                ) : (
-                  <p>No text evidence available.</p>
-                )}
-              </div>
-            </div>
-
-            {/* Files Section */}
-            <div className="files-section">
-              <h3 className="section-header">Files:</h3>
-              {evidence.some(file => file.fileName) ? (
-                <div className="files-list">
-                  {evidence.map((file, index) =>
-                    file.fileName ? (
-                      <div key={file.evidenceId || index} className="file-item">
-                        <span className="file-name">{file.fileName}</span>
-                        <button 
-                          onClick={() => handleFileDownload(file.evidenceFileUrl)} 
-                          className="download-button"
-                        >
-                          Download
-                        </button>
-                      </div>
-                    ) : null
-                  )}
-                </div>
+          {/* Text Evidence Section */}
+          <div className="text-evidence-section">
+            <h3 className="section-header">Text Evidence:</h3>
+            <div className="text-evidence-content">
+              {evidence.length > 0 && evidence[evidence.length - 1].adminComment ? (
+                <p>{evidence[evidence.length - 1].adminComment}</p>
               ) : (
-                <p>No files available.</p>
+                <p>No text evidence available.</p>
               )}
             </div>
-          </>
-        )}
-      </div>
+          </div>
 
-      {/* Add CSS for error message */}
-      <style>
-        {`
-          .error-message {
-            background-color: #ffebee;
-            border: 1px solid #f44336;
-            color: #d32f2f;
-            padding: 15px;
-            border-radius: 4px;
-            margin: 20px 0;
-            text-align: center;
-          }
-        `}
-      </style>
+          <div className="files-section">
+            <h3 className="section-header">Files:</h3>
+            {evidence.some(file => file.fileName) ? (  // ✅ Only show if at least one file exists
+              <div className="files-list">
+                {evidence.map((file, index) =>
+                  file.fileName ? (
+                    <div key={file.evidenceId || index} className="file-item">
+                      <span className="file-name">{file.fileName}</span>
+                      <button onClick={() => handleFileDownload(file.evidenceFileUrl)} className="download-button">
+                        Download
+                      </button>
+                    </div>
+                  ) : null
+                )}
+              </div>
+            ) : (
+              <p>No files available.</p> // ✅ Only show this if no files exist
+            )}
+          </div>
+        </div>
+      )}
     </>
   );
 };

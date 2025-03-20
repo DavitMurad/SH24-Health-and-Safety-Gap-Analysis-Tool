@@ -3,6 +3,7 @@ import { useNavigate, Link, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 // import { FaUserCircle } from "react-icons/fa";
 import "./css/AdminCategories.css";
+import "./css/Dropdown.css"; // Import shared dropdown styles
 import CategoryList from "./Component/CategoryList";
 import EvaluationTable from "./Component/EvaluationTable";
 import LoadingAnimation from "./Component/Loader"; // Import the new component
@@ -286,21 +287,23 @@ const AdminCategories: React.FC = () => {
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
-        <div className="dropdown dropdown-auto-left">
-          <button className="dropdown-btn">
-            {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
-            {user?.username || "Admin"}
-          </button>
-          <div className="dropdown-content">
-            <Link className="dropdown-item" to="/OverallHomepage">
-              Home Page
-            </Link>
-            <Link className="dropdown-item" to="/DashboardPage">
-              Dashboard
-            </Link>
-            <button className="dropdown-item" onClick={handleLogout}>
-              Logout
+        <div className="dropdown-container">
+          <div className="dropdown">
+            <button className="dropdown-btn">
+              {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
+              {user?.username || "Admin"}
             </button>
+            <div className="dropdown-content">
+              <Link className="dropdown-item" to="/OverallHomepage">
+                Home Page
+              </Link>
+              <Link className="dropdown-item" to="/DashboardPage">
+                Dashboard
+              </Link>
+              <button className="dropdown-item" onClick={handleLogout}>
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </div>
