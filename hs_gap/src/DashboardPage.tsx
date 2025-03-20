@@ -7,13 +7,13 @@ import "./css/OverallHomepage.css";
 import { Link, useNavigate } from "react-router-dom";
 import "./css/DashboardPage.css";
 // import { FaUserCircle } from "react-icons/fa";
-
+ 
 interface Category {
   id: number;
   categoryName: string;
   slug: string;
 }
-
+ 
 function Dashboard() {
   const [user, setUser] = useState<{ username: string; email: string } | null>(
     null
@@ -21,25 +21,25 @@ function Dashboard() {
   const [cats, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true); // ✅ Add loading state
   const navigate = useNavigate();
-
+ 
   const normalizeSlug = (name: string) => {
     return name
       .replace(/H&S/gi, "") // Remove "H&S" (case insensitive)
       .replace(/\s+/g, "") // Remove all whitespace
       .toLowerCase(); // Convert to lowercase
   };
-
+ 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     const storedUser = sessionStorage.getItem("user");
-
+ 
     console.log("Token before API call:", token);
-
+ 
     if (!token || !storedUser) {
       navigate("/login");
       return;
     }
-
+ 
     try {
       const parsedUser = JSON.parse(storedUser);
       if (parsedUser.role !== "CLIENT") {
@@ -53,18 +53,18 @@ function Dashboard() {
       navigate("/login");
     }
   }, [navigate]);
-
+ 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
     console.log("Token being sent:", token);
-
+ 
     if (!token) {
       console.error("No token found in session storage");
       return;
     }
-
+ 
     setLoading(true); // ✅ Start loading
-
+ 
     fetch("http://localhost:8080/api/categories", {
       headers: {
         Authorization: `Bearer ${token}`,
@@ -86,31 +86,31 @@ function Dashboard() {
         setLoading(false);
       });
   }, []);
-
+ 
   // Slice categories into rows
   const row1 = cats.slice(0, 4);
   const row2 = cats.slice(4, 8);
   const row3 = cats.slice(8, 12);
-
+ 
   // Logout handler
   const handleLogout = () => {
     sessionStorage.clear();
     navigate("/login", { replace: true });
   };
-
+ 
   const handleViewSummary = () => {
     const token = sessionStorage.getItem("token");
     const storedUser = sessionStorage.getItem("user");
-
+ 
     if (!token || !storedUser) {
       navigate("/login");
       return;
     }
-
+ 
     try {
       const parsedUser = JSON.parse(storedUser);
       const companyId = parsedUser.companyId;
-
+ 
       fetch(
         `http://localhost:8080/api/companyreports/company/${companyId}/latest-report`,
         {
@@ -139,23 +139,55 @@ function Dashboard() {
       navigate("/login");
     }
   };
-
+ 
   return (
     <>
       {/* Show Loader while fetching */}
       {loading && <Loader />}
-
+ 
       {/* Add blur effect when loading */}
       <div className={loading ? "loading-blur" : ""}>
         {/* Navbar */}
         <div className="navbar">
           <Navbar />
-          <div className="dropdown" style={{ marginLeft: "auto" }}>
-            <button className="dropdown-btn">
+          <div className="dropdown" style={{
+            marginLeft: "auto",
+            position: "relative",
+            display: "inline-block",
+            marginRight: "20px"
+          }}>
+            <button
+              className="dropdown-btn"
+              style={{
+                display: "flex",
+                visibility: "visible",
+                backgroundColor: "#2aa9d7",
+                color: "#ffffff",
+                padding: "8px 15px",
+                border: "none",
+                fontFamily: "Montserrat, sans-serif",
+                fontWeight: "bold",
+                width: "200px",
+                borderRadius: "25px",
+                cursor: "pointer",
+                alignItems: "center",
+                justifyContent: "center"
+              }}
+            >
               {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Guest"}
             </button>
-            <div className="dropdown-content">
+            <div className="dropdown-content" style={{
+              display: "none", // Hidden by default
+              position: "absolute",
+              backgroundColor: "#f9f9f9",
+              minWidth: "200px",
+              boxShadow: "0px 8px 16px 0px rgba(0,0,0,0.2)",
+              zIndex: 1,
+              right: 0,
+              borderRadius: "8px",
+              overflow: "hidden"
+            }}>
               <Link className="dropdown-item" to="/OverallHomepage">
                 Home Page
               </Link>
@@ -168,7 +200,7 @@ function Dashboard() {
             </div>
           </div>
         </div>
-
+ 
         {/* Welcome Message */}
         <div className="welcome-heading">
           Welcome to your dashboard, {user?.username || "Guest"}!
@@ -176,7 +208,7 @@ function Dashboard() {
         <div className="welcome-message">
           Click on a category to view results
         </div>
-
+ 
         {/* Category Buttons */}
         {cats.length === 0 ? (
           <p>No categories available</p>
@@ -223,7 +255,7 @@ function Dashboard() {
             </div>
           </>
         )}
-
+ 
         {/* Summary Options */}
         <div className="summary-options">
           <button className="btn-summary" onClick={handleViewSummary}>
@@ -234,8 +266,31 @@ function Dashboard() {
           </Link>
         </div>
       </div>
+ 
+      {/* Add this CSS to ensure the dropdown works properly */}
+      <style>
+        {`
+          /* This ensures the dropdown content appears on hover */
+          .dropdown:hover .dropdown-content {
+            display: block !important;
+          }
+          
+          /* Style for dropdown items */
+          .dropdown-item {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            text-align: left;
+          }
+          
+          .dropdown-item:hover {
+            background-color: #f1f1f1;
+          }
+        `}
+      </style>
     </>
   );
 }
-
+ 
 export default Dashboard;

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useParams, useLocation } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import { FaArrowLeft } from "react-icons/fa";
+import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/AdminSummaryPage.css";
 
 const AdminSummaryPage: React.FC = () => {
@@ -21,6 +22,7 @@ const AdminSummaryPage: React.FC = () => {
   const [currentYear] = useState<number>(new Date().getFullYear());
   const [reportYear, setReportYear] = useState<number | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [actionLoading, setActionLoading] = useState<boolean>(false); // For edit/navigation actions
   const [error, setError] = useState<string | null>(null);
   const [evaluationData, setEvaluationData] = useState<any[]>([]);
 
@@ -203,9 +205,13 @@ const AdminSummaryPage: React.FC = () => {
       return;
     }
 
+    // Show loading animation while processing
+    setActionLoading(true);
+
     const token = sessionStorage.getItem("token");
     if (!token) {
       alert("Not authenticated. Please log in again.");
+      setActionLoading(false);
       navigate("/login");
       return;
     }
@@ -217,6 +223,7 @@ const AdminSummaryPage: React.FC = () => {
 
       if (!userId) {
         alert("User information is incomplete. Please log in again.");
+        setActionLoading(false);
         navigate("/login");
         return;
       }
@@ -258,24 +265,36 @@ const AdminSummaryPage: React.FC = () => {
     } catch (error) {
       console.error("Error preparing to edit summary:", error);
       alert("An error occurred. Please try again.");
+      setActionLoading(false);
     }
   };
 
   // Function to handle graphs button click - navigate to the graph dashboard
   const navigateToGraphs = () => {
-    if (!companyId) {
-      alert("Missing company information. Cannot display graphs.");
+    if (!companyId || !reportId) {
+      alert("Missing company or report information. Cannot display graphs.");
       return;
     }
 
-    // Using updated route path to avoid routing conflicts
+    setActionLoading(true);
+    
+    // Using updated route path and ensuring reportId is passed in state
     navigate(`/admin/company-graphs/${encodeURIComponent(companyName || "")}`, {
       state: { companyId, reportId },
     });
   };
 
+  const handleLogout = () => {
+    sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    navigate("/login");
+  };
+
   return (
     <>
+      {/* Show loader when data is loading or action is being performed */}
+      {(loading || actionLoading) && <Loader />}
+
       <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
@@ -290,14 +309,7 @@ const AdminSummaryPage: React.FC = () => {
               <Link className="dropdown-item" to="/DashboardPage">
                 Dashboard
               </Link>
-              <button
-                className="dropdown-item"
-                onClick={() => {
-                  sessionStorage.removeItem("user");
-                  sessionStorage.removeItem("token");
-                  navigate("/login");
-                }}
-              >
+              <button className="dropdown-item" onClick={handleLogout}>
                 Logout
               </button>
             </div>
@@ -331,32 +343,31 @@ const AdminSummaryPage: React.FC = () => {
       </div>
 
       <div className="tabs">
-        <button className="overallscore-btn active">Overall Score</button>
-        <button className="graphs-btn" onClick={navigateToGraphs}>
+        <button 
+          className="graphs-btn"
+          onClick={navigateToGraphs}
+          disabled={loading || actionLoading}
+        >
           Graphs
         </button>
         <button
           className="edit-summary-btn"
-          onClick={() =>
-            navigate(`/AdminCategories/company/${companyName}`, {
-              state: { companyId, reportId }, // ✅ Pass correct IDs
-            })
-          }
+          onClick={handleEditSummary}
+          disabled={loading || actionLoading}
         >
           Edit Summary
         </button>
       </div>
 
-      {loading ? (
-        <div className="loading-container">
-          <div className="loading-spinner"></div>
-          <p>Loading data...</p>
-        </div>
-      ) : error ? (
+      {/* Error display */}
+      {!loading && error && (
         <div className="error-container">
           <p className="error-message">{error}</p>
         </div>
-      ) : (
+      )}
+
+      {/* Content area */}
+      {!loading && !error && (
         <div className="tab-content">
           <table className="score-table">
             <thead>

@@ -1,0 +1,169 @@
+/* Main container for the Admin Graph Summary page */
+.admin-graph-summary-page {
+    display: flex;
+    flex-direction: column;
+    margin: 2rem;
+  }
+  
+  /* Navbar styling */
+  .navbar {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem;
+  }
+  
+  /* Dropdown styles */
+  .dropdown {
+    position: relative;
+    display: inline-block;
+    margin-left: auto;
+  }
+  
+  .dropdown-btn {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.5rem 1rem;
+  }
+  
+  .dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    background-color: #f9f9f9;
+    min-width: 160px;
+    box-shadow: 0px 8px 16px 0px rgba(0, 0, 0, 0.2);
+    z-index: 1;
+  }
+  
+  .dropdown:hover .dropdown-content {
+    display: block;
+  }
+  
+  .dropdown-item {
+    color: black;
+    padding: 12px 16px;
+    text-decoration: none;
+    display: block;
+    text-align: left;
+    border: none;
+    width: 100%;
+    background: none;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  
+  .dropdown-item:hover {
+    background-color: #f1f1f1;
+  }
+  
+  /* Back button container */
+  .back-button-container {
+    margin: 1rem 0;
+    text-align: left;
+  }
+  
+  /* Back button style */
+  .back-button {
+    background-color: #ddd;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  
+  .back-button:hover {
+    background-color: #ccc;
+  }
+  
+  /* Welcome heading */
+  .welcome-heading {
+    font-size: 1.5rem;
+    margin: 1rem 0;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  /* Container that holds the charts */
+  .charts-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  
+  /* Individual chart section */
+  .chart-section {
+    width: 100%;
+    text-align: center;
+    background-color: #f9f9f9;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+  }
+  
+  /* Chart section headings */
+  .chart-section h2 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+  }
+  
+  /* Donut chart container with more space for labels */
+  .donut-container {
+    height: 400px;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+  
+  /* Bar chart container with more space for axis labels */
+  .bar-container {
+    height: 550px;
+    width: 100%;
+    margin-bottom: 30px;
+    padding-left: 10px;
+  }
+  
+  /* Updated chart colors to match scoring system */
+  .exceptional-color { fill: #006400; } /* Dark green */
+  .good-compliance-color { fill: #4caf50; } /* Kelly green */
+  .basic-compliance-color { fill: #8bc34a; } /* Light green */
+  .needs-improvement-color { fill: #ff9800; } /* Orange */
+  .unsatisfactory-color { fill: #f44336; } /* Red */
+  
+  /* Loading and error states */
+  .loading-container, .error-container, .no-report-message {
+    text-align: center;
+    margin-top: 4rem;
+    font-size: 1.1rem;
+  }
+  
+  .error-container {
+    color: #e53935;
+  }
+  
+  .no-report-message {
+    background-color: #f9f9f9;
+    padding: 2rem;
+    border-radius: 8px;
+    max-width: 600px;
+    margin: 4rem auto 0;
+  }
+  
+  .no-report-message h2 {
+    margin-bottom: 1rem;
+  }
+  
+  /* Responsive designs */
+  @media (max-width: 900px) {
+    .charts-container {
+      flex-direction: column;
+      align-items: center;
+    }
+  }

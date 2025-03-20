@@ -18,39 +18,40 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtRequestFilter jwtRequestFilter)
             throws Exception {
         http
-                .cors(cors -> cors.configurationSource(request -> {
-                    CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of("http://localhost:3000"));
-                    config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-                    config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-                    config.setAllowCredentials(true);
-                    return config;
-                }))
-                .csrf(csrf -> csrf.disable())
-                .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(
-                                "/api/auth/login",
-                                "/api/client/register",
-                                "/PastSummaries",
-                                "/client",
-                                "/admin",
-                                "/api/companies",
-                                "/api/auth/check-email",
-                                "/api/auth/setup-password",
-                                "/api/auth/generate-password-token",
-                                "/api/client/forgot-password",
-                                "/api/client/reset-password",
-                                "/api/client/verify-email",
-                                "/api/client/applied",
-                                "/api/public/**",
-                                "/api/companies/find/**",
-                                "/api/categories/**",
-                                // "api/point/{companyId}/scores",
-                                "api/evidence/download/{fileName:.+}",
-                                // "/api/unified/categories-with-details/{companyId}",
-                                "/api/client/{companyId}/scores",
-                                "api/evidence/point/{companyId}/{pointId}",
-                                "/api/companies/with-status"
+            .cors(cors -> cors.configurationSource(request -> {
+                CorsConfiguration config = new CorsConfiguration();
+                config.setAllowedOrigins(List.of("http://localhost:3000"));
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+                config.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+                config.setAllowCredentials(true);
+                return config;
+            }))
+            .csrf(csrf -> csrf.disable())
+            .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers(
+                    "/api/auth/login",
+                    "/api/client/register",
+                    "/PastSummaries",
+                    "/client",
+                    "/admin",
+                    "/api/companies",
+                    "/api/auth/check-email",
+                    "/api/auth/setup-password",
+                    "/api/auth/generate-password-token",
+                    "/api/client/forgot-password", 
+                    "/api/client/reset-password",
+                    "/api/client/verify-email",
+                    "/api/client/applied",
+                    "/api/public/**",
+                    "/api/companies/find/**",
+                    "/api/categories/**",
+                    // "api/point/{companyId}/scores",
+                    "api/evidence/download/{fileName:.+}",
+                    "/api/unified/categories-with-details/{companyId}",
+                    "api/categories/details/{companyId}",
+                    "/api/client/{companyId}/scores",
+                    "api/evidence/point/{companyId}/{pointId}",
+                    "/api/companies/with-status"
 
                         ).permitAll()
 

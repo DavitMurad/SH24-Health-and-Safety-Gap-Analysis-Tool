@@ -1,9 +1,11 @@
 package com.example.spring_app.Entities.Client_Dir;
 
 import java.util.List;
-import java.util.Optional;
+
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ClientRepository extends JpaRepository<Client, Long> {
     Client findByEmail(String email);
@@ -12,7 +14,7 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     List<Client> findByApprovedFalse();
     List<Client> findByApprovedTrueAndVerifiedTrue();
     List<Client> findByApprovedFalseAndVerifiedTrue();
-    Optional<Client> findByCompanyId(Long companyId);
 
-
+    @Query("SELECT c FROM Client c WHERE c.company.id = :companyId")
+    java.util.Optional<Client> findByCompanyId(@Param("companyId") Long companyId);
 }
