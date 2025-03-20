@@ -2,10 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import "bootstrap/dist/css/bootstrap.min.css";
 import Navbar from "./Component/Navbar";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import Loader from "./Component/Loader"; // Import the Loader component
 
 import "./css/AdminHomepage.css";
-import { StringLiteral } from "typescript";
-import { setComponentTypeToKeyInfo } from "echarts/types/src/util/model.js";
 
 interface Company {
   id: number;
@@ -13,6 +12,7 @@ interface Company {
   addedDate: string;
   hasSummary: boolean;
   reportId: number | null;
+  approved: boolean; // New field to track approval status
 }
 
 interface Report {
@@ -39,11 +39,14 @@ const AdminHomepage: React.FC = () => {
   const [appliedCount, setAppliedCount] = useState<number>(0);
   const [allCompaniesView, setAllCompaniesView] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [actionLoading, setActionLoading] = useState(false); // For company-specific actions
   const [error, setError] = useState<string | null>(null);
   const [listVisible, setListVisible] = useState(false);
   const navigate = useNavigate();
+
+  // Only include companies that don't have a summary and are approved
   const gapAnalysisCompanies = companies.filter(
-    (company) => !company.hasSummary
+    (company) => !company.hasSummary && company.approved
   );
 
   const popupRef = useRef<HTMLDivElement>(null);
@@ -64,9 +67,13 @@ const AdminHomepage: React.FC = () => {
       console.log("🔹 Fetching companies with token:", token);
 
       try {
-        const response = await fetch("http://localhost:8080/api/companies", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        // Use the new endpoint that includes approval status
+        const response = await fetch(
+          "http://localhost:8080/api/companies/with-status-v2",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
 
         if (!response.ok) {
           console.error(`❌ Error fetching companies: ${response.status}`);
@@ -128,6 +135,33 @@ const AdminHomepage: React.FC = () => {
     fetchCompanies();
   }, []);
 
+  // Fetch applied count
+  useEffect(() => {
+    const fetchAppliedCount = async () => {
+      const token = sessionStorage.getItem("token");
+
+      try {
+        const response = await fetch(
+          "http://localhost:8080/api/client/applied",
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const appliedClients = await response.json();
+        setAppliedCount(appliedClients.length);
+      } catch (err) {
+        console.error("❌ Failed to fetch applied companies count:", err);
+      }
+    };
+
+    fetchAppliedCount();
+  }, []);
+
   useEffect(() => {
     const storedUser = sessionStorage.getItem("user");
 
@@ -163,21 +197,34 @@ const AdminHomepage: React.FC = () => {
     navigate("/login", { replace: true });
   };
 
-  // Updated filtering: only return companies if query exactly matches the company name (case-insensitive)
+  // Handle form submission for search (only search on submit, not dynamically)
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (query.trim() === "") {
+      setFilteredData([]);
+      setListVisible(false);
+      setAllCompaniesView(false);
+      return;
+    }
+
+    const exactMatch = companies.filter(
+      (company) => company.name.toLowerCase() === query.trim().toLowerCase()
+    );
+
+    setFilteredData(sortCompaniesByDate(exactMatch));
+    setListVisible(true);
+    setAllCompaniesView(false);
+  };
+
+  // Clear the search effect on query change - removing dynamic filtering
   useEffect(() => {
     if (query.trim() === "") {
       setFilteredData([]);
       setListVisible(false);
       setAllCompaniesView(false);
-    } else {
-      const results = companies.filter(
-        (company) => company.name.toLowerCase() === query.trim().toLowerCase()
-      );
-      setFilteredData(sortCompaniesByDate(results));
-      setListVisible(true);
-      setAllCompaniesView(false);
     }
-  }, [query, companies]);
+  }, [query]);
 
   const handleShowAllCompanies = () => {
     setQuery("");
@@ -245,6 +292,7 @@ const AdminHomepage: React.FC = () => {
 
   const handleCompanySelect = async (company: Company) => {
     setShowPopup(false);
+    setActionLoading(true); // Show loader for this specific action
 
     try {
       const cr = await createOrFetchCompanyReport(company);
@@ -269,6 +317,8 @@ const AdminHomepage: React.FC = () => {
     } catch (error) {
       console.error("Error selecting company:", error);
       alert("Something went wrong. Please try again.");
+    } finally {
+      setActionLoading(false); // Hide loader whether successful or not
     }
   };
 
@@ -326,9 +376,7 @@ const AdminHomepage: React.FC = () => {
     event: React.MouseEvent
   ) => {
     event.preventDefault(); // Prevent the default Link behavior
-
-    // Show loading indicator
-    setLoading(true);
+    setActionLoading(true); // Show loader for this specific action
 
     try {
       // Try to get a report ID if not already available
@@ -342,7 +390,7 @@ const AdminHomepage: React.FC = () => {
           alert(
             "No report available for this company. Please create a report first."
           );
-          setLoading(false);
+          setActionLoading(false);
           return;
         }
 
@@ -368,17 +416,40 @@ const AdminHomepage: React.FC = () => {
       );
       alert("Error loading company summary. Please try again.");
     } finally {
-      setLoading(false);
+      setActionLoading(false); // Hide loader whether successful or not
     }
   };
 
   return (
     <>
+      {/* Show loader when initial data is loading or when performing actions */}
+      {(loading || actionLoading) && <Loader />}
+
       {/* Navbar */}
       <div className="navbar">
         <Navbar />
         <div className="dropdown">
-          <button className="dropdown-btn">{user?.username || "Admin"}</button>
+          <button
+            className="dropdown-btn"
+            style={{
+              display: "flex",
+              visibility: "visible",
+              backgroundColor: "#2aa9d7",
+              color: "#ffffff",
+              padding: "6px",
+              border: "none",
+              fontFamily: "Montserrat, sans-serif",
+              fontWeight: "bold",
+              marginRight: "20px",
+              width: "200px",
+              borderRadius: "25px",
+              cursor: "pointer",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            {user?.username || "Admin"}
+          </button>
           <div className="dropdown-content">
             <button className="dropdown-item" onClick={handleShowAllCompanies}>
               All Companies
@@ -396,7 +467,7 @@ const AdminHomepage: React.FC = () => {
       {/* Page Title & Search Bar */}
       <div className="title">
         <h2 className="summary">Company Summaries</h2>
-        <div className="search-group">
+        <form className="search-group" onSubmit={handleSearch}>
           <input
             type="text"
             className="search-bar"
@@ -404,11 +475,19 @@ const AdminHomepage: React.FC = () => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </div>
+          <button
+            type="submit"
+            className="search-btn"
+            disabled={loading || actionLoading}
+          >
+            Search
+          </button>
+        </form>
         <div style={{ position: "relative", display: "inline-block" }}>
           <button
             className="btn new-summary"
             onClick={() => setShowPopup(true)}
+            disabled={loading || actionLoading}
           >
             New Summary +
           </button>
@@ -434,7 +513,13 @@ const AdminHomepage: React.FC = () => {
         </div>
 
         <div style={{ position: "relative", display: "inline-block" }}>
-          <Link className="btn new-summary" to="/admin/applied-companies">
+          <Link
+            className="btn new-summary"
+            to="/admin/applied-companies"
+            style={{
+              pointerEvents: loading || actionLoading ? "none" : "auto",
+            }}
+          >
             Applied Companies
           </Link>
           {appliedCount > 0 && (
@@ -462,14 +547,18 @@ const AdminHomepage: React.FC = () => {
       {/* Back button for All Companies view */}
       {allCompaniesView && (
         <div className="back-button-container">
-          <button className="back-btn" onClick={handleBack}>
+          <button
+            className="back-btn"
+            onClick={handleBack}
+            disabled={loading || actionLoading}
+          >
             Back
           </button>
         </div>
       )}
 
       {/* Render logo in white space under search bar when no search is active */}
-      {query.trim() === "" && !allCompaniesView && (
+      {query.trim() === "" && !allCompaniesView && !listVisible && (
         <div className="logo-container">
           <img src="/image/Logo.png" alt="Logo" className="logo" />
         </div>
@@ -483,34 +572,62 @@ const AdminHomepage: React.FC = () => {
             <span className="header-date">Date of GAP Analysis Completion</span>
           </div>
         )}
-        {loading ? (
-          <p>Loading companies...</p>
-        ) : error ? (
-          <p>Error: {error}</p>
-        ) : listVisible || allCompaniesView || filteredData.length > 0 ? (
-          <>
-            <ul className="company-list">
-              {companies
-                .filter((company) => company.hasSummary)
-                .map((company) => (
-                  <li key={company.id} className="company-item">
-                    <a
-                      href="#"
-                      onClick={(e) => handleCompanyClick(company, e)}
-                      className="company-link"
-                    >
-                      <span className="company-name">{company.name}</span>
-                      <span className="company-date">{company.addedDate}</span>
-                    </a>
-                  </li>
-                ))}
-            </ul>
 
-            {filteredData.length === 0 && query.trim() !== "" && (
-              <p>No results found.</p>
-            )}
-          </>
-        ) : null}
+        {/* Error display */}
+        {!loading && error && (
+          <div className="error-message">
+            <p>{error}</p>
+          </div>
+        )}
+
+        {/* Company List */}
+        {!loading &&
+          !error &&
+          (listVisible || allCompaniesView || filteredData.length > 0) && (
+            <>
+              <ul className="company-list">
+                {/* If in "All Companies" view, show all companies with summaries */}
+                {allCompaniesView
+                  ? companies
+                      .filter((company) => company.hasSummary)
+                      .map((company) => (
+                        <li key={company.id} className="company-item">
+                          <a
+                            href="#"
+                            onClick={(e) => handleCompanyClick(company, e)}
+                            className="company-link"
+                          >
+                            <span className="company-name">{company.name}</span>
+                            <span className="company-date">
+                              {company.addedDate}
+                            </span>
+                          </a>
+                        </li>
+                      ))
+                  : // Otherwise, show filtered results (from exact search)
+                    filteredData
+                      .filter((company) => company.hasSummary)
+                      .map((company) => (
+                        <li key={company.id} className="company-item">
+                          <a
+                            href="#"
+                            onClick={(e) => handleCompanyClick(company, e)}
+                            className="company-link"
+                          >
+                            <span className="company-name">{company.name}</span>
+                            <span className="company-date">
+                              {company.addedDate}
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+              </ul>
+
+              {filteredData.length === 0 &&
+                query.trim() !== "" &&
+                listVisible && <p>No results found.</p>}
+            </>
+          )}
       </div>
 
       {/* Popup Modal for Gap Analysis Companies */}
@@ -518,7 +635,6 @@ const AdminHomepage: React.FC = () => {
         <div className="popup-overlay" data-testid="popup-overlay">
           <div
             className="popup-content"
-            ref={popupRef}
             style={{ maxHeight: "300px", overflowY: "auto", width: "600px" }}
           >
             <h3>Select a Company for Gap Analysis</h3>
@@ -546,6 +662,21 @@ const AdminHomepage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Add CSS for error message */}
+      <style>
+        {`
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            text-align: center;
+          }
+        `}
+      </style>
     </>
   );
 };

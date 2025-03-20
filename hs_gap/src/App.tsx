@@ -26,6 +26,7 @@ import ApplicationReject from "./ApplicationReject";
 import ViewImprovementAction from "./ViewImprovementAction";
 import ForgotPassword from "./ForgotPassword";
 import ResetPassword from "./ResetPassword";
+import AdminGraphSummary from "./AdminGraphSummary";
 
 function AppComponent() {
   return (
@@ -84,6 +85,9 @@ function AppComponent() {
         />
         <Route path="forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/admin/company-graphs/:companyName" element={<AdminGraphSummary />} />
+        
+
       </Routes>
     </Router>
   );

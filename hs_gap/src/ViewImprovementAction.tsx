@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
 
 interface ImprovementAction {
   id: number;
@@ -46,6 +47,7 @@ const ViewImprovementAction: React.FC = () => {
     if (!user) return;
 
     const fetchImprovementActions = async () => {
+      setLoading(true); // Set loading state at the beginning of fetch
       try {
         if (!user.companyId || !evaluationPointId || !reportId) {
           console.error("❌ Missing required data:", {
@@ -109,16 +111,17 @@ const ViewImprovementAction: React.FC = () => {
     fetchImprovementActions();
   }, [user, evaluationPointId, reportId]);
 
-  if (loading) return <div className="loading">Loading...</div>;
-  if (error) return <div className="error">{error}</div>;
-
   const handleLogout = () => {
     sessionStorage.removeItem("user");
+    sessionStorage.removeItem("token"); // Make sure to remove token as well
     navigate("/login");
   };
 
   return (
     <>
+      {/* Show loader when data is loading */}
+      {loading && <Loader />}
+
       <div className="navbar">
         <Navbar />
         <div className="dropdown-container">
@@ -131,13 +134,7 @@ const ViewImprovementAction: React.FC = () => {
               <Link className="dropdown-item" to="/DashboardPage">
                 Dashboard
               </Link>
-              <button
-                className="dropdown-item"
-                onClick={() => {
-                  sessionStorage.removeItem("user");
-                  navigate("/login");
-                }}
-              >
+              <button className="dropdown-item" onClick={handleLogout}>
                 Logout
               </button>
             </div>
@@ -164,7 +161,7 @@ const ViewImprovementAction: React.FC = () => {
                     {action.gapElementDescription || "No description available"}
                   </td>
                   <td className="action-cell">
-                    <pre className="action-content" data-testid="action-cell">
+                    <pre className="action-content">
                       {action.actionDescription}
                     </pre>
                   </td>
@@ -180,14 +177,53 @@ const ViewImprovementAction: React.FC = () => {
           </tbody>
         </table>
 
-        <div className="button-container">
-          <button className="button back-btn" onClick={() => navigate(-1)}>
-            Back
-          </button>
-        </div>
+        {/* Content only rendered when not loading and no errors */}
+        {!loading && !error && (
+          <>
+            <table className="improvement-table">
+              <thead>
+                <tr>
+                  <th>Element Number</th>
+                  <th>Gap Element Description</th>
+                  <th>Improvement Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {improvementActions.length > 0 ? (
+                  improvementActions.map((action) => (
+                    <tr key={action.id}>
+                      <td>{action.elementNumber || "N/A"}</td>
+                      <td>
+                        {action.gapElementDescription ||
+                          "No description available"}
+                      </td>
+                      <td className="action-cell">
+                        <pre className="action-content">
+                          {action.actionDescription}
+                        </pre>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3} style={{ textAlign: "center" }}>
+                      No improvement actions found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+
+            <div className="button-container">
+              <button className="button back-btn" onClick={() => navigate(-1)}>
+                Back
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
-      {/* Enhance styling for pre-formatted text */}
+      {/* Styling for the component */}
       <style>
         {`
           .improvement-table {
@@ -224,6 +260,36 @@ const ViewImprovementAction: React.FC = () => {
             background: transparent;
             border: none;
             overflow: auto;
+          }
+          
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            text-align: center;
+          }
+          
+          .button-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+          }
+          
+          .back-btn {
+            padding: 8px 20px;
+            background-color: #ffebee;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+          }
+          
+          .back-btn:hover {
+            background-color: #e0e0e0;
           }
         `}
       </style>

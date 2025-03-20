@@ -45,7 +45,7 @@ public class CategoryControllerTest {
         .andExpect(MockMvcResultMatchers.jsonPath("$[6].categoryName").value("H&S Incident Investigation Process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[7].categoryName").value("H&S Incident Reporting Process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[8].categoryName").value("H&S Training Plan"))
-        .andExpect(MockMvcResultMatchers.jsonPath("$[9].categoryName").value("Risk Management Process"))
+        .andExpect(MockMvcResultMatchers.jsonPath("$[9].categoryName").value("H&S Risk Management Process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[10].categoryName").value("H&S Audit & Inspection Process"))
         .andExpect(MockMvcResultMatchers.jsonPath("$[11].categoryName").value("H&S Improvement Planning"))
         .andReturn();

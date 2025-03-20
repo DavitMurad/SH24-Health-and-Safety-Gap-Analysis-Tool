@@ -1,5 +1,6 @@
 import React, { useState, useEffect, DragEvent, ChangeEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import Loader from "./Component/Loader"; // Import the Loader component
 import "./css/SubmitEvidence.css";
 
 const SubmitEvidence: React.FC = () => {
@@ -27,17 +28,24 @@ const SubmitEvidence: React.FC = () => {
   const [adminComment, setAdminComment] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [existingFile, setExistingFile] = useState<string | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!companyId || !categoryId || !pointId || !reportId) {
       console.error("❌ Missing required IDs in SubmitEvidence.");
-      alert("❌ Missing required IDs. Please go back and try again.");
+      setError("Missing required IDs. Please go back and try again.");
+      setLoading(false);
       return;
     }
+    
     const fetchEvidence = async () => {
+      setLoading(true);
       const token = sessionStorage.getItem("token");
       if (!token || !companyId || !categoryId || !pointId || !reportId) {
         console.warn("⚠️ Missing required data for fetching evidence.");
+        setLoading(false);
         return;
       }
 
@@ -56,6 +64,7 @@ const SubmitEvidence: React.FC = () => {
         if (response.status === 404) {
           console.warn("⚠️ No previous evidence found.");
           setExistingFile(null);
+          setLoading(false);
           return;
         }
 
@@ -64,6 +73,7 @@ const SubmitEvidence: React.FC = () => {
             `❌ HTTP error ${response.status}:`,
             await response.text()
           );
+          setLoading(false);
           return;
         }
 
@@ -80,6 +90,9 @@ const SubmitEvidence: React.FC = () => {
         }
       } catch (error) {
         console.error("❌ Error fetching evidence:", error.message);
+        setError("Failed to fetch existing evidence.");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -117,6 +130,7 @@ const SubmitEvidence: React.FC = () => {
   const handleRemoveFile = () => {
     setSelectedFile(null);
   };
+  
   const handleSubmit = async () => {
     console.log("🧐 Submitting Evidence...");
     console.log("✅ companyId:", companyId);
@@ -130,16 +144,18 @@ const SubmitEvidence: React.FC = () => {
     );
 
     if (!companyId || !categoryId || !pointId || !reportId) {
-      alert("❌ Missing required IDs.");
+      setError("Missing required IDs.");
       return;
     }
 
     if (!adminComment.trim() && !selectedFile) {
-      alert(
-        "❌ Please provide either a comment or upload a file before submitting."
-      );
+      setError("Please provide either a comment or upload a file before submitting.");
       return;
     }
+
+    // Set submitting state to true to show loader
+    setSubmitting(true);
+    setError(null);
 
     const formData = new FormData();
     formData.append("companyId", companyId);
@@ -156,7 +172,8 @@ const SubmitEvidence: React.FC = () => {
 
     const token = sessionStorage.getItem("token");
     if (!token) {
-      alert("❌ No authentication token found. Please log in.");
+      setError("No authentication token found. Please log in.");
+      setSubmitting(false);
       return;
     }
 
@@ -180,96 +197,147 @@ const SubmitEvidence: React.FC = () => {
       }
 
       console.log("✅ Evidence submission result:", await response.text());
+      // Show success message and navigate back
       alert("✅ Evidence submitted successfully!");
       navigate(-1);
     } catch (error) {
       console.error("❌ Error submitting evidence:", error);
-      alert(`Failed to submit evidence. ${error.message}`);
+      setError(`Failed to submit evidence. ${error.message}`);
+      setSubmitting(false);
     }
   };
+  
   return (
-    <div className="submit-evidence-container">
-      <h2 className="submit-evidence-title">
-        Submit Evidence - {categoryId}{" "}
-        {pointId && `(Evaluation Point ${pointId})`}
-      </h2>
+    <>
+      {/* Show loader when fetching or submitting data */}
+      {(loading || submitting) && <Loader />}
 
-      {/* Back Button */}
-      <button onClick={() => navigate(-1)} className="back-button">
-        Back
-      </button>
+      <div className="submit-evidence-container">
+        <h2 className="submit-evidence-title">
+          Submit Evidence - {categoryId}{" "}
+          {pointId && `(Evaluation Point ${pointId})`}
+        </h2>
 
-      {/* Text Evidence Input */}
-      <div className="text-evidence-section">
-        <label htmlFor="adminComment" className="text-evidence-label">
-          Enter admin comment
-        </label>
-        <textarea
-          id="adminComment"
-          className="text-evidence-textarea"
-          value={adminComment}
-          onChange={handleTextChange}
-          placeholder="Type your admin comment here..."
-        />
-      </div>
+        {/* Back Button */}
+        <button 
+          onClick={() => navigate(-1)} 
+          className="back-button"
+          disabled={loading || submitting}
+        >
+          Back
+        </button>
 
-      {/* Drag & Drop File Upload */}
-      <div
-        className="drag-drop-container"
-        onDragOver={handleDragOver}
-        onDrop={handleDrop}
-      >
-        <p>Drag &amp; drop a file here</p>
-        <p>or</p>
-        <input
-          type="file"
-          onChange={handleFileInputChange}
-          className="file-input"
-        />
-      </div>
+        {/* Error Message Display */}
+        {error && (
+          <div className="error-message">
+            <p>{error}</p>
+          </div>
+        )}
 
-      {/* Display newly selected file */}
-      {selectedFile && (
-        <div className="file-list-container">
-          <p className="file-list-header">Newly Selected File:</p>
-          <div className="file-item">
-            <span>{selectedFile.name}</span>
-            <button
-              onClick={handleRemoveFile}
-              className="remove-file-btn"
-              title="Remove file"
+        {/* Main content area - only show when not loading */}
+        {!loading && (
+          <>
+            {/* Text Evidence Input */}
+            <div className="text-evidence-section">
+              <label htmlFor="adminComment" className="text-evidence-label">
+                Enter admin comment
+              </label>
+              <textarea
+                id="adminComment"
+                className="text-evidence-textarea"
+                value={adminComment}
+                onChange={handleTextChange}
+                placeholder="Type your admin comment here..."
+                disabled={submitting}
+              />
+            </div>
+
+            {/* Drag & Drop File Upload */}
+            <div
+              className={`drag-drop-container ${submitting ? 'disabled' : ''}`}
+              onDragOver={handleDragOver}
+              onDrop={handleDrop}
             >
-              &times;
+              <p>Drag &amp; drop a file here</p>
+              <p>or</p>
+              <input
+                type="file"
+                onChange={handleFileInputChange}
+                className="file-input"
+                disabled={submitting}
+              />
+            </div>
+
+            {/* Display newly selected file */}
+            {selectedFile && (
+              <div className="file-list-container">
+                <p className="file-list-header">Newly Selected File:</p>
+                <div className="file-item">
+                  <span>{selectedFile.name}</span>
+                  <button
+                    onClick={handleRemoveFile}
+                    className="remove-file-btn"
+                    title="Remove file"
+                    disabled={submitting}
+                  >
+                    &times;
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Display previously submitted file with a download link */}
+            {existingFile && (
+              <div className="file-list-container">
+                <p className="file-list-header">Previously Submitted File:</p>
+                <div className="file-item">
+                  <a
+                    href={`http://localhost:8080/api/evidence/download/${existingFile
+                      .split("/")
+                      .pop()}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    download
+                    className="file-download-link"
+                  >
+                    {existingFile.split("/").pop()}
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {/* Submit Evidence Button */}
+            <button 
+              onClick={handleSubmit} 
+              className="submit-evidence-button"
+              disabled={submitting}
+            >
+              {submitting ? "Submitting..." : "Submit"}
             </button>
-          </div>
-        </div>
-      )}
+          </>
+        )}
+      </div>
 
-      {/* Display previously submitted file with a download link */}
-      {existingFile && (
-        <div className="file-list-container">
-          <p className="file-list-header">Previously Submitted File:</p>
-          <div className="file-item">
-            <a
-              href={`http://localhost:8080/api/evidence/download/${existingFile
-                .split("/")
-                .pop()}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              download
-              className="file-download-link"
-            >
-              {existingFile.split("/").pop()}
-            </a>
-          </div>
-        </div>
-      )}
-
-      {/* Submit Evidence Button */}
-      <button onClick={handleSubmit} className="submit-evidence-button">
-        Submit
-      </button>
-    </div>
+      {/* Add CSS for styling */}
+      <style>
+        {`
+          .error-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            text-align: center;
+          }
+          
+          .disabled {
+            opacity: 0.6;
+            pointer-events: none;
+          }
+        `}
+      </style>
+    </>
   );
 };
 

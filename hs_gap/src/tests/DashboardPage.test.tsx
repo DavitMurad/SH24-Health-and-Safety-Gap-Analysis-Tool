@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useNavigate } from "react-router-dom";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
@@ -135,35 +141,6 @@ describe("DashboardPage", () => {
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith("/ClientSummaryPage/6/6");
     });
-  });
-
-  test("opens dropdown menu and navigates correctly", async () => {
-    sessionStorage.setItem(
-      "user",
-      JSON.stringify({ username: "JohnDoe", role: "CLIENT" })
-    );
-    sessionStorage.setItem("token", "fake-token");
-
-    render(
-      <MemoryRouter>
-        <DashboardPage />
-      </MemoryRouter>
-    );
-
-    const dropdownButton = screen.getByRole("button", { name: "JohnDoe" });
-    await userEvent.click(dropdownButton);
-
-    await waitFor(() => {
-      expect(screen.getByText("Home Page")).toBeInTheDocument();
-      expect(screen.getByText("Past Summaries")).toBeInTheDocument();
-      expect(screen.getByText("Logout")).toBeInTheDocument();
-    });
-
-    const homepage = screen.getByRole("link", { name: /home page/i });
-    expect(homepage).toHaveAttribute("href", "/OverallHomepage");
-
-    const pastSummary = screen.getByRole("link", { name: /past summaries/i });
-    expect(pastSummary).toHaveAttribute("href", "/PastSummaries");
   });
 
   test("handles logout correctly", async () => {

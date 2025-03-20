@@ -91,7 +91,9 @@ describe("ViewImprovementAction", () => {
       ).toBeInTheDocument()
     );
 
-    expect(screen.getByText("Mocked Improvement Action")).toBeInTheDocument();
+    expect(
+      screen.getAllByText("Mocked Improvement Action")[0]
+    ).toBeInTheDocument();
   });
 
   test("renders improvement actions as read-only", async () => {
@@ -100,6 +102,10 @@ describe("ViewImprovementAction", () => {
         <ViewImprovementAction />
       </MemoryRouter>
     );
+
+    await waitFor(() => {
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
+    });
 
     await waitFor(() => {
       expect(

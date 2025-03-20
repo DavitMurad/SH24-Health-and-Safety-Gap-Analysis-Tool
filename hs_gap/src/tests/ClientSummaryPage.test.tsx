@@ -84,8 +84,11 @@ describe("ClientSummaryPage", () => {
       </MemoryRouter>
     );
 
+    // ✅ Wait for API response to load the data
     await waitFor(() => {
       expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+      expect(screen.getByText("Category")).toBeInTheDocument();
+      expect(screen.getByText("Total Score")).toBeInTheDocument();
     });
 
     // Verify table content
@@ -127,7 +130,7 @@ describe("ClientSummaryPage", () => {
 
     await userEvent.click(screen.getByText("View Graph"));
 
-    expect(mockNavigate).toHaveBeenCalledWith("/UserGraphSummary");
+    expect(mockNavigate).toHaveBeenCalledWith("/UserGraphSummary/12345");
   });
 
   test("navigates to Improvement Details page when clicking a view link", async () => {
@@ -171,9 +174,11 @@ describe("ClientSummaryPage", () => {
       </MemoryRouter>
     );
 
-    await waitFor(() =>
-      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument()
-    );
+    // ✅ Wait for the table to fully render
+    await waitFor(() => {
+      expect(screen.queryByText("Loading data...")).not.toBeInTheDocument();
+      expect(screen.getByText("See Improvement Actions")).toBeInTheDocument();
+    });
 
     const viewLink = screen.getByText("See Improvement Actions");
 

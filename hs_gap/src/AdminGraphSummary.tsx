@@ -1,0 +1,419 @@
+import React, { useEffect, useState } from "react";
+import { useNavigate, Link, useParams, useLocation } from "react-router-dom";
+import Navbar from "./Component/Navbar";
+import Loader from "./Component/Loader"; // Import the Loader component
+import "./css/AdminGraphSummary.css"; 
+
+// Import Recharts components
+import {
+  PieChart,
+  Pie,
+  Tooltip as RechartsTooltip,
+  Cell,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Legend,
+  ResponsiveContainer,
+} from "recharts";
+
+// Define interfaces
+interface User {
+  id: number;
+  username: string;
+  email: string;
+  role: string;
+}
+
+interface CategoryScore {
+  categoryName: string;
+  totalScore: number;
+  scores: {
+    exceptional: number;
+    good: number;
+    basic: number;
+    needsImprovement: number;
+    unsatisfactory: number;
+    total: number;
+  };
+  improvementActions: Array<{
+    elementNumber: string;
+    gapElementDescription: string;
+    improvementAction: string;
+  }>;
+}
+
+const AdminGraphSummary: React.FC = () => {
+  // State variables
+  const [user, setUser] = useState<User | null>(null);
+  const [categoryScores, setCategoryScores] = useState<CategoryScore[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [hasReport, setHasReport] = useState<boolean>(false);
+  const [companyName, setCompanyName] = useState<string>("");
+
+  const navigate = useNavigate();
+  const { companyNameParam } = useParams<{ companyNameParam: string }>();
+  const location = useLocation();
+  const { companyId, reportId } = location.state || {};
+
+  // Authentication check and retrieve user
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    const storedUser = sessionStorage.getItem("user");
+
+    if (!token || !storedUser) {
+      navigate("/login");
+      return;
+    }
+
+    try {
+      const parsedUser = JSON.parse(storedUser) as User;
+      if (parsedUser.role !== "ADMIN") {
+        navigate("/login");
+        return;
+      }
+      
+      setUser(parsedUser);
+      
+      // Use the companyId from location state or try to get it from params
+      if (companyId) {
+        fetchCompanyName(companyId);
+        fetchCategoryScores(companyId);
+      } else {
+        setIsLoading(false);
+        setError("No company selected");
+      }
+    } catch (error) {
+      console.error("Error parsing user data:", error);
+      sessionStorage.clear();
+      navigate("/login");
+    }
+  }, [navigate, companyId, reportId]); // Added reportId to dependency array
+
+  // Fetch the company name
+  const fetchCompanyName = async (cid: number) => {
+    try {
+      const token = sessionStorage.getItem("token");
+      const response = await fetch(`http://localhost:8080/api/companies/find/${cid}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch company");
+      }
+
+      const companyData = await response.json();
+      setCompanyName(companyData.name);
+    } catch (error) {
+      console.error("Error fetching company:", error);
+    }
+  };
+
+  // Fetch category scores
+  const fetchCategoryScores = async (cid: number) => {
+    try {
+      const token = sessionStorage.getItem("token");
+      
+      // Check if reportId exists
+      if (!reportId) {
+        setError("Report ID is missing");
+        setIsLoading(false);
+        return;
+      }
+      
+      // Updated endpoint to include reportId
+      const response = await fetch(`http://localhost:8080/api/categories/details/${cid}/${reportId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch category scores");
+      }
+
+      const data = await response.json();
+      
+      if (data && data.length > 0) {
+        setCategoryScores(data);
+        setHasReport(true);
+      } else {
+        setHasReport(false);
+      }
+    } catch (error) {
+      console.error("Error fetching category scores:", error);
+      setError("Failed to load report data");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Prepare data for the donut chart
+  const prepareDonutChartData = () => {
+    if (!categoryScores.length) return [];
+    
+    // Count the occurrences of each score type across all categories
+    let exceptional = 0;
+    let good = 0;
+    let basic = 0;
+    let needsImprovement = 0;
+    let unsatisfactory = 0;
+    
+    categoryScores.forEach(category => {
+      exceptional += Math.round(category.scores.exceptional / 5);
+      good += Math.round(category.scores.good / 4);
+      basic += Math.round(category.scores.basic / 3);
+      needsImprovement += Math.round(category.scores.needsImprovement / 2);
+      unsatisfactory += Math.round(category.scores.unsatisfactory / 1);
+    });
+    
+    return [
+      { id: "exceptional", name: "Exceptional", value: exceptional || 0, score: 5 },
+      { id: "good", name: "Good Compliance", value: good || 0, score: 4 },
+      { id: "basic", name: "Basic Compliance", value: basic || 0, score: 3 },
+      { id: "needs", name: "Needs Improvement", value: needsImprovement || 0, score: 2 },
+      { id: "unsatisfactory", name: "Unsatisfactory", value: unsatisfactory || 0, score: 1 }
+    ].filter(item => item.value > 0);
+  };
+
+  // Prepare data for the bar chart
+  const prepareBarChartData = () => {
+    return categoryScores.map(category => ({
+      category: category.categoryName,
+      score: category.totalScore
+    }));
+  };
+
+  // Chart colors
+  const pieColors = [
+    "#006400", // Dark green for Exceptional (5)
+    "#4caf50", // Kelly green for Good Compliance (4)
+    "#8bc34a", // Light green for Basic Compliance (3)
+    "#ff9800", // Orange for Needs Improvement (2)
+    "#f44336"  // Red for Unsatisfactory (1)
+  ];
+
+  // Event handlers
+  const handleLogout = () => {
+    sessionStorage.clear();
+    navigate("/login", { replace: true });
+  };
+
+  const handleBack = () => {
+    navigate(-1);
+  };
+
+  // Prepare chart data
+  const donutData = prepareDonutChartData();
+  const barData = prepareBarChartData();
+
+  // Create custom legend payload and filter items based on donutData
+  const customLegendPayload = ([
+    { value: 'Exceptional (5)', type: 'rect', color: '#006400' },
+    { value: 'Good Compliance (4)', type: 'rect', color: '#4caf50' },
+    { value: 'Basic Compliance (3)', type: 'rect', color: '#8bc34a' },
+    { value: 'Needs Improvement (2)', type: 'rect', color: '#ff9800' },
+    { value: 'Unsatisfactory (1)', type: 'rect', color: '#f44336' }
+  ].filter(item => {
+    const categoryName = item.value.split(' (')[0];
+    return donutData.some(d => d.name === categoryName);
+  }));
+
+  return (
+    <div className="admin-graph-summary-page">
+      {/* Show loader when data is loading */}
+      {isLoading && <Loader />}
+      
+      {/* Navbar */}
+      <div className="navbar">
+        <Navbar />
+        <div className="dropdown">
+          <button className="dropdown-btn">
+            {user?.username || "Admin"}
+          </button>
+          <div className="dropdown-content">
+            <Link className="dropdown-item" to="/AdminHomepage">
+              Dashboard
+            </Link>
+            <button className="dropdown-item" onClick={handleLogout}>
+              Logout
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Back Button */}
+      <div className="back-button-container">
+        <button className="back-button" onClick={handleBack}>
+          &larr; Back
+        </button>
+      </div>
+
+      {/* Error State */}
+      {!isLoading && error && (
+        <div className="error-container">
+          <p className="error-message">{error}</p>
+        </div>
+      )}
+
+      {/* No Report State */}
+      {!isLoading && !error && !hasReport && (
+        <div className="no-report-message">
+          <h2>No Report Available</h2>
+          <p>A compliance report has not been completed for this company yet.</p>
+        </div>
+      )}
+
+      {/* Report Content */}
+      {!isLoading && !error && hasReport && (
+        <>
+          {/* Page Heading */}
+          <div className="welcome-heading">
+            Performance Dashboard for {companyName}
+          </div>
+
+          {/* Charts Container */}
+          <div className="charts-container">
+            {/* Donut Chart */}
+            <div className="chart-section">
+              <h2>Score Distribution</h2>
+              <div className="donut-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart margin={{ top: 20, right: 80, bottom: 20, left: 80 }}>
+                    <Pie
+                      data={donutData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={80}
+                      labelLine={true}
+                      label={({ name, value, x, y, midAngle }) => (
+                        <g>
+                          <text
+                            x={x}
+                            y={y}
+                            fill="#333"
+                            textAnchor={midAngle < 270 && midAngle > 90 ? "end" : "start"}
+                            dominantBaseline="central"
+                          >
+                            {name} ({value})
+                          </text>
+                        </g>
+                      )}
+                    >
+                      {donutData.map((entry, index) => (
+                        <Cell
+                          key={`cell-${index}`}
+                          fill={pieColors[index % pieColors.length]}
+                          className={`${entry.name.toLowerCase().replace(' ', '-')}-color`}
+                        />
+                      ))}
+                    </Pie>
+                    <RechartsTooltip formatter={(value, name) => [value, name]} />
+                    <Legend 
+                      layout="horizontal" 
+                      verticalAlign="bottom"
+                      align="center"
+                      wrapperStyle={{ paddingTop: "20px" }}
+                      payload={customLegendPayload as any}  
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Bar Chart */}
+            <div className="chart-section">
+              <h2>Category Performance</h2>
+              <div className="bar-container">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={barData}
+                    margin={{ top: 20, right: 30, left: 40, bottom: 120 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis 
+                      dataKey="category" 
+                      angle={-45} 
+                      textAnchor="end" 
+                      height={140}
+                      interval={0}
+                      tick={{ fontSize: 11, dy: 20 }}
+                    />
+                    <YAxis 
+                      label={{ 
+                        value: 'Score', 
+                        angle: -90, 
+                        position: 'insideLeft',
+                        offset: -15,
+                        style: { textAnchor: 'middle' } 
+                      }} 
+                      domain={[0, 50]}
+                      ticks={[0, 10, 20, 30, 40, 50]}
+                    />
+                    <RechartsTooltip 
+                      formatter={(value) => [`${value} / 50`, 'Score']}
+                      cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
+                    />
+                    <Legend 
+                      verticalAlign="top" 
+                      height={36}
+                      formatter={() => `Score`}
+                      wrapperStyle={{ visibility: 'hidden' }}
+                    />
+                    <Bar 
+                      dataKey="score" 
+                      fill="#2196f3"
+                      animationDuration={1000} 
+                      animationEasing="ease-in-out"
+                      barSize={40}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Add CSS for error message */}
+      <style>
+        {`
+          .error-container {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #d32f2f;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px;
+            text-align: center;
+          }
+          
+          .error-message {
+            font-size: 16px;
+            margin: 0;
+          }
+          
+          .no-report-message {
+            background-color: #e8f5e9;
+            border: 1px solid #4caf50;
+            border-radius: 4px;
+            padding: 20px;
+            margin: 20px;
+            text-align: center;
+          }
+          
+          .no-report-message h2 {
+            color: #2e7d32;
+            margin-top: 0;
+          }
+        `}
+      </style>
+    </div>
+  );
+};
+
+export default AdminGraphSummary;

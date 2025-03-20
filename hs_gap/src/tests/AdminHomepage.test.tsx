@@ -129,6 +129,8 @@ describe("AdminHomepage", () => {
       "Company A"
     );
 
+    await userEvent.click(screen.getByText("Search"));
+
     await waitFor(() =>
       expect(screen.getByText("Company A")).toBeInTheDocument()
     );
@@ -182,18 +184,24 @@ describe("AdminHomepage", () => {
                 name: "CompanyA",
                 addedDate: "2024-01-15",
                 hasSummary: true,
+                approved: true, // ✅ Required to appear in popup
+                reportId: null,
               },
               {
                 id: 2,
                 name: "CompanyB",
                 addedDate: "2024-02-01",
                 hasSummary: false,
+                approved: true, // ✅ Required to appear in popup
+                reportId: null,
               },
               {
                 id: 3,
                 name: "CompanyC",
                 addedDate: "2024-02-05",
                 hasSummary: false,
+                approved: true, // ✅ Required to appear in popup
+                reportId: null,
               },
             ]),
             { status: 200, headers: { "Content-Type": "application/json" } }
@@ -230,12 +238,17 @@ describe("AdminHomepage", () => {
     );
 
     // ✅ Open the popup (wrapped in `act()`)
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /New Summary \+/i }));
-    });
+    // ✅ Use userEvent.click for proper async handling
+    await userEvent.click(
+      screen.getByRole("button", { name: /New Summary \+/i })
+    );
 
-    const popup = await screen.findByTestId("popup-overlay");
-
+    // ✅ Wait for popup to appear with timeout
+    const popup = await screen.findByTestId(
+      "popup-overlay",
+      {},
+      { timeout: 5000 }
+    );
     // ✅ Ensure popup appears with companies
     expect(
       within(popup).getByText(/Select a Company for Gap Analysis/i)

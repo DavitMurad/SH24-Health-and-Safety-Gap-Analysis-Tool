@@ -76,6 +76,7 @@ describe("PastSummaries", () => {
     );
 
     await waitFor(() => {
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
       expect(screen.getByText("Company 1")).toBeInTheDocument();
     });
 
@@ -93,6 +94,7 @@ describe("PastSummaries", () => {
     );
 
     await waitFor(() => {
+      expect(screen.queryByText("Loading...")).not.toBeInTheDocument();
       expect(screen.getByText("Company 1")).toBeInTheDocument();
     });
 

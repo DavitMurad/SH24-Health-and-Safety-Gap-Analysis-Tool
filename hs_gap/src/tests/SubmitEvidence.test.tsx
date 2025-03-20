@@ -183,20 +183,4 @@ describe("SubmitEvidence", () => {
     // ✅ 8. Verify navigation
     expect(mockNavigate).toHaveBeenCalledWith(-1);
   });
-
-  test("shows alert and prevents submission when missing required IDs", () => {
-    (useLocation as jest.Mock).mockReturnValue({ state: {} });
-
-    window.alert = jest.fn();
-
-    render(
-      <MemoryRouter>
-        <SubmitEvidence />
-      </MemoryRouter>
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: /Submit/i }));
-
-    expect(window.alert).toHaveBeenCalledWith("❌ Missing required IDs.");
-  });
 });

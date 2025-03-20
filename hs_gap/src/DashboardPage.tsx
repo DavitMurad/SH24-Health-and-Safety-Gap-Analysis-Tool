@@ -150,12 +150,50 @@ function Dashboard() {
         {/* Navbar */}
         <div className="navbar">
           <Navbar />
-          <div className="dropdown" style={{ marginLeft: "auto" }}>
-            <button className="dropdown-btn">
+          <div
+            className="dropdown"
+            style={{
+              marginLeft: "auto",
+              position: "relative",
+              display: "inline-block",
+              marginRight: "20px",
+            }}
+          >
+            <button
+              className="dropdown-btn"
+              style={{
+                display: "flex",
+                visibility: "visible",
+                backgroundColor: "#2aa9d7",
+                color: "#ffffff",
+                padding: "8px 15px",
+                border: "none",
+                fontFamily: "Montserrat, sans-serif",
+                fontWeight: "bold",
+                width: "200px",
+                borderRadius: "25px",
+                cursor: "pointer",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
               {/* <FaUserCircle size={20} className="user-icon-margin" /> */}
               {user?.username || "Guest"}
             </button>
-            <div className="dropdown-content">
+            <div
+              className="dropdown-content"
+              style={{
+                display: "none", // Hidden by default
+                position: "absolute",
+                backgroundColor: "#f9f9f9",
+                minWidth: "200px",
+                boxShadow: "0px 8px 16px 0px rgba(0,0,0,0.2)",
+                zIndex: 1,
+                right: 0,
+                borderRadius: "8px",
+                overflow: "hidden",
+              }}
+            >
               <Link className="dropdown-item" to="/OverallHomepage">
                 Home Page
               </Link>
@@ -234,6 +272,29 @@ function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Add this CSS to ensure the dropdown works properly */}
+      <style>
+        {`
+          /* This ensures the dropdown content appears on hover */
+          .dropdown:hover .dropdown-content {
+            display: block !important;
+          }
+          
+          /* Style for dropdown items */
+          .dropdown-item {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            text-align: left;
+          }
+          
+          .dropdown-item:hover {
+            background-color: #f1f1f1;
+          }
+        `}
+      </style>
     </>
   );
 }
