@@ -88,9 +88,9 @@ function Dashboard() {
   }, []);
 
   // Slice categories into rows
-  const row1 = cats.slice(0, 4);
-  const row2 = cats.slice(4, 8);
-  const row3 = cats.slice(8, 12);
+  const row1 = Array.isArray(cats) ? cats.slice(0, 4) : [];
+  const row2 = Array.isArray(cats) ? cats.slice(4, 8) : [];
+  const row3 = Array.isArray(cats) ? cats.slice(8, 12) : [];
 
   // Logout handler
   const handleLogout = () => {
