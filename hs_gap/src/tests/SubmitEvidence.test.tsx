@@ -4,6 +4,7 @@ import { MemoryRouter, useNavigate, useLocation } from "react-router-dom";
 import "@testing-library/jest-dom";
 import SubmitEvidence from "../SubmitEvidence";
 import userEvent from "@testing-library/user-event";
+import { API_BASE_URL } from "../data/url";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
@@ -170,7 +171,7 @@ describe("SubmitEvidence", () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledTimes(2);
       expect(global.fetch).toHaveBeenCalledWith(
-        "http://localhost:8080/api/evidence/submit",
+        `${API_BASE_URL}/api/evidence/submit`,
         expect.objectContaining({
           method: "POST",
           headers: expect.objectContaining({

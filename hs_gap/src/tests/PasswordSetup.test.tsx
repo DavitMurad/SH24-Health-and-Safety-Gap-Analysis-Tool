@@ -3,6 +3,7 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom";
 import PasswordSetup from "../PasswordSetup";
+import { API_BASE_URL } from "../data/url";
 
 const mockNavigate = jest.fn();
 
@@ -106,7 +107,7 @@ describe("PasswordSetup", () => {
 
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledWith(
-        "http://localhost:8080/api/auth/setup-password",
+        `${API_BASE_URL}/api/auth/setup-password`,
         expect.objectContaining({
           body: JSON.stringify({
             email: "test@example.com",

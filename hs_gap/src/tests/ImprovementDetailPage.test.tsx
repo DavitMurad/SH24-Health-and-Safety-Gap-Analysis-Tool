@@ -167,7 +167,7 @@ describe("ImprovementDetailPage", () => {
     await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledTimes(2);
       expect(global.fetch).toHaveBeenCalledWith(
-        "http://localhost:8080/api/improvement/submit",
+        `${API_BASE_URL}/api/improvement/submit`,
         expect.objectContaining({
           method: "POST",
           headers: expect.objectContaining({

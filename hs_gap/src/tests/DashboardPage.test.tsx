@@ -10,6 +10,7 @@ import { MemoryRouter, Routes, Route, useNavigate } from "react-router-dom";
 import "@testing-library/jest-dom";
 import userEvent from "@testing-library/user-event";
 import DashboardPage from "../DashboardPage";
+import { API_BASE_URL } from "../data/url";
 
 const mockNavigate = jest.fn();
 jest.mock("react-router-dom", () => ({
@@ -129,7 +130,7 @@ describe("DashboardPage", () => {
 
     // ✅ Verify fetch was called correctly
     expect(fetch).toHaveBeenCalledWith(
-      "http://localhost:8080/api/companyreports/company/6/latest-report",
+      ${API_BASE_URL}/api/companyreports/company/6/latest-report",
       expect.objectContaining({
         headers: expect.objectContaining({
           Authorization: "Bearer fake-token",

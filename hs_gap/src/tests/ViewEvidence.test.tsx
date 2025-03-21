@@ -32,7 +32,7 @@ describe("ViewEvidence", () => {
       const url = input.toString();
       console.log("🔍 Mocked fetch called with URL:", url); // Debugging
 
-      if (url === "http://localhost:8080/api/evidence/point/12345/2.1/101") {
+      if (url === "${API_BASE_URL}/api/evidence/point/12345/2.1/101") {
         return Promise.resolve(
           new Response(
             JSON.stringify([
@@ -137,7 +137,7 @@ describe("ViewEvidence", () => {
 
     // ✅ Ensure download URL is correct
     expect(realAnchor.href).toBe(
-      "http://localhost:8080/api/evidence/download/document.pdf"
+      "${API_BASE_URL}/api/evidence/download/document.pdf"
     );
   });
 

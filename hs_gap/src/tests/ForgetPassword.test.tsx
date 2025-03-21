@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import { MemoryRouter } from "react-router-dom";
 import ForgotPassword from "../ForgotPassword";
+import { API_BASE_URL } from "../data/url";
 
 describe("ForgotPassword Component", () => {
   beforeEach(() => {
@@ -90,7 +91,7 @@ describe("ForgotPassword Component", () => {
     });
 
     expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost:8080/api/client/forgot-password",
+      `${API_BASE_URL}/api/client/forgot-password`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },

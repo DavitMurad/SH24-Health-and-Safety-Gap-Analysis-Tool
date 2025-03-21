@@ -38,7 +38,7 @@ describe("UserGraphSummary", () => {
       const url = input.toString();
       console.log("🔍 Mocked fetch called with URL:", url); // Debugging
 
-      if (url.includes("http://localhost:8080/api/client/1")) {
+      if (url.includes("${API_BASE_URL}/api/client/1")) {
         return Promise.resolve(
           new Response(
             JSON.stringify({ company: { id: 123 } }), // ✅ Ensure company ID exists
@@ -47,7 +47,7 @@ describe("UserGraphSummary", () => {
         );
       }
 
-      if (url.includes("http://localhost:8080/api/categories/details/123")) {
+      if (url.includes("${API_BASE_URL}/api/categories/details/123")) {
         return Promise.resolve(
           new Response(
             JSON.stringify([
