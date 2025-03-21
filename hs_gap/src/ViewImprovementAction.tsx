@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import Loader from "./Component/Loader";
 import "./css/Dropdown.css"; // Import shared dropdown styles
+import { API_BASE_URL } from "./data/url";
 
 interface ImprovementAction {
   id: number;
@@ -68,7 +69,7 @@ const ViewImprovementAction: React.FC = () => {
         });
 
         const token = sessionStorage.getItem("token");
-        const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
+        const url = `${API_BASE_URL}/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
 
         console.log(`📡 Fetching from URL: ${url}`);
 
