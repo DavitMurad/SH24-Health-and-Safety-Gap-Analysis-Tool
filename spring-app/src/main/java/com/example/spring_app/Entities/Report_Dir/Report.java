@@ -6,7 +6,6 @@ import java.util.List;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.Company_Dir.Company;
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
-import com.example.spring_app.Entities.Graph_Dir.Graph;
 import com.example.spring_app.Entities.PointCategoryReport_Dir.PointCategoryReport;
 import com.example.spring_app.Roles.Role;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
@@ -44,10 +43,6 @@ public class Report {
     @JoinColumn(name = "company_id")
     @JsonIgnoreProperties({ "reports", "employees", "pastReports", "scores", "questionsScores" }) // ✅ Prevent recursion
     private Company company;
-
-    @OneToMany(mappedBy = "report", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnoreProperties("report") // ✅ Prevent recursion
-    private List<Graph> graphs = new ArrayList<>();
 
     @OneToMany(mappedBy = "report", fetch = FetchType.LAZY)
     @JsonIgnoreProperties("report") // ✅ Prevent recursion

@@ -3,6 +3,7 @@ package com.example.spring_app.Controllers;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReport;
 import com.example.spring_app.Entities.CompanyReport_Dir.CompanyReportRepository;
 import com.example.spring_app.Entities.CategoryReport.CategoryReport;
+import com.example.spring_app.Entities.CategoryReport.CategoryReportKey;
 import com.example.spring_app.Entities.CategoryReport.CategoryReportRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
