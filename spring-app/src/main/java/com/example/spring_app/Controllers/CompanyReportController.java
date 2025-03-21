@@ -218,10 +218,10 @@ public ResponseEntity<List<Map<String, Object>>> getPastReports(@PathVariable Lo
                 .stream()
                 .max(Comparator.comparingInt(CompanyReport::getYear));
 
-        if (latestReport.isEmpty()) {
-            System.out.println("❌ No reports found for company: " + companyId);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "No reports found"));
-        }
+        // if (latestReport.isEmpty()) {
+        //     System.out.println("❌ No reports found for company: " + companyId);
+        //     return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", "No reports found"));
+        // }
 
         Map<String, Object> response = Map.of(
                 "reportId", latestReport.get().getReport().getId(),
