@@ -182,7 +182,20 @@ const ViewImprovementAction: React.FC = () => {
             </table>
 
             <div className="button-container">
-              <button className="button back-btn" onClick={() => navigate(-1)}>
+              <button className="button back-btn" onClick={() => navigate(-1)}
+                style={{
+                  padding: "8px 20px",
+                  backgroundColor: "#4a9fd7",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "25px",
+                  cursor: "pointer",
+                  fontSize: "1rem",
+                  fontWeight: "600",
+                  transition: "background-color 0.3s",
+                  minWidth: "100px",
+                  boxShadow: "0 2px 4px rbga(0,0,0,0,1)"
+                }}>
                 Back
               </button>
             </div>
