@@ -10,7 +10,6 @@ interface ImprovementAction {
   category: any;
   point: any;
   actionDescription: string;
-  elementNumber: string | null;
   gapElementDescription: string | null;
 }
 
@@ -95,7 +94,6 @@ const ViewImprovementAction: React.FC = () => {
           point: item.point,
           actionDescription:
             item.actionDescription || "No improvement action recorded",
-          elementNumber: item.point?.pointNum || "N/A",
           gapElementDescription:
             item.point?.title || "No description available",
         }));
@@ -157,7 +155,6 @@ const ViewImprovementAction: React.FC = () => {
             <table className="improvement-table">
               <thead>
                 <tr>
-                  <th>Element Number</th>
                   <th>Gap Element Description</th>
                   <th>Improvement Action</th>
                 </tr>
@@ -166,11 +163,7 @@ const ViewImprovementAction: React.FC = () => {
                 {improvementActions.length > 0 ? (
                   improvementActions.map((action) => (
                     <tr key={action.id}>
-                      <td>{action.elementNumber || "N/A"}</td>
-                      <td>
-                        {action.gapElementDescription ||
-                          "No description available"}
-                      </td>
+                      <td>{action.gapElementDescription || "No description available"}</td>
                       <td className="action-cell" data-testid="action-cell">
                         <pre className="action-content">
                           {action.actionDescription}
@@ -180,7 +173,7 @@ const ViewImprovementAction: React.FC = () => {
                   ))
                 ) : (
                   <tr>
-                    <td colSpan={3} style={{ textAlign: "center" }}>
+                    <td colSpan={2} style={{ textAlign: "center" }}>
                       No improvement actions found.
                     </td>
                   </tr>
@@ -252,6 +245,19 @@ const ViewImprovementAction: React.FC = () => {
             margin: 20px 0;
           }
           
+          .back-btn {
+            padding: 8px 20px;
+            background-color: #ffebee;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+          }
+          
+          .back-btn:hover {
+            background-color: #e0e0e0;
+          }
         `}
       </style>
     </>

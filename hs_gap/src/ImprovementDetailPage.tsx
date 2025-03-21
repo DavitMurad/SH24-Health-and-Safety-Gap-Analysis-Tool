@@ -34,6 +34,7 @@ const ImprovementDetailPage: React.FC = () => {
   const [newImprovementAction, setNewImprovementAction] = useState<string>("");
   const [fetchedCategory, setFetchedCategory] = useState<string>("");
   const [pointTitle, setPointTitle] = useState<string>("");
+  const [pointDescription, setPointDescription] = useState<string>("");
 
   // Fetch user data
   useEffect(() => {
@@ -45,10 +46,64 @@ const ImprovementDetailPage: React.FC = () => {
     }
   }, [navigate]);
 
+  // Function to fetch point description
+  const fetchPointDescription = async () => {
+    if (!selectedPointId || !categoryId) {
+      console.warn("⚠️ Missing required data for fetching point description");
+      return;
+    }
+
+    const token = sessionStorage.getItem("token");
+    if (!token) {
+      console.warn("⚠️ No authentication token found");
+      return;
+    }
+
+    try {
+      // Fetch the point details to get the description
+      const url = `${API_BASE_URL}/api/point/${selectedPointId}`;
+      console.log(`📡 Fetching point details from: ${url}`);
+      
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch point details: ${response.status}`);
+      }
+
+      const pointData = await response.json();
+      console.log("✅ Retrieved point data:", pointData);
+      
+      // Update the point description if available
+      if (pointData && pointData.title) {
+        setPointDescription(pointData.title);
+        // Also update the point title if not already set
+        if (!pointTitle) {
+          setPointTitle(pointData.title);
+        }
+      }
+    } catch (error) {
+      console.error("❌ Error fetching point description:", error);
+      // If we can't fetch the description, try to use what we already have
+      if (location.state?.pointTitle) {
+        setPointDescription(location.state.pointTitle);
+      }
+    }
+  };
+
+  // Fetch improvement actions data
   useEffect(() => {
     const fetchImprovementActions = async () => {
       setLoading(true);
       setError(null);
+      
+      // First, try to fetch the point description
+      await fetchPointDescription();
       
       const token = sessionStorage.getItem("token");
       if (!token || !companyId || !selectedPointId || !reportId) {
@@ -115,7 +170,7 @@ const ImprovementDetailPage: React.FC = () => {
           setExistingAction("");
           setFetchedCategory(location.state?.categoryName || "Uncategorized");
           setPointTitle(
-            location.state?.pointTitle || `Evaluation Point ${selectedPointId}`
+            location.state?.pointTitle || `Gap Element ${selectedPointId}`
           );
         }
       } catch (error) {
@@ -125,7 +180,7 @@ const ImprovementDetailPage: React.FC = () => {
         // If an error occurs, set default values to avoid empty fields
         setFetchedCategory(location.state?.categoryName || "Uncategorized");
         setPointTitle(
-          location.state?.pointTitle || `Evaluation Point ${selectedPointId}`
+          location.state?.pointTitle || `Gap Element ${selectedPointId}`
         );
       } finally {
         setLoading(false);
@@ -134,6 +189,58 @@ const ImprovementDetailPage: React.FC = () => {
 
     fetchImprovementActions();
   }, [companyId, selectedPointId, reportId, location.state]);
+
+  // Additional fallback for point title/description
+  useEffect(() => {
+    // If we already have a point title from state or previous API calls, use it
+    if (location.state?.pointTitle || pointTitle) {
+      return;
+    }
+    
+    // If we don't have the point title but have the point ID, try to fetch it from the backend
+    if (selectedPointId && categoryId) {
+      const fetchPointData = async () => {
+        const token = sessionStorage.getItem("token");
+        if (!token) return;
+        
+        try {
+          // Try to fetch from categories endpoint which should have all points
+          const url = `${API_BASE_URL}/api/categories/${categoryId}`;
+          console.log(`📡 Fetching category data to find point: ${url}`);
+          
+          const response = await fetch(url, {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          });
+          
+          if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+          
+          const categoryData = await response.json();
+          
+          // Find the point in the category's questions
+          if (categoryData.questions && Array.isArray(categoryData.questions)) {
+            const foundPoint = categoryData.questions.find(
+              (q: any) => q.id.toString() === selectedPointId.toString()
+            );
+            
+            if (foundPoint) {
+              console.log("✅ Found point in category data:", foundPoint);
+              setPointTitle(foundPoint.title);
+              setPointDescription(foundPoint.title);
+            }
+          }
+        } catch (error) {
+          console.error("❌ Error fetching category point data:", error);
+          // Set a placeholder as last resort
+          setPointTitle(`Gap Element ${selectedPointId}`);
+        }
+      };
+      
+      fetchPointData();
+    }
+  }, [selectedPointId, categoryId, location.state, pointTitle]);
 
   // Handle Improvement Action Submission
   const handleSave = async () => {
@@ -269,15 +376,13 @@ const ImprovementDetailPage: React.FC = () => {
                 <tr>
                   <th>Category</th>
                   <th>Gap Element Description</th>
-                  <th>Element Number</th>
                   <th>Improvement Action</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
                   <td>{fetchedCategory}</td>
-                  <td>{pointTitle}</td>
-                  <td>{selectedPointId}</td>
+                  <td>{pointDescription || pointTitle || (selectedPointId ? `Gap Element ${selectedPointId}` : "Unknown Element")}</td>
                   <td>
                     {/* Show existing improvement action */}
                     {existingAction && (
@@ -314,7 +419,7 @@ const ImprovementDetailPage: React.FC = () => {
                 {submitting ? "Saving..." : "Save"}
               </button>
               <button 
-                className="button back-btn" 
+                className="button improvement-back-btn" 
                 onClick={() => navigate(-1)}
                 disabled={submitting}
               >

@@ -1,9 +1,8 @@
 import React, { useState, useEffect, DragEvent, ChangeEvent } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import Loader from "./Component/Loader"; // Import the Loader component
+import Loader from "./Component/Loader";
 import "./css/SubmitEvidence.css";
-import { API_BASE_URL, API_ENDPOINTS, buildApiUrl } from './data/url';
-
+import { API_BASE_URL } from "./data/url";
 
 const SubmitEvidence: React.FC = () => {
   const location = useLocation();
@@ -14,11 +13,15 @@ const SubmitEvidence: React.FC = () => {
     pointId = "",
     companyId = "",
     reportId = "",
+    categoryName = "",
+    pointTitle = "", // Add this to capture the point title/description
   } = (location.state as {
     categoryId: string;
     pointId: string;
     companyId: string;
-    reportId: string; // ✅ Include reportId
+    reportId: string;
+    categoryName: string;
+    pointTitle: string;
   }) || {};
 
   console.log("🔍 Received Navigation State:", location.state);
@@ -26,6 +29,7 @@ const SubmitEvidence: React.FC = () => {
   console.log("✅ Extracted categoryId:", categoryId);
   console.log("✅ Extracted pointId:", pointId);
   console.log("✅ Extracted reportId:", reportId);
+  console.log("✅ Extracted pointTitle:", pointTitle);
 
   const [adminComment, setAdminComment] = useState<string>("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -33,6 +37,7 @@ const SubmitEvidence: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [pointDescription, setPointDescription] = useState<string>(pointTitle || "");
 
   useEffect(() => {
     if (!companyId || !categoryId || !pointId || !reportId) {
@@ -42,64 +47,103 @@ const SubmitEvidence: React.FC = () => {
       return;
     }
     
-    const fetchEvidence = async () => {
-      setLoading(true);
-      const token = sessionStorage.getItem("token");
-      if (!token || !companyId || !categoryId || !pointId || !reportId) {
-        console.warn("⚠️ Missing required data for fetching evidence.");
+    // If we don't have a point title, try to fetch it
+    if (!pointDescription) {
+      fetchPointDetails();
+    }
+    
+    fetchEvidence();
+  }, [companyId, categoryId, pointId, reportId]);
+
+  // Function to fetch point details if not provided
+  const fetchPointDetails = async () => {
+    const token = sessionStorage.getItem("token");
+    if (!token || !pointId) return;
+
+    try {
+      const url = `${API_BASE_URL}/api/point/${pointId}`;
+      console.log(`📡 Fetching point details from: ${url}`);
+      
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch point details: ${response.status}`);
+      }
+
+      const pointData = await response.json();
+      console.log("✅ Retrieved point data:", pointData);
+      
+      if (pointData && pointData.title) {
+        setPointDescription(pointData.title);
+      }
+    } catch (error) {
+      console.error("❌ Error fetching point details:", error);
+      // If we can't fetch the description, use pointId as fallback
+      setPointDescription(`Evaluation Point ${pointId}`);
+    }
+  };
+
+  const fetchEvidence = async () => {
+    setLoading(true);
+    const token = sessionStorage.getItem("token");
+    if (!token || !companyId || !categoryId || !pointId || !reportId) {
+      console.warn("⚠️ Missing required data for fetching evidence.");
+      setLoading(false);
+      return;
+    }
+
+    const url = `${API_BASE_URL}/api/evidence/point/${companyId}/${pointId}/${reportId}`;
+    console.log(`📡 Fetching latest evidence from: ${url}`);
+
+    try {
+      const response = await fetch(url, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      if (response.status === 404) {
+        console.warn("⚠️ No previous evidence found.");
+        setExistingFile(null);
         setLoading(false);
         return;
       }
 
-      const url = `${API_BASE_URL}/api/evidence/point/${companyId}/${pointId}/${reportId}`;
-      console.log(`📡 Fetching latest evidence from: ${url}`);
-
-      try {
-        const response = await fetch(url, {
-          method: "GET",
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        });
-
-        if (response.status === 404) {
-          console.warn("⚠️ No previous evidence found.");
-          setExistingFile(null);
-          setLoading(false);
-          return;
-        }
-
-        if (!response.ok) {
-          console.error(
-            `❌ HTTP error ${response.status}:`,
-            await response.text()
-          );
-          setLoading(false);
-          return;
-        }
-
-        const data = await response.json();
-        console.log("✅ Evidence found:", data);
-
-        if (Array.isArray(data) && data.length > 0) {
-          const latestEvidence = data[data.length - 1]; // Get most recent evidence
-          setAdminComment(latestEvidence.adminComment || "");
-          setExistingFile(latestEvidence.evidenceFileUrl || null);
-        } else {
-          console.warn("⚠️ Evidence array was empty.");
-          setExistingFile(null);
-        }
-      } catch (error) {
-        console.error("❌ Error fetching evidence:", error.message);
-        setError("Failed to fetch existing evidence.");
-      } finally {
+      if (!response.ok) {
+        console.error(
+          `❌ HTTP error ${response.status}:`,
+          await response.text()
+        );
         setLoading(false);
+        return;
       }
-    };
 
-    fetchEvidence();
-  }, [companyId, categoryId, pointId, reportId]); // ✅ Added reportId to dependencies
+      const data = await response.json();
+      console.log("✅ Evidence found:", data);
+
+      if (Array.isArray(data) && data.length > 0) {
+        const latestEvidence = data[data.length - 1]; // Get most recent evidence
+        setAdminComment(latestEvidence.adminComment || "");
+        setExistingFile(latestEvidence.evidenceFileUrl || null);
+      } else {
+        console.warn("⚠️ Evidence array was empty.");
+        setExistingFile(null);
+      }
+    } catch (error) {
+      console.error("❌ Error fetching evidence:", error.message);
+      setError("Failed to fetch existing evidence.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   // Handle changes in text area
   const handleTextChange = (e: ChangeEvent<HTMLTextAreaElement>) => {
@@ -138,7 +182,7 @@ const SubmitEvidence: React.FC = () => {
     console.log("✅ companyId:", companyId);
     console.log("✅ categoryId:", categoryId);
     console.log("✅ pointId:", pointId);
-    console.log("✅ reportId:", reportId); // ✅ Include reportId
+    console.log("✅ reportId:", reportId);
     console.log("✅ adminComment:", adminComment);
     console.log(
       "✅ selectedFile:",
@@ -163,7 +207,7 @@ const SubmitEvidence: React.FC = () => {
     formData.append("companyId", companyId);
     formData.append("categoryId", categoryId);
     formData.append("pointId", pointId);
-    formData.append("reportId", reportId); // ✅ Send reportId
+    formData.append("reportId", reportId);
     formData.append("adminComment", adminComment);
 
     if (selectedFile) {
@@ -185,7 +229,7 @@ const SubmitEvidence: React.FC = () => {
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${token}`, // ✅ Include token
+            Authorization: `Bearer ${token}`,
           },
           body: formData,
         }
@@ -215,10 +259,13 @@ const SubmitEvidence: React.FC = () => {
       {(loading || submitting) && <Loader />}
 
       <div className="submit-evidence-container">
+        {/* Use H3 for the point description - no longer showing IDs */}
         <h2 className="submit-evidence-title">
-          Submit Evidence - {categoryId}{" "}
-          {pointId && `(Evaluation Point ${pointId})`}
+          Submit Evidence for <u>{categoryName || "Category"}</u>
         </h2>
+        <h3 className="submit-evidence-description">
+          {pointDescription || "Loading point details..."}
+        </h3>
 
         {/* Back Button */}
         <button 
@@ -323,6 +370,17 @@ const SubmitEvidence: React.FC = () => {
       {/* Add CSS for styling */}
       <style>
         {`
+          .submit-evidence-title {
+            margin-bottom: 5px;
+          }
+          
+          .submit-evidence-description {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #555;
+            font-weight: normal;
+          }
+          
           .error-message {
             background-color: #ffebee;
             border: 1px solid #f44336;

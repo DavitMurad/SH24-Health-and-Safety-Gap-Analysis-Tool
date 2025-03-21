@@ -57,7 +57,6 @@ const CategoryImprovementDetail: React.FC = () => {
         <table className="improvement-detail-table">
           <thead>
             <tr>
-              <th>Element Number</th>
               <th>Gap Element Description</th> {/* ✅ Now correctly mapped */}
               <th>Improvement Action</th>
             </tr>
@@ -66,7 +65,6 @@ const CategoryImprovementDetail: React.FC = () => {
             {improvementActions?.length > 0 ? (
               improvementActions.map((action: any, index: number) => (
                 <tr key={index}>
-                  <td>{action.pointId ? action.pointId : "N/A"}</td> {/* ✅ Shows Point ID */}
                   <td>{action.pointTitle && action.pointTitle.trim() !== "" ? action.pointTitle : "No Description Available"}</td> {/* ✅ Ensures Point Title is not blank */}
                   <td>{action.description ? action.description : "No Action Provided"}</td> {/* ✅ Ensures Improvement Action is shown */}
                 </tr>
