@@ -4,7 +4,7 @@
 
 We are keeping 2 branches in this project: `main` and `azure-deploy`
 
-`main` is still using the localhost - which means you should follow `Installation(If using source code)`.
+`main` is still using the localhost - which means you should follow [Installation(If using source code)](#installation-if-using-the-source-code).
 
 `azure-deploy` is using the deployed version - which means you can directly go through by click the link `https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io`
 
