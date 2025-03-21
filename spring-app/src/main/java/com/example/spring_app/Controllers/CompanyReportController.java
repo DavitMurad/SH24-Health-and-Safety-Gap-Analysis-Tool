@@ -181,32 +181,34 @@ public ResponseEntity<?> createNewReport(@RequestBody Map<String, Object> reques
     }
 
     @GetMapping("/company/{companyId}/reports")
-    public ResponseEntity<List<Map<String, Object>>> getPastReports(@PathVariable Long companyId) {
-        System.out.println("📡 Fetching past reports for company: " + companyId);
-    
-        // Retrieve all reports for the given company
-        List<CompanyReport> reports = companyReportRepository.findByCompanyId(companyId);
-    
-        if (reports.isEmpty()) {
-            System.out.println("❌ No reports found for company: " + companyId);
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.emptyList());
-        }
-    
-        // Convert reports to a JSON-friendly format
-        List<Map<String, Object>> reportSummaries = reports.stream()
-            .map(report -> {
-                Map<String, Object> reportMap = new HashMap<>();
-                reportMap.put("year", report.getYear());
-                reportMap.put("companyId", report.getCompany().getId());
-                reportMap.put("reportId", report.getReport() != null ? report.getReport().getId() : null);
-                reportMap.put("title", report.getReport() != null ? report.getReport().getTitle()
-                            : "Untitled Report");
-                    return reportMap;
-                })
-                .collect(Collectors.toList());
+public ResponseEntity<List<Map<String, Object>>> getPastReports(@PathVariable Long companyId) {
+    System.out.println("📡 Fetching past reports for company: " + companyId);
 
-        return ResponseEntity.ok(reportSummaries);
+    List<CompanyReport> reports = companyReportRepository.findByCompanyId(companyId);
+
+    if (reports.isEmpty()) {
+        System.out.println("❌ No reports found for company: " + companyId);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Collections.emptyList());
     }
+
+    Optional<Company> companyOpt = companyRepository.findById(companyId);
+    String companyName = companyOpt.isPresent() ? companyOpt.get().getName() : "Unknown Company";
+
+    List<Map<String, Object>> reportSummaries = reports.stream()
+        .map(report -> {
+            Map<String, Object> reportMap = new HashMap<>();
+            reportMap.put("year", report.getYear());
+            reportMap.put("companyId", report.getCompany().getId());
+            reportMap.put("companyName", companyName);
+            reportMap.put("reportId", report.getReport() != null ? report.getReport().getId() : null);
+            reportMap.put("title", report.getReport() != null ? report.getReport().getTitle()
+                       : "Untitled Report");
+                return reportMap;
+            })
+            .collect(Collectors.toList());
+
+    return ResponseEntity.ok(reportSummaries);
+}
 
     @GetMapping("/company/{companyId}/latest-report")
     public ResponseEntity<Map<String, Object>> getLatestReport(@PathVariable Long companyId) {
@@ -228,3 +230,4 @@ public ResponseEntity<?> createNewReport(@RequestBody Map<String, Object> reques
         return ResponseEntity.ok(response);
     }
 }
+

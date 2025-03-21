@@ -138,39 +138,55 @@ This project includes multiple API endpoints to handle authentication, reports, 
 📖 **[View Full API Documentation](API_DOCUMENTATION.md)**
 
 ## Project File Structure
-
 ```
-/sh24-main
-│── README.md                  # Project documentation
-│── API_DOCUMENTATION.md       # API full documentation
-│── CONTRIBUTING.md            # Instructions for contributing
-│── docker-compose.yaml        # Docker configuration
-│── /spring-app                # Backend (Spring Boot)
-│   │── Dockerfile             # Backend Docker configuration
-│   │── pom.xml                # Maven configuration
-│   ├── src/
-│   │   ├── main/java/com/example/
-│   │   │   ├── spring_app
-│   │   │   │   ├── Controllers/        # REST API Controllers
-│   │   │   │   ├── repository/        # Database access
-│   │   │   ├── CorsConfig.java   # Main Spring Boot application
-│   │   ├── resources/
-│   │   │   ├── application.properties  # Configuration file
-│   ├── test/                      # Unit tests for backend
-│── /hs_gap                         # Frontend (React)
-│   │── Dockerfile                 # Frontend Docker configuration
-│   │── package.json               # Node.js dependencies
-│   ├── public/                    # Static assets
-│   ├── src/                        # Frontend source code
-│   │   ├── components/             # UI components
-│   │   ├── css/                    # CSS files
-│   │   ├── tests/                  # Unit tests for frontend
-│   │   ├── App.tsx                  # Main entry point
-│   │   ├── index.tsx                # React/Vue entry
-│   │   ├── page1.tsx               # All the pages
-│── .gitignore                       # Files to exclude from Git
+sh-24
+├── hs_gap
+│   └── src
+│       ├── Component
+│       ├── css
+│       ├── data
+│       └── tests
+└── spring-app
+    └── src
+        ├── main
+        │   ├── java
+        │   │   └── com
+        │   │       └── example
+        │   │           └── spring_app
+        │   │               ├── Categories
+        │   │               ├── Controllers
+        │   │               ├── Email
+        │   │               ├── Entities
+        │   │               │   ├── Admin_Dir
+        │   │               │   ├── CategoryReport
+        │   │               │   ├── Category_Dir
+        │   │               │   ├── Client_Dir
+        │   │               │   ├── CompanyReport_Dir
+        │   │               │   ├── Company_Dir
+        │   │               │   ├── EvidenceBy
+        │   │               │   ├── Graph_Dir
+        │   │               │   ├── ImprovmentAction
+        │   │               │   ├── PointCategoryReport_Dir
+        │   │               │   ├── Point_Dir
+        │   │               │   ├── Report_Dir
+        │   │               │   └── UnifiedEvaluation
+        │   │               ├── LoginResponse
+        │   │               ├── ReportStatus
+        │   │               ├── Requests
+        │   │               ├── Roles
+        │   │               └── Token_Handling
+        │   └── resources
+        │       ├── static
+        │       └── templates
+        └── test
+            ├── java
+            │   └── com
+            │       └── example
+            │           └── spring_app
+            │               ├── ControllerTests
+            │               └── RespositoryTests
+            └── resources
 ```
-
 ## Contributing
 
 **[See CONTRIBUTING.md](CONTRIBUTING.md)**

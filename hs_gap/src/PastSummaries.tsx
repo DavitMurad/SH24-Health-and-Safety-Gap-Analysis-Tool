@@ -18,6 +18,7 @@ import { API_BASE_URL } from "./data/url";
 interface ReportSummary {
   year: number;
   companyId: number;
+  companyName: string;
   reportId: number | null;
   title: string;
 }
@@ -68,19 +69,17 @@ const PastSummaries: React.FC = () => {
 
       const data: ReportSummary[] = await response.json();
       setReports(data);
-      console.log("✅ Fetched Reports:", data);
+      console.log("Fetched Reports:", data);
     } catch (error: any) {
-      console.error("❌ Error fetching reports:", error.message);
+      console.error("Error fetching reports:", error.message);
       setError("Failed to load reports.");
     } finally {
       setLoading(false);
     }
   };
 
-  // ✅ Generate chart data for scores over time
   const getChartData = () => {
-    // If reports don't have scores, we'll use a placeholder value
-    // In a real implementation, you'd extract actual scores from the reports
+
     return reports.map((report) => ({
       year: report.year,
       score: 50, // This would be replaced with actual report scores
@@ -119,7 +118,7 @@ const PastSummaries: React.FC = () => {
 
       <div className="past-summaries-container">
         <div className="past-left">
-          <h1 className="company-title">Company {user?.companyId}</h1>
+        <h1 className="company-title">{reports.length > 0 ? reports[0].companyName : `Company ${user?.companyId}`}</h1>
           <h2 className="past-summary-title">Past Reports</h2>
 
           {error ? (

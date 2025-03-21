@@ -3,7 +3,6 @@ import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import Navbar from "./Component/Navbar";
 import Loader from "./Component/Loader";
 import "./css/Dropdown.css"; // Import shared dropdown styles
-import { API_BASE_URL } from "./data/url";
 
 interface ImprovementAction {
   id: number;
@@ -69,7 +68,7 @@ const ViewImprovementAction: React.FC = () => {
         });
 
         const token = sessionStorage.getItem("token");
-        const url = `${API_BASE_URL}/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
+        const url = `http://localhost:8080/api/improvement/point/${user.companyId}/${evaluationPointId}/${reportId}`;
 
         console.log(`📡 Fetching from URL: ${url}`);
 
@@ -143,7 +142,7 @@ const ViewImprovementAction: React.FC = () => {
       </div>
 
       <div className="improvement-container">
-        <h1>Improvement Actions</h1>
+        <h1>Improvement Actions - {categoryName?.replace(/-/g, " ")}</h1>
 
         {/* Show loader when data is loading */}
         {loading && <Loader />}
@@ -252,19 +251,6 @@ const ViewImprovementAction: React.FC = () => {
             margin: 20px 0;
           }
           
-          .back-btn {
-            padding: 8px 20px;
-            background-color: #ffebee;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 1rem;
-            transition: background-color 0.3s;
-          }
-          
-          .back-btn:hover {
-            background-color: #e0e0e0;
-          }
         `}
       </style>
     </>
