@@ -170,10 +170,10 @@ public class PointController {
     public ResponseEntity<?> getPointById(@PathVariable Long pointId) {
         
         Optional<Point> point = pointRepository.findById(pointId);
-        if (point.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(Map.of("error", "Point not found"));
-        }
+        // if (point.isEmpty()) {
+        //     return ResponseEntity.status(HttpStatus.NOT_FOUND)
+        //         .body(Map.of("error", "Point not found"));
+        // }
         
         return ResponseEntity.ok(point.get());
     }
