@@ -60,7 +60,8 @@ public class SecurityConfig {
                                 "api/evidence/client/{clientId}",
                                 "api/improvement/submit",
                                 "api/improvement/point/{pointId}",
-                                "/api/companyreports/newReport"
+                                "/api/companyreports/newReport",
+                                "/api/point/**"
 
                         ).hasAuthority("ADMIN")
 
