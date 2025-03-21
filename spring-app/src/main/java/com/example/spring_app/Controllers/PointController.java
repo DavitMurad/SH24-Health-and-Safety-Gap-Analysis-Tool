@@ -165,4 +165,16 @@ public class PointController {
         System.out.printf("Returning Scores:", scoreMap);
         return ResponseEntity.ok(scoreMap);
     }
+
+    @GetMapping("/{pointId}")
+    public ResponseEntity<?> getPointById(@PathVariable Long pointId) {
+        
+        Optional<Point> point = pointRepository.findById(pointId);
+        if (point.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(Map.of("error", "Point not found"));
+        }
+        
+        return ResponseEntity.ok(point.get());
+    }
 }
