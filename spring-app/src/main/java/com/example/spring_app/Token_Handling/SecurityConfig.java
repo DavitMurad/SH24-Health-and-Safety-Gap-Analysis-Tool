@@ -46,7 +46,8 @@ public class SecurityConfig {
                     "api/categories/details/{companyId}",
                     "/api/client/{companyId}/scores",
                     "api/evidence/point/{companyId}/{pointId}",
-                    "/api/companies/with-status"
+                    "/api/companies/with-status",
+                     "/api/point/{pointId}"
 
                         ).permitAll()
 
@@ -60,8 +61,8 @@ public class SecurityConfig {
                                 "api/evidence/client/{clientId}",
                                 "api/improvement/submit",
                                 "api/improvement/point/{pointId}",
-                                "/api/companyreports/newReport",
-                                "/api/point/**"
+                                "/api/companyreports/newReport"
+                               
 
                         ).hasAuthority("ADMIN")
 
