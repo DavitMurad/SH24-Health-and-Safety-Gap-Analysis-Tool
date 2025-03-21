@@ -9,6 +9,7 @@ import {
 import "@testing-library/jest-dom";
 import ImprovementDetailPage from "../ImprovementDetailPage";
 import userEvent from "@testing-library/user-event";
+import { API_BASE_URL } from "../data/url";
 
 jest.mock("react-router-dom", () => ({
   ...jest.requireActual("react-router-dom"),
