@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/reports")
-@CrossOrigin(origins = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io")
+@CrossOrigin(origins = "https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io")
 public class ReportController {
 
     @Autowired

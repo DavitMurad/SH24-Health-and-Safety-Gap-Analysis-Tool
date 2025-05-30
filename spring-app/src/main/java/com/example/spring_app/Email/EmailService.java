@@ -27,7 +27,7 @@ public class EmailService {
 
     public void sendVerificationEmail(String toEmail, String clientName, String token) throws MessagingException {
         String subject = "Verify Your Email";
-        String verificationLink = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/verify-email?token=" + token;
+        String verificationLink = "https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io/verify-email?token=" + token;
 
         String content = "<p>Dear " + clientName + ",</p>"
                 + "<p>Thank you for applying. Please verify your email by clicking the link below:</p>"
@@ -60,7 +60,7 @@ public class EmailService {
         }
         
         String subject = "Welcome to Our Partnership - Set Up Your Password";
-        String passwordSetupLink = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/password-setup?token=" + token;
+        String passwordSetupLink = "https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io/password-setup?token=" + token;
 
         String body = "<h2>Thank you " + username + " for your request.</h2>"
             + "<p>We have reviewed your submission and are pleased to confirm that we can proceed with your GAP Analysis. A member of our team will be in touch shortly to discuss the next steps.</p>"
@@ -120,7 +120,7 @@ public class EmailService {
         }
         
         String subject = "Reset Your Password";
-        String resetLink = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/reset-password?token=" + resetToken;
+        String resetLink = "https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io/reset-password?token=" + resetToken;
 
         String content = "<p>Dear User,</p>"
                 + "<p>You have requested to reset your password. Click the link below to set a new password:</p>"
@@ -148,12 +148,12 @@ public class EmailService {
         }
         
         String subject = "Gap Analysis Report Update";
-        String link = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/Login";
+        String link = "https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io/Login";
 
         String content = "<p>Dear " + clientName + ",</p>"
                 + "<p>We're pleased to inform you that a new Gap Analysis report for <strong>" + companyName
                 + "</strong> has been completed and submitted.</p>"
-                + "<p>You can <a href=https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io/Login>log in to your account</a> to view the analysis results.</p>"
+                + "<p>You can <a href=https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io/Login>log in to your account</a> to view the analysis results.</p>"
                 + "<p>Thank you for your partnership.</p>"
                 + "<p>Best regards,<br/>The Gap Analysis Team</p>";
         

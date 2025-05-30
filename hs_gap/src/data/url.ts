@@ -1,7 +1,7 @@
 import ResetPassword from "../ResetPassword";
 
 // src/config/api.ts
-export const API_BASE_URL = 'https://hs-gap-spring.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io';
+export const API_BASE_URL = 'https://hs-gap-analysis-tool-backend.internal.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io';
 
 // Helper function to build full API URLs
 export const buildApiUrl = (endpoint: string): string => {

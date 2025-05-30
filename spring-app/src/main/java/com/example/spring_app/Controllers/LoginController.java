@@ -17,7 +17,7 @@ import com.example.spring_app.Token_Handling.JwUtil;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "https://hs-gap.delightfulisland-c1f2c64b.ukwest.azurecontainerapps.io")
+@CrossOrigin(origins = "https://hs-gap-analysis-tool.thankfulplant-db2de2c2.ukwest.azurecontainerapps.io")
 public class LoginController {
 
     private final ClientRepository clientRepository;
